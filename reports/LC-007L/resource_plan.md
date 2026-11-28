@@ -19,4 +19,4 @@ At a separately authorized launch, check at least 3 GiB available disk and physi
 
 The preparation snapshot reported 95,445,192,704 bytes free on WSL disk and 19,249 MiB free on the RTX 3090. A background process was present. Free memory and concurrent work are checked again at launch.
 
-Issue #39 requires independent prelaunch review and exact owner approval. Its authorization binds the source, tree, config and limits. Previous waivers or direct launch records do not transfer. [Source and scope](protocol.md)
+The current launch uses the owner's direct instruction for this exact Issue #39 scope. The authorization binds source, tree, config and limits, and records that no independent review was present. Previous waivers and records remain inapplicable. [Source and scope](protocol.md)

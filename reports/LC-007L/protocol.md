@@ -1,6 +1,6 @@
 # Frozen native-768 loop-specific normalization
 
-Execution commit `17eb61fda1e94b73fca9bc539f0c4499622950da`, Git tree `2bd3ff2c6f25cda0033abc2cc848ab0514df5a30`, execution config SHA-256 `4ab8b7622ebc50f9341ef4087d3821d62d0ec2e59e82a8d9e21fa6090d551f3c`. The sole new case is `42/S4-shift-768-LN`. [Configuration](../../configs/lc007l_loopnorm.json)
+Original CPU freeze `17eb61fda1e94b73fca9bc539f0c4499622950da`. The owner-directed launch uses execution commit `1c594bd356909022fee9d0bf6fc8ee4235e1f2c8` and Git tree `f2150bca5509a7351435d04df4902004bcf5a592`. The execution config SHA-256 remains `4ab8b7622ebc50f9341ef4087d3821d62d0ec2e59e82a8d9e21fa6090d551f3c`. The sole new case is `42/S4-shift-768-LN`. [Configuration](../../configs/lc007l_loopnorm.json)
 
 Loop-specific affine parameters may let stages specialize while attention and the FFN share weights. The motivation follows MiniViT's layer-specific normalization under weight sharing. MiniViT also uses weight transformations and distillation. This single-factor experiment changes the two LayerNorm affine pairs per call. [MiniViT, CVPR 2022](https://openaccess.thecvf.com/content/CVPR2022/papers/Zhang_MiniViT_Compressing_Vision_Transformers_With_Weight_Multiplexing_CVPR_2022_paper.pdf)
 
