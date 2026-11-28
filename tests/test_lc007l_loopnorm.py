@@ -128,6 +128,14 @@ def test_invalid_config_and_previous_scope_stay_rejected(tmp_path):
     old = read_json(Path("reports/LC-007K/training_results/authorization.json"))
     with pytest.raises(ValueError):
         authorize(old, PLAN, "sha", "head", "tree")
+    current = {"issue": 39, "code_commit": "head", "source_tree": "tree", "config_sha256": "sha",
+               "limits": PLAN["limits_if_approved"], "owner_message_ref": "fixture", "approved_at": "fixture",
+               "approval_scope": PLAN["scope"]}
+    with pytest.raises(ValueError, match="independent review"):
+        authorize(current, PLAN, "sha", "head", "tree")
+    authorize(current | {"owner_direct_launch": "current directive"}, PLAN, "sha", "head", "tree")
+    with pytest.raises(ValueError):
+        authorize(current | {"owner_direct_launch": "current directive"}, PLAN, "other", "head", "tree")
 
 
 def test_raw_win_remains_separate_from_practical_and_full_gate():
