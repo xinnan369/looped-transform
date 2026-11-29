@@ -99,17 +99,19 @@ def predict_image_stages(model, image, config, device, *, require_finite=False):
 
 @torch.inference_mode()
 def predict_image_depth(model, image, config, device, *, diagnostic=True, export_identity=False,
-                        midpoint_maps=None, refinement_gains=None):
+                        midpoint_maps=None, refinement_gains=None, out_of_frame=None):
     norms = []
     predictions = _predict_tiles(model, image, config, device, depth_norms=norms, require_finite=True,
                                  depth_diagnostic=diagnostic, export_identity=export_identity, midpoint_maps=midpoint_maps,
-                                 refinement_gains=refinement_gains)
+                                 refinement_gains=refinement_gains, out_of_frame=out_of_frame)
     return predictions, np.stack(norms)
 
 
 def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None, staged=False, require_finite=False,
                    depth_norms=None, depth_diagnostic=True, export_identity=False, midpoint_maps=None,
-                   refinement_gains=None):
+                   refinement_gains=None, out_of_frame=None):
+    if out_of_frame is not None and not export_identity:
+        raise ValueError("out-of-frame identities require export_identity")
     size, overlap = config["tile_size"], config["tile_overlap"]
     stages = ("early", "final") if staged else ("final",)
     if depth_norms is not None:
@@ -171,6 +173,10 @@ def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None,
                     decoded, cells = decoded
                 decoded = decoded.astype(float)
                 valid = ((decoded[:, :2] >= 0) & (decoded[:, :2] < [width, height])).all(axis=1)
+                if out_of_frame is not None:
+                    invalid_cells = cells[~valid]
+                    out_of_frame.setdefault(stage, []).append(
+                        np.column_stack((np.full(len(invalid_cells), tile_id, dtype=int), invalid_cells)))
                 points = decoded[valid]
                 points[:, :2] += [left, top]
                 owned = ((points[:, :2] >= [x_min, y_min]) & (points[:, :2] < [x_max, y_max])).all(axis=1)
