@@ -1,6 +1,6 @@
 # LC-008A status
 
-**CPU_FREEZE_READY_FOR_REVIEW**. Three retained E40 EMA checkpoints passed CPU reconstruction and provenance checks. The cache contains the 40 ordered ShanghaiTech B internal validation images and 4,295 annotated heads. The source directories contain E40 per-image count records and grouped metrics. They contain no complete retained native candidate identity export for any of the three cases. The model replays and candidate-level attribution are pending. [Checkpoint and archive inventory](checkpoint_inventory.json)
+**DIAGNOSTIC_COMPLETE / READY_FOR_REVIEW**. A single authorized read-only BF16 GPU replay completed all 120 image sweeps and passed frozen E40 parity. The 40 ordered ShanghaiTech B internal validation images contain 4,295 annotated heads. Raw and owned-pool analyses, paired bootstrap and the two offline review follow-ups are available. No training updates or downloads occurred. [Diagnostic report](diagnostic_results.md) · [Checkpoint and archive inventory](checkpoint_inventory.json)
 
 The baseline is the accepted PR #40 head `dc18255da0d666900b9b260f07faf4f231ac4127` (review 6100929355). PR #37 is relevant sibling evidence and was not merged. All historical joint criteria for the crop, unshared, and loop normalization proposals failed. Keep Shared-2 as the formal baseline and S768-LN as an exploratory candidate. [Issue #41](https://github.com/xinnan369/looped-transform/issues/41) · [PR #40](https://github.com/xinnan369/looped-transform/pull/40) · [PR #37](https://github.com/xinnan369/looped-transform/pull/37)
 

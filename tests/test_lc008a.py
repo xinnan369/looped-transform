@@ -142,3 +142,34 @@ def test_authorization_and_count_parity_guards():
     require_image_parity(row, archived)
     with pytest.raises(ValueError, match="archived E40 image parity"):
         require_image_parity(row, archived | dict(predicted="2"))
+
+def test_review_restricts_tolerance_graph_to_reachable_target_cells():
+    from scripts.review_lc008a import same_cell
+
+    points = np.array([[3.9, 2.0], [4.1, 2.0]])
+    candidates = np.array([[3.98, 2.0, .9], [3.95, 2.0, .8]])
+    ids = np.array([[0, 0, 0, 0], [0, 0, 0, 1]])
+    boxes = np.array([[0, 0, 8, 8]])
+    result = same_cell(points, candidates, ids, boxes, boxes, np.ones(2))
+    assert result["tolerance_edges"] == 4
+    assert result["strict_same_cell_edges"] == 2
+    assert result["gt_with_multiple_slots"] == result["upper_bound_tp"] == 1
+    assert result["gt_with_two_slots_in_one_tile"] == 1
+    assert result["gt_with_slots_in_multiple_tiles"] == 0
+    assert result["slots_with_multiple_gt"] == 0
+    excluded = same_cell(points, candidates, ids, boxes, np.array([[4, 0, 8, 8]]), np.ones(2))
+    assert excluded["strict_same_cell_edges"] == 0
+
+
+def test_review_tracks_surviving_candidate_changes_after_reordering():
+    from scripts.review_lc008a import persistence, stats
+
+    a = (np.array([[1, 1, .9], [2, 2, .7], [3, 3, .8]]),
+         np.array([[0, 0, 0, 0], [0, 0, 0, 1], [1, 0, 0, 0]]))
+    b = (np.array([[3, 4, .7], [3, 2, .71], [1, 1, .9]]),
+         np.array([[1, 0, 0, 0], [2, 0, 0, 1], [0, 0, 0, 0]]))
+    actual = persistence(a, b)
+    np.testing.assert_allclose(actual, [[0, 0, 0, 0], [0, 1, -.1, 1]])
+    summary = stats(actual)
+    assert summary["survivors"] == 2
+    assert summary["zero_displacement"] == summary["negative_score"] == 1

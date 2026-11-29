@@ -1,0 +1,20 @@
+{
+  "status": "completed",
+  "completed": {
+    "S768": "994f03c253765919701e2a3a36b88adcbce2a59cb6f7bd392a1c8d05bc5af116",
+    "U768": "3664eec7495f55300b71710bc34d5f0936b645fe2f064fd4c2396c1429be5056",
+    "S768-LN": "3277ca3b6db15f6f9f5065b56a6dea57155c9a9bd00910a1c98db4eba9bcfd5c"
+  },
+  "code_commit": "b638fb0be09dcdfe4fdb82c3c04048053dfa620f",
+  "source_tree": "39b04c9378948136473e49fe3b9771fef6c69d9b",
+  "config_sha256": "57f4dabd6fd009ed15e1a42fdff3b0ada4f11f951ca0b85d99201a370449133c",
+  "external_download_bytes": 0,
+  "raw_disk_upper_bound_bytes": 5395972096,
+  "device_free_bytes": 24436015104,
+  "device_total_bytes": 25769279488,
+  "current": null,
+  "charged_seconds": 21.704989512000004,
+  "peak_allocated_bytes": 195478528,
+  "peak_reserved_bytes": 234881024,
+  "successful_updates": 0
+}
