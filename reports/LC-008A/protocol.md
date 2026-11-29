@@ -1,0 +1,24 @@
+# LC-008A frozen protocol
+
+## Source and parity
+
+Use the original 40 ordered ShanghaiTech B internal validation IDs, the original train-only density boundaries, and the three local seed-42 E40 checkpoints. Audit the training archive indices, tables, run manifests, source commits, and E40 per-image records by SHA-256. Reconstruct with unique FP32 EMA parameter shadows and live checkpoint buffers on CPU. Validate the cached image dimensions by decoding each image. Compare state and RNG before and after inference. No GT enters the forward pass.
+
+Run one BF16 RTX 3090 sweep per image and checkpoint at native scale with 512 px tiles and 128 px overlap. Collect stage1, early (t2), stage3, and final (t4) from the same sweep. Preserve candidate order and native x, y, score, tile, row, column, slot, and ownership. Record the IDs excluded by valid-image boundaries after passing the score floor so that score-floor crossings can be identified separately from boundary changes. Do not change logits, decoded positions, tile ownership, or suppression behavior.
+
+For all 480 stage-image rows, require exact equality of density group, GT, predicted heads, signed and absolute count error, TP, FP, and FN. For all 48 stage-density rows (including pooled), require exact integer counts, and absolute tolerance 1e-12 with relative tolerance zero for MAE, RMSE, nAP and all ten AP values. All ten AP values are compared to the checkpoint's saved E40 EMA validation. Any mismatch terminates the attempt. The runner records file hashes and completed-case parity before the offline archive runs.
+
+## Attribution
+
+- Primary raw pool includes all in-frame scores strictly above .05, including candidates outside their source tile's ownership. The separate fixed count pool includes owned candidates strictly above .30. Apply no NMS, threshold sweep, or score remapping. Compute ten AP values and pooled precision-recall for both pools. Count-side errors and fixed-pool localization at δ=.50 are reported separately.
+- Match each image by descending score with original candidate order for ties. Normalize native Euclidean distance by the GT point's mean distance to its three closest other labels, or fewer when necessary. Use strict distance comparisons at .05, .10, …, .50. Among eligible unused labels, assign by normalized distance, then original GT ID. Pool images in manifest order with a stable score merge.
+- At δ=.50 assign false positives to duplicate of the nearest eligible matched GT (distance then GT ID) or background when there is no eligible GT. Split duplicates by the matched candidate's source tile. Retain score bins (.05,.30], (.30,.50], (.50,.75], (.75,1]. Record ownership and whether the decoded point is within four native pixels of an interior ownership edge. Report scores against nearest eligible GT distances and assigned distances using Pearson correlation, with sample sizes and missing distances, per stage and density. Per-image summaries carry the same FP breakdown.
+- Compare adjacent stage IDs inside each image, separating appearance or disappearance at the score floor from valid-image boundary crossings. Separate count-pool entries or exits of surviving raw IDs. Report recovered and lost GT, unmatched both, and matched GT that keep or switch candidate IDs. Record the before/after GT-to-candidate keys.
+- Measure the maximum cardinality of δ=.50 edges for each fixed pool/image. Each candidate and GT has capacity one and edges use the strict original distance condition. The optimum cardinality does not depend on which tied maximum matching is found. Summed cardinality divided by total GT bounds recall and bounds AP under ideal ranking with all these matches first. This is a diagnostic upper bound and uses GT.
+- Recompute pooled final raw nAP and owned MAE on 2,000 paired cluster resamples using NumPy seed 42. Use the same sampled image positions in each model. Each repeated image instance has its own labels and matched rows. Between-image score ties follow resample position. Report all three pairwise differences with percentile 2.5%, 50%, and 97.5% quantiles. These intervals are conditional on the 40 images and the single seed-42 checkpoint per model.
+
+## Evidence format
+
+The CUDA run writes hashed native NPZ files, case and grouped parity, phase accounting, and progress into a fresh local directory. CPU analysis checks the source hashes and reruns AP/count parity before writing per-image summaries, paired summaries, grouped statistics and full precision-recall arrays, transitions, slot geometry measures, bootstrap intervals and sampled indices. The final index gives each exported file's size and SHA-256. Partial CUDA output is retained on failure. The CPU analysis requires completed parity for all three cases.
+
+[Runner](../../scripts/run_lc008a.py) · [Launcher](../../scripts/run_lc008a.sh) · [CPU analysis](../../scripts/archive_lc008a.py) · [Configuration](../../configs/lc008a.json)

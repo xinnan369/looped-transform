@@ -1,0 +1,6 @@
+{"case": "preflight", "phase": "cpu_preflight", "seconds": 0.0888574710000043, "failure": null, "charged_seconds": 0.08897407599999951, "peak_allocated_bytes": 0, "peak_reserved_bytes": 0, "successful_updates": 0}
+{"case": "preflight", "phase": "device_preflight", "seconds": 1.3756513129999988, "failure": null, "charged_seconds": 1.4648203389999992, "peak_allocated_bytes": 0, "peak_reserved_bytes": 0, "successful_updates": 0}
+{"case": "S768", "phase": "E40_ema", "seconds": 7.869204517, "failure": null, "charged_seconds": 9.334901275999997, "peak_allocated_bytes": 187468288, "peak_reserved_bytes": 228589568, "successful_updates": 0}
+{"case": "U768", "phase": "E40_ema", "seconds": 6.250431586999994, "failure": null, "charged_seconds": 15.585982244999997, "peak_allocated_bytes": 195478528, "peak_reserved_bytes": 234881024, "successful_updates": 0}
+{"case": "S768-LN", "phase": "E40_ema", "seconds": 6.053152503999996, "failure": null, "charged_seconds": 21.639908043, "peak_allocated_bytes": 195478528, "peak_reserved_bytes": 234881024, "successful_updates": 0}
+{"case": "S768-LN", "phase": "cleanup", "seconds": 0.06455640000000074, "failure": null, "charged_seconds": 21.70473691, "peak_allocated_bytes": 195478528, "peak_reserved_bytes": 234881024, "successful_updates": 0}

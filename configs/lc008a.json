@@ -1,0 +1,47 @@
+{
+  "issue": 41,
+  "parent": "dc18255da0d666900b9b260f07faf4f231ac4127",
+  "scope": "LC-008A single read-only BF16 E40 diagnostic on the three frozen checkpoint cases",
+  "epoch": 40,
+  "ema_step": 7200,
+  "manifest_sha256": "de60892266c08bce96a3ea07e884c86eec8d05e0a9d31c0949bcff9e925fe482",
+  "historical_preflight_sha256": "091e9fe7e9763486569d291ff63cb4a3a45656c9cd990d3595f5c026ef1b03ef",
+  "archive_float_absolute_tolerance": 1E-12,
+  "limits_if_approved": {
+    "gpu_seconds": 180,
+    "images_per_case": 40,
+    "image_sweeps": 120,
+    "total_updates": 0,
+    "external_download_bytes": 0,
+    "retries": 0
+  },
+  "cases": {
+    "S768": {
+      "archive": "reports/LC-007I/training_results",
+      "path": "/home/xinnan/loopcrowd-lc007i-run-20261128/result/run/train/42/S4-shift-768/last.pt",
+      "sha256": "a8e5b0f0ba43014f4d19b189718cfb5d1c449eed488cde043fdcb5fe562a973f",
+      "bytes": 26268885,
+      "source_commit": "8dd00d0b9f78cc954a92824f868825ed786f4fd1",
+      "index_sha256": "c58e21aeaf1d368a1d72e822cdea72f42ad3d3aed6cfaccc9d903a0dc80aeb0d",
+      "evidence_sha256": "ae11e234de25e6f35fc7a850fca4c82f533637f26f3d49c13d66a8d6fa4c6c44"
+    },
+    "U768": {
+      "archive": "reports/LC-007K/training_results",
+      "path": "/home/xinnan/loopcrowd-lc007k-run-20261128/result/run/train/42/U4-shift-768/last.pt",
+      "sha256": "aeb8771f1de6b8178e9217c3e427c968d698e583780db9aee7bee8f6292575f8",
+      "bytes": 47666321,
+      "source_commit": "06205f38d847f725e9a621aa276d0a0d11186d90",
+      "index_sha256": "beb878a21b192e523fb568f03ec49f4dcf9a8056ab37ebdc4561967549eb2174",
+      "evidence_sha256": "3186710cba3acd1a0671ea87dc5ac8de01b91b939cf2472c4497bc781e97d46b"
+    },
+    "S768-LN": {
+      "archive": "reports/LC-007L/training_results",
+      "path": "/home/xinnan/loopcrowd-lc007l-run-20261129/result/run/train/42/S4-shift-768-LN/last.pt",
+      "sha256": "b291e0e7c7ae38c7a28ba8da86ebfc65502cda3386fc1d5d0300931e42f4b600",
+      "bytes": 26362665,
+      "source_commit": "1c594bd356909022fee9d0bf6fc8ee4235e1f2c8",
+      "index_sha256": "8d917e9c005554addf6356c0de4c8debf8a498087c259d1edc5848b35216991b",
+      "evidence_sha256": "eab8f7e444d89b25eca87384ed3f848fc27805cdf654aa397591c20c9ebbd6c4"
+    }
+  }
+}
