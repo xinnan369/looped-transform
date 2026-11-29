@@ -1,7 +1,7 @@
 {
   "status": "cpu_verified",
   "inference": "not_run",
-  "config_sha256": "121d4ff6f5e90b0cfbd650631187f17b911506175a9e861d1d2d8ce01c76d6d7",
+  "config_sha256": "57f4dabd6fd009ed15e1a42fdff3b0ada4f11f951ca0b85d99201a370449133c",
   "manifest_sha256": "de60892266c08bce96a3ea07e884c86eec8d05e0a9d31c0949bcff9e925fe482",
   "ordered_val_ids": [
     "train/IMG_121",
