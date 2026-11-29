@@ -10,7 +10,7 @@ from torch.nn import functional as F
 from torch.utils.checkpoint import checkpoint
 from torchvision.models import ResNet18_Weights, resnet18
 
-from .refinement import REFINEMENT_MODES, refine_update, refinement_gain
+from .refinement import REFINEMENT_MODES, FinalScoreRefiner, refine_update, refinement_gain
 
 CHANNEL_GATES = {
     "shared_2_channel_residual": ("attention", "ffn"),
@@ -124,7 +124,7 @@ class LoopCrowd(nn.Module):
     def __init__(
         self, variant, slots=2, pretrained=False, density=False,
         loop_embedding=False, gradient_checkpointing=False, freeze_backbone_bn=False, depth_screen=False,
-        refinement=None, loop_norm=False,
+        refinement=None, loop_norm=False, lcsr=False,
     ):
         super().__init__()
         self.loops, self.shared = VARIANTS[variant]
@@ -138,6 +138,8 @@ class LoopCrowd(nn.Module):
             or density or loop_embedding or gradient_checkpointing
         )):
             raise ValueError("loop_norm requires an ungated shifted shared K=4 depth screen")
+        if type(lcsr) is not bool or (lcsr and (not loop_norm or slots != 2)):
+            raise ValueError("LCSR requires the two-slot loop-normalized depth screen")
         self.shifted = variant.startswith("shifted_")
         self.slots = slots
         if type(slots) is not int or slots < 1:
@@ -175,6 +177,10 @@ class LoopCrowd(nn.Module):
             nn.Parameter(torch.zeros(self.loops, len(self.channel_gate_names), 192, dtype=torch.float32))
             if self.channel_gate_names else None
         )
+        self.score_refiner = None
+        if lcsr:
+            with torch.random.fork_rng(devices=[]):
+                self.score_refiner = FinalScoreRefiner()
         if self.freeze_backbone_bn:
             self.train()
 
@@ -218,11 +224,11 @@ class LoopCrowd(nn.Module):
         return {index: names.get(index, f"stage{index + 1}") for index in range(self.loops)}
 
     def forward_depth_stages(self, images, *, diagnostic=False, state_trace=None, channel_trace=None, point_valid=None,
-                             refinement_trace=None):
+                             refinement_trace=None, score_trace=None):
         """Read the midpoint and final state, or every state in one diagnostic forward."""
         stages = self.depth_readout_stages(diagnostic)
         return self(images, depth_stages=stages, state_trace=state_trace, channel_trace=channel_trace,
-                    point_valid=point_valid, refinement_trace=refinement_trace)
+                    point_valid=point_valid, refinement_trace=refinement_trace, score_trace=score_trace)
 
     @torch.no_grad()
     def channel_gate_statistics(self):
@@ -239,7 +245,7 @@ class LoopCrowd(nn.Module):
         ]
 
     def forward(self, images, *, loop_count=None, trace=None, return_stages=False, channel_trace=None,
-                depth_stages=None, state_trace=None, point_valid=None, refinement_trace=None):
+                depth_stages=None, state_trace=None, point_valid=None, refinement_trace=None, score_trace=None):
         calls = self.loops if loop_count is None else loop_count
         if type(calls) is not int or not 0 <= calls <= self.loops:
             raise ValueError("loop_count must be an integer inside the model's fixed depth")
@@ -255,6 +261,9 @@ class LoopCrowd(nn.Module):
             raise ValueError("confidence refinement requires all four calls")
         if self.loop_norms is not None and calls != 4:
             raise ValueError("loop_norm requires all four calls")
+        refine_final = self.score_refiner is not None and (depth_stages is None or 3 in depth_stages)
+        if score_trace is not None and not refine_final:
+            raise ValueError("score_trace requires an LCSR final readout")
         readouts = {}
         p2 = self.p2(images)
         tokens = self.project(self.p3(p2)).permute(0, 2, 3, 1)
@@ -294,20 +303,39 @@ class LoopCrowd(nn.Module):
             selected = depth_stages is not None and index in depth_stages
             if selected or (self.refinement is not None and index == 1):
                 prediction = self._decode(p2, tokens)
+                if refine_final and index == 3:
+                    prediction = self._refine_final_score(previous_score, prediction, score_trace)
                 if selected:
                     readouts[depth_stages[index]] = prediction
                 if self.refinement is not None and index == 1:
                     spatial_gain = refinement_gain(prediction["logits"], point_valid, mode=self.refinement)
                     if refinement_trace is not None:
                         refinement_trace(spatial_gain)
+            if refine_final and index == 2:
+                # Reuse an existing stage-3 read, or compute just the classifier.
+                score = prediction["logits"] if selected else self.point_logits(self._decode_features(p2, tokens))
+                previous_score = score.detach()
+                del score
         if depth_stages is not None:
             return readouts
         final = self._decode(p2, tokens)
+        if refine_final:
+            final = self._refine_final_score(previous_score, final, score_trace)
         return {"early": early, "final": final} if return_stages else final
 
-    def _decode(self, p2, tokens):
+    def _refine_final_score(self, previous, prediction, trace):
+        native = prediction["logits"]
+        refined = self.score_refiner(previous, native)
+        if trace is not None:
+            trace(native, refined, prediction["offsets"])
+        return prediction | {"logits": refined}
+
+    def _decode_features(self, p2, tokens):
         p3 = F.interpolate(tokens.permute(0, 3, 1, 2), size=p2.shape[-2:], mode="nearest")
-        features = self.fuse(torch.cat((p2, p3), dim=1))
+        return self.fuse(torch.cat((p2, p3), dim=1))
+
+    def _decode(self, p2, tokens):
+        features = self._decode_features(p2, tokens)
         batch, _, height, width = features.shape
         result = {
             "logits": self.point_logits(features),
