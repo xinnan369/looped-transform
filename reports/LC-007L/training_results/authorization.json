@@ -1,0 +1,19 @@
+{
+  "issue": 39,
+  "approval_scope": "LC007L_single_seed42_shared_native768_loopnorm",
+  "code_commit": "1c594bd356909022fee9d0bf6fc8ee4235e1f2c8",
+  "source_tree": "f2150bca5509a7351435d04df4902004bcf5a592",
+  "config_sha256": "4ab8b7622ebc50f9341ef4087d3821d62d0ec2e59e82a8d9e21fa6090d551f3c",
+  "limits": {
+    "runs": 1,
+    "epochs_per_run": 40,
+    "updates_per_epoch": 180,
+    "total_updates": 7200,
+    "gpu_seconds": 1800,
+    "external_download_bytes": 0,
+    "disposable_gpu_updates": 0
+  },
+  "owner_message_ref": "The Codex owner reiterated the instruction to launch the frozen Issue #39 training directly after the PR #40 handoff.",
+  "owner_direct_launch": "Current owner instruction applies specifically to Issue #39. PR #40 had no independent review at launch.",
+  "approved_at": "2026-11-29T07:02:47+08:00"
+}

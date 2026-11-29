@@ -1,0 +1,81 @@
+{
+  "candidate": {
+    "mae": 18.915,
+    "rmse": 24.675197047285913,
+    "local_nap": 0.3456990523847639,
+    "predicted": 4841.6,
+    "signed_count_error": 546.6,
+    "tp": 3082.2,
+    "fp": 1759.4,
+    "fn": 1212.8
+  },
+  "stability": {
+    "sample_mae_cv": 0.04860379574097697,
+    "relative_final_loss_change": -0.04023139887945439,
+    "final_loss_reference": 0.27047863602638245,
+    "final_loss_late": 0.2595969021320343,
+    "passed": false
+  },
+  "comparisons": {
+    "S4-shift-768": {
+      "reference": {
+        "mae": 19.7,
+        "rmse": 25.967581839564975,
+        "local_nap": 0.346196325464257,
+        "predicted": 4827.4,
+        "signed_count_error": 532.4,
+        "tp": 3066.8,
+        "fp": 1760.6,
+        "fn": 1228.2
+      },
+      "raw": {
+        "mae": true,
+        "nap": false
+      },
+      "practical": {
+        "mae": true,
+        "nap": false
+      },
+      "guards": {
+        "stability": false,
+        "rmse": true,
+        "fp": true,
+        "fn": true
+      },
+      "joint_pass": false,
+      "historical_crop_joint_gate": "fail"
+    },
+    "U4-shift-768": {
+      "reference": {
+        "mae": 19.16,
+        "rmse": 25.973794355869085,
+        "local_nap": 0.3512938785239617,
+        "predicted": 4800.2,
+        "signed_count_error": 505.2,
+        "tp": 3070.2,
+        "fp": 1730.0,
+        "fn": 1224.8
+      },
+      "raw": {
+        "mae": true,
+        "nap": false
+      },
+      "practical": {
+        "mae": false,
+        "nap": false
+      },
+      "guards": {
+        "stability": false,
+        "rmse": true,
+        "fp": true,
+        "fn": true
+      },
+      "joint_pass": false,
+      "historical_crop_joint_gate": "fail"
+    }
+  },
+  "decision": "fail",
+  "status": "COMPLETE / READY_FOR_REVIEW",
+  "formal_baseline": "shared_2_aux_025",
+  "historical_comparator": "non_contemporaneous_same_seed"
+}
