@@ -1,9 +1,27 @@
-"""Detached midpoint confidence heuristic for a complete residual update."""
+"""Confidence refinements for fixed-loop point models."""
 
 import torch
+from torch import nn
 from torch.nn import functional as F
 
 REFINEMENT_MODES = ("guided", "placebo")
+
+
+class FinalScoreRefiner(nn.Module):
+    """Shared per-candidate logit residual with detached stage-3 context."""
+
+    def __init__(self):
+        super().__init__()
+        self.input = nn.Linear(2, 16)
+        self.output = nn.Linear(16, 1)
+        nn.init.zeros_(self.output.weight)
+        nn.init.zeros_(self.output.bias)
+
+    def forward(self, previous, current):
+        with torch.autocast(device_type=current.device.type, enabled=False):
+            current = current.float()
+            scores = torch.stack((previous.detach().float(), current), dim=-1)
+            return current + self.output(F.silu(self.input(scores))).squeeze(-1)
 
 
 def midpoint_uncertainty(logits, valid=None):

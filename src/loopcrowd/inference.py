@@ -99,17 +99,18 @@ def predict_image_stages(model, image, config, device, *, require_finite=False):
 
 @torch.inference_mode()
 def predict_image_depth(model, image, config, device, *, diagnostic=True, export_identity=False,
-                        midpoint_maps=None, refinement_gains=None, out_of_frame=None):
+                        midpoint_maps=None, refinement_gains=None, out_of_frame=None, native_final=None):
     norms = []
     predictions = _predict_tiles(model, image, config, device, depth_norms=norms, require_finite=True,
                                  depth_diagnostic=diagnostic, export_identity=export_identity, midpoint_maps=midpoint_maps,
-                                 refinement_gains=refinement_gains, out_of_frame=out_of_frame)
+                                 refinement_gains=refinement_gains, out_of_frame=out_of_frame,
+                                 native_final=native_final)
     return predictions, np.stack(norms)
 
 
 def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None, staged=False, require_finite=False,
                    depth_norms=None, depth_diagnostic=True, export_identity=False, midpoint_maps=None,
-                   refinement_gains=None, out_of_frame=None):
+                   refinement_gains=None, out_of_frame=None, native_final=None):
     if out_of_frame is not None and not export_identity:
         raise ValueError("out-of-frame identities require export_identity")
     size, overlap = config["tile_size"], config["tile_overlap"]
@@ -117,6 +118,10 @@ def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None,
     if depth_norms is not None:
         selected = model.depth_readout_stages(depth_diagnostic)
         stages = tuple(selected.values())
+    if native_final is not None:
+        if depth_norms is None or getattr(model, "score_refiner", None) is None:
+            raise ValueError("native_final requires an LCSR depth readout")
+        stages += ("native_final",)
     by_stage = {stage: ([], [], []) for stage in stages}
     candidate_keys = {stage: [] for stage in stages} if export_identity else {}
     tiles = []
@@ -145,14 +150,22 @@ def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None,
                     refinement_args["refinement_trace"] = lambda gain: refinement_gains.append(gain[0].cpu().numpy())
                 if depth_norms is not None:
                     sums = []
+                    native = {}
 
                     def trace_state(index, before, after):
                         if index in selected:
                             previous, current = before.float(), after.float()
                             sums.append(torch.stack((previous.square().mean(), (current - previous).square().mean())))
 
+                    if native_final is not None:
+                        def trace_score(logits, refined_logits, offsets):
+                            native.update(logits=logits, offsets=offsets)
+
+                        refinement_args["score_trace"] = trace_score
                     outputs = model.forward_depth_stages(batch, diagnostic=depth_diagnostic, state_trace=trace_state,
                                                          **refinement_args)
+                    if native_final is not None:
+                        outputs["native_final"] = native
                     depth_norms.append(torch.stack(sums).cpu().numpy())
                     if not np.isfinite(depth_norms[-1]).all():
                         raise ValueError("nonfinite depth state update")
@@ -186,6 +199,9 @@ def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None,
                 ownership.append(owned)
                 if export_identity:
                     candidate_keys[stage].append(np.column_stack((source, cells[valid])))
-    return {stage: TilePredictions(*(np.concatenate(values) for values in arrays), tiles,
-                                   np.concatenate(candidate_keys[stage]) if export_identity else None)
-            for stage, arrays in by_stage.items()}
+    results = {stage: TilePredictions(*(np.concatenate(values) for values in arrays), tiles,
+                                      np.concatenate(candidate_keys[stage]) if export_identity else None)
+               for stage, arrays in by_stage.items()}
+    if native_final is not None:
+        native_final.append(results.pop("native_final"))
+    return results
