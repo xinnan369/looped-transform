@@ -16,7 +16,7 @@ from loopcrowd.lcsr_diagnostic import LCSRLedger, capture_due, views_from_union
 from loopcrowd.manifest import Record, write_manifest
 from loopcrowd import training
 from scripts.archive_lc008b2 import archive, pool_diagnostics, same_geometry
-from scripts.run_lc008b2 import SCREEN, authorize, claim_attempt
+from scripts.run_lc008b2 import SCREEN, authorize, claim_attempt, git, require_clean_checkout, verify_source
 from scripts.run_lc007d import read_json
 
 CONFIG = Path("configs/lc008b1_lcsr.json")
@@ -203,6 +203,27 @@ def test_archive_early_wrapper_failure_retains_partial_evidence(tmp_path):
     assert result["status"].startswith("BLOCKED")
     assert result["available_run_evidence"]["exit_status.txt"]["sha256"] == file_sha(root / "exit_status.txt")
     assert not (out / "decision.json").exists()
+
+
+def test_untracked_module_blocks_source_verification_and_final_check(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    git("init", "-q")
+    entry = Path("scripts/entry.py")
+    entry.parent.mkdir()
+    entry.write_text("value = 1\n", encoding="utf-8")
+    git("add", "--", str(entry))
+    git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "fixture")
+    revision = git("rev-parse", "HEAD")
+    plan = {"parent": revision}
+    freeze = {"source_commit": revision, "source_tree": git("rev-parse", "HEAD^{tree}"),
+              "files": {entry.as_posix(): file_sha(entry)}}
+    verify_source(plan, freeze, revision)
+    shadow = Path("scripts/shadow.py")
+    shadow.write_text("value = 2\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="no untracked files"):
+        require_clean_checkout()
+    with pytest.raises(ValueError, match="no untracked files"):
+        verify_source(plan, freeze, revision)
 
 
 @pytest.mark.skipif(sys.platform == "win32" or shutil.which("timeout") is None, reason="GNU timeout is tested on WSL")

@@ -36,6 +36,11 @@ def authorize(owner, plan, digest, revision, tree, freeze_digest):
         raise ValueError("review or owner record does not bind this exact recipe, freeze and reviewed commit")
 
 
+def require_clean_checkout():
+    if git("status", "--porcelain", "--untracked-files=all"):
+        raise ValueError("use a clean frozen checkout with no untracked files")
+
+
 def verify_source(plan, freeze, revision):
     git("merge-base", "--is-ancestor", plan["parent"], freeze["source_commit"])
     git("merge-base", "--is-ancestor", freeze["source_commit"], revision)
@@ -44,8 +49,7 @@ def verify_source(plan, freeze, revision):
     if any(not path.startswith("reports/LC-008B2/") for path in git(
             "diff", "--name-only", freeze["source_commit"], revision).splitlines()):
         raise ValueError("source changed after its recorded freeze")
-    if git("status", "--porcelain", "--untracked-files=no"):
-        raise ValueError("use a clean frozen checkout")
+    require_clean_checkout()
     for path, digest in freeze["files"].items():
         require_file(Path(path), digest)
 
@@ -132,8 +136,10 @@ def execute(manifest, output, plan, revision, tree, owner):
         budget.case = progress["current"] = CASE
         write_json(output / "queue_progress.json", progress | budget.totals())
         case = output / "train" / CASE
-        run = fit(read_config(CONFIG), manifest, case, device, guard=budget,
-                  expected=expected_trajectory(evidence, 768, CASE), capture_lcsr=True)
+        config = read_config(CONFIG)
+        expected = expected_trajectory(evidence, 768, CASE)
+        require_clean_checkout()
+        run = fit(config, manifest, case, device, guard=budget, expected=expected, capture_lcsr=True)
         ledger = read_json(case / "lcsr_e40_ema" / "progress.json")
         if (run["execution"] != "completed" or run["completed_epochs"] != 40 or run["global_step"] != 7200
                 or budget.updates != 7200 or ledger["status"] != "complete"
