@@ -9,6 +9,7 @@ from .experiment import file_sha, write_json
 STAGES = ("stage1", "early", "stage3", "final", "native_final")
 SCHEMA = "lc008b2-e40-score-union-v1"
 QACS_SCHEMA = "lc008c-e40-four-stage-v1"
+DQS_SCHEMA = "lc008e-e40-presence-quality-v1"
 EPOCH, EMA_STEP = 40, 7200
 
 
@@ -117,8 +118,27 @@ class QACSLedger(LCSRLedger):
     schema = QACS_SCHEMA
 
     def append(self, record, group, stages, native, outside, pairs, config):
+        self.require_native_views(stages, native, outside, pairs)
+        self.write_image(record, group, stages, outside, {})
+
+    def require_native_views(self, stages, native, outside, pairs):
         if (tuple(stages) != STAGES[:-1] or native or pairs or set(outside) != set(stages)
                 or any(len(outside[stage]) != len(stages[stage].tiles) or stages[stage].candidate_ids is None
                        for stage in stages)):
-            raise ValueError("QACS requires four ordinary native tile/slot ledgers")
-        self.write_image(record, group, stages, outside, {})
+            raise ValueError("diagnostic requires four ordinary native tile/slot ledgers")
+
+
+class DQSLedger(QACSLedger):
+    """Seal final q and fused scores in exactly the original final p population."""
+
+    schema = DQS_SCHEMA
+
+    def append(self, record, group, stages, native, outside, pairs, config):
+        self.require_native_views(stages, native, outside, pairs)
+        final = stages["final"]
+        fused = final.fused_candidates()
+        q = final.quality_scores
+        if (q.dtype != np.float32 or not np.isfinite(q).all() or np.any((q < 0) | (q > 1))
+                or np.any(final.candidates[:, 2] <= float(np.float32(config["localization_min_score"])))):
+            raise ValueError("invalid DQS quality or changed raw population")
+        self.write_image(record, group, stages, outside, dict(final_quality=q, final_fused_score=fused[:, 2]))

@@ -28,13 +28,16 @@ def tile_axis(length, size, overlap):
     return list(zip(origins, boundaries, boundaries[1:]))
 
 
-def decode(prediction, cutoff, stride=4, *, with_ids=False):
+def decode(prediction, cutoff, stride=4, *, with_ids=False, with_quality=False):
     scores = prediction["logits"][0].float().sigmoid()
     slots, rows, cols = torch.where(scores > cutoff)
     offsets = prediction["offsets"][0, slots, :, rows, cols].float()
     x = (cols + offsets[:, 0]) * stride
     y = (rows + offsets[:, 1]) * stride
     values = torch.stack((x, y, scores[slots, rows, cols]), dim=1).cpu().numpy()
+    if with_quality:
+        quality = prediction["quality_logits"][0, slots, rows, cols].float().sigmoid().cpu().numpy()
+        return values, torch.stack((rows, cols, slots), dim=1).cpu().numpy(), quality
     if with_ids:
         return values, torch.stack((rows, cols, slots), dim=1).cpu().numpy()
     return values
@@ -65,9 +68,15 @@ class TilePredictions:
     owned: np.ndarray
     tiles: list[dict]
     candidate_ids: np.ndarray | None = None
+    quality_scores: np.ndarray | None = None
 
     def count_candidates(self):
         return self.candidates[self.owned]
+
+    def fused_candidates(self):
+        if self.quality_scores is None or self.quality_scores.shape != (len(self.candidates),):
+            raise ValueError("fused ranking requires an aligned DQS readout")
+        return fused_dqs_candidates(self.candidates, self.quality_scores)
 
     def diagnostics(self, count_threshold):
         high_score = self.candidates[:, 2] > count_threshold
@@ -101,6 +110,12 @@ class TilePredictions:
         return result
 
 
+def fused_dqs_candidates(candidates, quality):
+    result = candidates.copy()
+    result[:, 2] = np.multiply(candidates[:, 2], quality, dtype=np.float32)
+    return result
+
+
 @torch.inference_mode()
 def predict_image(model, image, config, device, *, loop_count=None, trace=None, require_finite=False,
                   export_identity=False):
@@ -116,18 +131,18 @@ def predict_image_stages(model, image, config, device, *, require_finite=False):
 @torch.inference_mode()
 def predict_image_depth(model, image, config, device, *, diagnostic=True, export_identity=False,
                         midpoint_maps=None, refinement_gains=None, out_of_frame=None, native_final=None,
-                        paired_final=None):
+                        paired_final=None, quality=False):
     norms = []
     predictions = _predict_tiles(model, image, config, device, depth_norms=norms, require_finite=True,
                                  depth_diagnostic=diagnostic, export_identity=export_identity, midpoint_maps=midpoint_maps,
                                  refinement_gains=refinement_gains, out_of_frame=out_of_frame,
-                                 native_final=native_final, paired_final=paired_final)
+                                 native_final=native_final, paired_final=paired_final, quality=quality)
     return predictions, np.stack(norms)
 
 
 def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None, staged=False, require_finite=False,
                    depth_norms=None, depth_diagnostic=True, export_identity=False, midpoint_maps=None,
-                   refinement_gains=None, out_of_frame=None, native_final=None, paired_final=None):
+                   refinement_gains=None, out_of_frame=None, native_final=None, paired_final=None, quality=False):
     if out_of_frame is not None and not export_identity:
         raise ValueError("out-of-frame identities require export_identity")
     if paired_final is not None and (native_final is None or not export_identity):
@@ -143,6 +158,7 @@ def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None,
         stages += ("native_final",)
     by_stage = {stage: ([], [], []) for stage in stages}
     candidate_keys = {stage: [] for stage in stages} if export_identity else {}
+    quality_scores = []
     tiles = []
     model_args = {}
     if loop_count is not None:
@@ -165,6 +181,8 @@ def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None,
                     axes = torch.arange((size + model.stride - 1) // model.stride, device=device) * model.stride
                     point_valid = ((axes[:, None] < height) & (axes[None, :] < width))[None, None]
                 refinement_args = {"point_valid": point_valid} if refined else {}
+                if quality:
+                    refinement_args["quality"] = True
                 if refined and refinement_gains is not None:
                     refinement_args["refinement_trace"] = lambda gain: refinement_gains.append(gain[0].cpu().numpy())
                 if depth_norms is not None:
@@ -200,6 +218,8 @@ def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None,
                     midpoint_maps.append((scores[0].cpu().numpy(), valid[0].cpu().numpy()))
             if require_finite:
                 finite = [torch.isfinite(output[key]).all() for output in outputs.values() for key in ("logits", "offsets")]
+                if quality:
+                    finite.append(torch.isfinite(outputs["final"]["quality_logits"]).all())
                 if not torch.stack(finite).all():
                     raise ValueError("nonfinite tiled logits or offsets")
             if paired_final is not None:
@@ -207,8 +227,12 @@ def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None,
                                                 config["localization_min_score"], model.stride))
             for stage, output in outputs.items():
                 predictions, ids, ownership = by_stage[stage]
-                decoded = decode(output, config["localization_min_score"], model.stride, with_ids=export_identity)
-                if export_identity:
+                with_quality = quality and stage == "final"
+                decoded = decode(output, config["localization_min_score"], model.stride,
+                                 with_ids=export_identity, with_quality=with_quality)
+                if with_quality:
+                    decoded, cells, q = decoded
+                elif export_identity:
                     decoded, cells = decoded
                 decoded = decoded.astype(float)
                 valid = ((decoded[:, :2] >= 0) & (decoded[:, :2] < [width, height])).all(axis=1)
@@ -225,8 +249,11 @@ def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None,
                 ownership.append(owned)
                 if export_identity:
                     candidate_keys[stage].append(np.column_stack((source, cells[valid])))
+                if with_quality:
+                    quality_scores.append(q[valid])
     results = {stage: TilePredictions(*(np.concatenate(values) for values in arrays), tiles,
-                                      np.concatenate(candidate_keys[stage]) if export_identity else None)
+                                      np.concatenate(candidate_keys[stage]) if export_identity else None,
+                                      np.concatenate(quality_scores) if quality and stage == "final" else None)
                for stage, arrays in by_stage.items()}
     if native_final is not None:
         native_final.append(results.pop("native_final"))

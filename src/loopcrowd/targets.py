@@ -4,8 +4,10 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
+from .metrics import NAP_THRESHOLDS
 
-def point_targets(points, width, height, slots=2, stride=4, valid_width=None, valid_height=None):
+
+def point_targets(points, width, height, slots=2, stride=4, valid_width=None, valid_height=None, *, spacings=None):
     columns, rows = (width + stride - 1) // stride, (height + stride - 1) // stride
     labels = np.zeros((slots, rows, columns), dtype=np.float32)
     offsets = np.zeros((slots, 2, rows, columns), dtype=np.float32)
@@ -15,13 +17,23 @@ def point_targets(points, width, height, slots=2, stride=4, valid_width=None, va
     points = np.asarray(points, dtype=float).reshape(-1, 2)
     if not (((points >= 0) & (points < [valid_width, valid_height])).all()):
         raise ValueError("target points must be finite and within the valid image region")
-    for x, y in sorted(map(tuple, points)):
+    quality = {}
+    if spacings is not None:
+        if len(spacings) != len(points) or not np.isfinite(spacings).all() or np.any(np.asarray(spacings) <= 0):
+            raise ValueError("each DQS point requires positive finite full-image spacing")
+        spacing_slots = np.ones_like(labels, dtype=np.float64)
+        gt_slots = np.zeros_like(offsets, dtype=np.float64)
+        quality = {"dqs_spacing": torch.from_numpy(spacing_slots), "dqs_gt_xy": torch.from_numpy(gt_slots)}
+    for index, (x, y) in sorted(enumerate(points), key=lambda item: tuple(item[1])):
         column, row = int(x // stride), int(y // stride)
         slot = counts[row, column]
         counts[row, column] += 1
         if slot < slots:
             labels[slot, row, column] = 1
             offsets[slot, :, row, column] = x / stride - column, y / stride - row
+            if spacings is not None:
+                spacing_slots[slot, row, column] = spacings[index]
+                gt_slots[slot, :, row, column] = x, y
 
     valid = ((np.arange(rows)[:, None] * stride < valid_height)
              & (np.arange(columns)[None, :] * stride < valid_width))
@@ -32,7 +44,41 @@ def point_targets(points, width, height, slots=2, stride=4, valid_width=None, va
         "density": torch.from_numpy(counts[None].astype(np.float32)),
         "heads": torch.tensor(len(points)),
         "overflow": torch.tensor(np.maximum(counts - slots, 0).sum()),
-    }
+    } | quality
+
+
+DQS_AUXILIARY_WEIGHT = .10
+DQS_NEGATIVE_WEIGHT = .10
+DQS_LOSS_FIELDS = ("dqs_quality_loss", "dqs_positive_loss", "dqs_negative_loss", "dqs_total_final_loss")
+
+
+@torch.no_grad()
+def dqs_targets(offsets, target, positive, stride=4):
+    # Same local FP32 decode as inference, then exact cleaned GT and evaluator's FP64 geometry.
+    decoded = offsets.detach().float()
+    x = (decoded[:, :, 0] + torch.arange(decoded.shape[-1], device=decoded.device)) * stride
+    y = (decoded[:, :, 1] + torch.arange(decoded.shape[-2], device=decoded.device)[:, None]) * stride
+    gt = target["dqs_gt_xy"]
+    distance = ((x.double() - gt[:, :, 0]).square() + (y.double() - gt[:, :, 1]).square()).sqrt()
+    ratio = distance / target["dqs_spacing"]
+    deltas = ratio.new_tensor(NAP_THRESHOLDS)
+    hits = (len(NAP_THRESHOLDS) - torch.bucketize(ratio, deltas, right=True)).float()
+    return torch.where(positive, hits / len(NAP_THRESHOLDS), 0.)
+
+
+def dqs_quality_loss(prediction, target, components=None):
+    valid = target["valid"]
+    positive = target["labels"].bool() & valid
+    negative = ~target["labels"].bool() & valid
+    labels = dqs_targets(prediction["offsets"], target, positive)
+    logits = torch.where(valid, prediction["quality_logits"].float(), 0.)
+    losses = F.binary_cross_entropy_with_logits(logits, labels, reduction="none")
+    pos = (losses * positive).sum() / positive.sum().clamp_min(1)
+    neg = (losses * negative).sum() / negative.sum().clamp_min(1)
+    loss = pos + DQS_NEGATIVE_WEIGHT * neg
+    if components is not None:
+        components.update(dqs_quality_loss=loss.detach(), dqs_positive_loss=pos.detach(), dqs_negative_loss=neg.detach())
+    return loss
 
 
 @torch.no_grad()

@@ -6,7 +6,10 @@ from .accuracy_diagnosis import density, density_bin
 from .calibration import DENSITY_GROUPS, count_match_metrics, rank_metrics, summarize_counts
 from .data import load_rgb
 from .inference import predict_image, predict_image_depth, predict_image_stages
-from .metrics import pooled_point_nap
+from .metrics import NAP_THRESHOLDS, image_matches, pooled_point_nap
+
+
+DQS_FUSED_METRIC = "local_nap_dqs_fused_v1"
 
 
 class GainStatistics:
@@ -66,7 +69,7 @@ def summarize(rows, ranked):
 
 
 def grouped_validation(model, records, directory, config, device, *, staged, boundaries, check, depth_diagnostic=True,
-                       lcsr_ledger=None, qacs_ledger=None):
+                       lcsr_ledger=None, qacs_ledger=None, dqs_ledger=None, dqs_metrics=False):
     model.eval()
     stages = ("early", "final") if staged else ("final",)
     depth = config.get("depth_screen", False)
@@ -74,7 +77,12 @@ def grouped_validation(model, records, directory, config, device, *, staged, bou
         raise ValueError("an LCSR ledger requires all four depth readouts")
     if qacs_ledger is not None and not (config.get("qacs") and depth and depth_diagnostic and lcsr_ledger is None):
         raise ValueError("a QACS ledger requires four native readouts without LCSR")
-    ledger = lcsr_ledger if lcsr_ledger is not None else qacs_ledger
+    if dqs_ledger is not None or dqs_metrics:
+        if not (config.get("dqs") and depth and not (lcsr_ledger or qacs_ledger)
+                and (dqs_ledger is None or depth_diagnostic)):
+            raise ValueError("DQS evidence requires a DQS depth readout")
+    ledger = lcsr_ledger or qacs_ledger or dqs_ledger
+    fused_ranked = [] if dqs_metrics or dqs_ledger is not None else None
     if depth:
         stages = tuple(model.depth_readout_stages(depth_diagnostic).values())
     state_stats = {stage: [] for stage in stages}
@@ -94,9 +102,11 @@ def grouped_validation(model, records, directory, config, device, *, staged, bou
                     capture = dict(export_identity=True, out_of_frame={})
                     if lcsr_ledger is not None:
                         capture.update(native_final=[], paired_final=[])
+                if fused_ranked is not None:
+                    capture["quality"] = True
                 outputs, norms = predict_image_depth(model, image, config, device, diagnostic=depth_diagnostic,
                                                      refinement_gains=gains, **capture)
-                if capture:
+                if ledger is not None:
                     ledger.append(record, group, outputs, capture.get("native_final"), capture["out_of_frame"],
                                   capture.get("paired_final"), config)
                 if gains is not None:
@@ -114,6 +124,10 @@ def grouped_validation(model, records, directory, config, device, *, staged, bou
             rows[stage].append({"image_id": record.image_id, "gt": len(record.points),
                                 "density_group": group, "matches": matches})
             ranked[stage].append(rank_metrics(record.points, predictions))
+            if stage == "final" and fused_ranked is not None:
+                fused = predictions.fused_candidates()
+                order, matches = image_matches(record.points, fused, NAP_THRESHOLDS)
+                fused_ranked.append((fused[order, 2], matches >= 0))
             if depth:
                 state_stats[stage].append(norms[:, index].mean(axis=0, dtype=np.float64))
     check()
@@ -137,4 +151,12 @@ def grouped_validation(model, records, directory, config, device, *, staged, bou
         } for row in rows[stage])
     if gain_stats:
         results["final"]["refinement_gain"] = {group: stats.result() for group, stats in gain_stats.items()}
+    if fused_ranked is not None:
+        for group in ("all", *DENSITY_GROUPS):
+            indexes = [i for i, row in enumerate(rows["final"]) if group in ("all", row["density_group"])]
+            if indexes:
+                scores, matches = zip(*(fused_ranked[i] for i in indexes))
+                gt = sum(rows["final"][i]["gt"] for i in indexes)
+                summary = results["final"] if group == "all" else results["final"]["density_groups"][group]
+                summary[DQS_FUSED_METRIC] = pooled_point_nap(scores, matches, gt)
     return results, image_rows
