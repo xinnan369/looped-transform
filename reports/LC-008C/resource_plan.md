@@ -12,3 +12,7 @@ bash scripts/run_lc008c.sh /path/to/exact-qacs-owner-authorization.json \
 ```
 
 The authorization record binds issue 49, fixed scope and limits, exact executing commit/tree and independently reviewed commit, independent review and owner references, plan/freeze/recipe file digests, canonical recipe digest, manifest, cache and initial state. The launcher rejects previous direct-launch and waiver fields. It verifies the source freeze, checks all untracked files at source verification and immediately before fit, uses a unique `~/.local/state/loopcrowd/lc008c-seed42.attempt.json` marker, and stops at the first failure. The wrapper uses 1,795 s plus a five-second TERM grace and preserves numeric exit status. The shared helper was checked with success, nonzero program exit, timeout and early-failure dummy processes in WSL. [Exact freeze](freeze_manifest.json) · [Shell and environment test evidence](test_results.md)
+
+## Current owner direction
+
+The project owner directed “进入QACS单组GPU正式训练” after the technical CPU acceptance of `9d8ec9a`. The launch accepts that new QACS-specific instruction only when tied to the exact executing commit and the original digests, limits and one-attempt lock. It keeps the independent review fields empty for this direct mode. The same-author technical comment remains technical evidence. The LCSR direct-launch instruction is rejected. No recipe, model, resource or scientific gate change is included. [CPU acceptance](https://github.com/xinnan369/looped-transform/pull/50#pullrequestreview-6108208221)

@@ -2,8 +2,8 @@
   "issue": 49,
   "accepted_parent": "c1bb606690fa9c0c6f2fa66caadee188b81e54ae",
   "accepted_review": 6107981963,
-  "source_commit": "c939bf37924d3fcbb39a4e825e80c90d521fe0a5",
-  "source_tree": "f4924fcd053dbc1f83bfbf34b6ca8fa851e6a2d7",
+  "source_commit": "cd926b7b6048e7da679100bf19e5462d1a47efe2",
+  "source_tree": "6fa4e5e993440fa00c4bbe068d8058c379b5d8c6",
   "plan_sha256": "6f991a0d5d2a74c00060e16f49f079ac1e3a7527a6893195180c04b82045cc4e",
   "audit_sha256": "8bc0046f9e31791144357bb68f763561fa0f45d4c6ad12a82b73d86792b903c1",
   "files": {
@@ -21,8 +21,8 @@
     "scripts/lc008a2_metrics.py": "cb67de17da6cb621a7aa22700ad37c449a66ce8d189ca4b8ffe64fa809eddafc",
     "scripts/lc008b2_timed_attempt.sh": "073b92948a4e52aa7d7ca284d67cc3261e3972348e11b5e273db952bf8ba8e4a",
     "scripts/prepare_lc008b1.py": "d859910f0cc8e1c3ebed0f7f54fc9cbcffdd5d107bce9c7857babe1aaddb3ddf",
-    "scripts/run_lc008b2.py": "d61345d17d9e8f6adf9a1088f2421749fc499b95ab0833114642777e0389349c",
-    "scripts/run_lc008c.py": "673650a53908e422ba7f8320dde7245363664230bbe2c847bc5fe7917515e9fa",
+    "scripts/run_lc008b2.py": "659e8e9aa4cb6924125ab73cc5019e784bb583941951a0614f66030bc69a6c62",
+    "scripts/run_lc008c.py": "462aef079ee74e1458644861e884a5b6149651c63f7593ef803e9de87dc7c2d8",
     "scripts/run_lc008c.sh": "bc995832089544716b3c18780684da8f8a77130046d8e0936eca549dc129d84f",
     "src/loopcrowd/ema.py": "133c2bc2d9a1af5caf0cd900edc3f969128f6a4cb32906d120f6255766ee188e",
     "src/loopcrowd/experiment.py": "03ce0a4e29bc35f4bf3d95518be743c9de1f70e69215e5ec1ce59979ee2d8396",
@@ -33,7 +33,7 @@
     "src/loopcrowd/targets.py": "a416d5167e593fab2bb42eb275c1295405300b95d7415d4783e43164b7d4a6dd",
     "src/loopcrowd/training.py": "850422a0546ee4150fa7a81675affdf733dbc20f314a100f1f5cac597eb12dff",
     "tests/test_lc008b2.py": "ff8fe71a512f501b85ec9fef9d3ba2731e6f887af1a0abf6e64fcc5e9976255c",
-    "tests/test_lc008c.py": "d4322f639bfc218ff8811a1ab909c708900df53e925c669a41827e4b8e18b1ea"
+    "tests/test_lc008c.py": "f35d6229d3aad725cfaac5c3dcdadb80a3c8192fb770727e6a22017e77e3b0ad"
   },
   "tests": {
     "310": {
@@ -58,5 +58,7 @@
   "real_inference_sweeps": 0,
   "asset_download_bytes": 0,
   "device_probes": 0,
-  "new_dependencies": 0
+  "new_dependencies": 0,
+  "cpu_matrix_parent": "9d8ec9a7ff116b4aac6464cd9da3d0123d1285ca",
+  "owner_direct_launch_change": "Fresh QACS-only exact-commit authorization. Model, recipe, resources and scientific gates unchanged."
 }
