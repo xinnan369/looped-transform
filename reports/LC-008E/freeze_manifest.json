@@ -1,8 +1,8 @@
 {
   "base": "863fb5f154f1c7cf3766a10ba0633cd906492ca3",
   "parent_review": 6112574417,
-  "source_commit": "36201be94afe6f6476761445e17ef816f7e44226",
-  "source_tree": "5cf025d23f37de78ea7757ee7ad2ad388bd8cc65",
+  "source_commit": "5b3f0df0d769726149aa37b5a9edd33be703f963",
+  "source_tree": "bbcc118ee11909fc618884cee5cc36847b285fe9",
   "files": {
     "configs/lc008e_dqs.json": "e52505105dcad931fb1acb26ea1caf30e9ef6b9d90d61ad36cae84d89582b476",
     "configs/lc008e_launch.json": "dcb8056fea27edf579e2bd030d9fc3a35ff9e8728e4a32514a15b5c7f5eff90d",
@@ -21,7 +21,7 @@
     "scripts/lc008a2_metrics.py": "cb67de17da6cb621a7aa22700ad37c449a66ce8d189ca4b8ffe64fa809eddafc",
     "scripts/lc008b2_timed_attempt.sh": "073b92948a4e52aa7d7ca284d67cc3261e3972348e11b5e273db952bf8ba8e4a",
     "scripts/run_lc008b2.py": "659e8e9aa4cb6924125ab73cc5019e784bb583941951a0614f66030bc69a6c62",
-    "scripts/run_lc008e.py": "050fbc758fd785ba4bbff73eac2c692c90c7270d35344f2de187f1353177f7f4",
+    "scripts/run_lc008e.py": "a2ec0b3e4480215587332a09849f1aac72e1db17d1ac67ed5553027e6fe7efe8",
     "scripts/run_lc008e.sh": "b1f71a6a72529d95f9f0931bd0cd1311b22c77d39f504c78a9925bd9a35e5136",
     "src/loopcrowd/crops.py": "5521cf6aa2bea824bacb6d43a9f8348beee48697c9439a1080fb1cd5aed55045",
     "src/loopcrowd/data.py": "33f9d5488c41f434fec42dd50a91071830e9f876372125a096de97b74649656e",
@@ -34,7 +34,7 @@
     "src/loopcrowd/targets.py": "f4078147064d67437ca83197f3330c84188f4bf2f259073e7891bedceac3a188",
     "src/loopcrowd/training.py": "bab218205f1daf8e54bdb03ce2ef75cbef48b089beb7b3d9ccd8b9b92e67958f",
     "tests/test_lc008b2.py": "b4303cbccf48d4fb668a5fe1b72c0ee7ba9ee414c20a97c9b26d38ce45c35494",
-    "tests/test_lc008e.py": "90dbe7a0cd58da3257c90675d9269c3d6570fb9fc08fcca6dabc8d02e52cdb72"
+    "tests/test_lc008e.py": "8f0c52c0a0cd7d233e0b1e48af7f42944ca8b531f5dcbc9e07d38f6a694ab1c4"
   },
   "test_matrix": {
     "py310": {
@@ -69,5 +69,7 @@
     "optimizer_updates": 0,
     "external_download_bytes": 0,
     "checkpoint_replays": 0
-  }
+  },
+  "cpu_tested_source": "36201be94afe6f6476761445e17ef816f7e44226",
+  "technical_review": "https://github.com/xinnan369/looped-transform/pull/54#pullrequestreview-6113166432"
 }
