@@ -38,7 +38,7 @@ DEFAULT_CONFIG = {
 def read_config(path, variant=None):
     overrides = json.loads(path.read_text(encoding="utf-8"))
     optional = {"ema_decay", "depth_screen", "depth_readout_start_epoch", "refinement", "loop_norm", "train_crop_size",
-                "lcsr", "qacs", "dqs"}
+                "lcsr", "qacs", "dqs", "lcpr"}
     unknown = overrides.keys() - DEFAULT_CONFIG.keys() - optional
     if unknown:
         raise ValueError(f"unknown config keys: {sorted(unknown)}")
@@ -72,6 +72,11 @@ def read_config(path, variant=None):
         raise ValueError("DQS requires the two-slot loop-normalized depth screen without LCSR or QACS")
     if not dqs:
         config.pop("dqs", None)
+    lcpr = config.get("lcpr", False)
+    if type(lcpr) is not bool or (lcpr and (not loop_norm or lcsr or qacs or dqs or config["slots"] != 2)):
+        raise ValueError("LCPR requires the original two-slot loop-normalized depth screen")
+    if not lcpr:
+        config.pop("lcpr", None)
     if type(depth) is not bool or (depth and (
         config["variant"] not in (*DEPTH_VARIANTS, *SHIFTED_DEPTH4_VARIANTS) or early != .25 or config["loop_embedding"]
         or config["density_weight"] or config["gradient_checkpointing"]
@@ -132,6 +137,8 @@ def read_config(path, variant=None):
 def make_model(config, initialize):
     if config.get("dqs") and (config.get("qacs") or config.get("early_loss_weight") != .25):
         raise ValueError("DQS requires the original midpoint loss and excludes QACS")
+    if config.get("lcpr") and (config.get("qacs") or config.get("early_loss_weight") != .25):
+        raise ValueError("LCPR requires the original midpoint loss and excludes QACS")
     return LoopCrowd(
         config["variant"], slots=config["slots"], pretrained=config["pretrained"] and initialize,
         density=config["density_weight"] > 0, loop_embedding=config["loop_embedding"],
@@ -139,7 +146,7 @@ def make_model(config, initialize):
         freeze_backbone_bn=config.get("backbone_bn", "train") == "frozen",
         depth_screen=config.get("depth_screen", False),
         refinement=config.get("refinement"), loop_norm=config.get("loop_norm", False), lcsr=config.get("lcsr", False),
-        dqs=config.get("dqs", False),
+        dqs=config.get("dqs", False), lcpr=config.get("lcpr", False),
     )
 
 

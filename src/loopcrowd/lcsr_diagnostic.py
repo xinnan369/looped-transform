@@ -10,6 +10,7 @@ STAGES = ("stage1", "early", "stage3", "final", "native_final")
 SCHEMA = "lc008b2-e40-score-union-v1"
 QACS_SCHEMA = "lc008c-e40-four-stage-v1"
 DQS_SCHEMA = "lc008e-e40-presence-quality-v1"
+LCPR_SCHEMA = "lc008f-e40-recurrent-coordinate-v1"
 EPOCH, EMA_STEP = 40, 7200
 
 
@@ -142,3 +143,26 @@ class DQSLedger(QACSLedger):
                 or np.any(final.candidates[:, 2] <= float(np.float32(config["localization_min_score"])))):
             raise ValueError("invalid DQS quality or changed raw population")
         self.write_image(record, group, stages, outside, dict(final_quality=q, final_fused_score=fused[:, 2]))
+
+
+class LCPRLedger(QACSLedger):
+    schema = LCPR_SCHEMA
+
+    def append(self, record, group, stages, native, outside, pairs, config):
+        self.require_native_views(stages, native, outside, None)
+        if set(pairs) != {"stage3", "final"}:
+            raise ValueError("LCPR requires both late same-forward coordinate views")
+        extra = {}
+        for stage, tiles in pairs.items():
+            if len(tiles) != len(stages[stage].tiles):
+                raise ValueError("LCPR paired tiles have incomplete coverage")
+            xy, p, ids, visible, owned = map(np.concatenate, zip(*tiles, strict=True))
+            inside = visible[:, 0]
+            actual = stages[stage]
+            if (not np.array_equal(actual.candidates, np.column_stack((xy[inside, 0], p[inside])))
+                    or not np.array_equal(actual.candidate_ids, ids[inside])
+                    or not np.array_equal(actual.owned, owned[inside, 0])
+                    or not np.array_equal(np.concatenate(outside[stage]), ids[~inside])):
+                raise ValueError("LCPR coordinate union does not reconstruct the official view")
+            extra.update({f"{stage}_pair_{k}": v for k, v in dict(xy=xy, p=p, ids=ids, visible=visible, owned=owned).items()})
+        self.write_image(record, group, stages, outside, extra)

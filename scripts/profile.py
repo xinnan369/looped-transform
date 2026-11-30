@@ -24,7 +24,7 @@ from loopcrowd.targets import point_targets
 from loopcrowd.training import gpu_scaler, optimizer_for, train_step
 
 
-def forward_costs(model, image, *, depth_staged=False, depth_midpoint=False):
+def forward_costs(model, image, *, depth_staged=False, depth_midpoint=False, native_geometry=False):
     counts = []
     gate_adds, gate_multiplies = [], []
 
@@ -47,7 +47,8 @@ def forward_costs(model, image, *, depth_staged=False, depth_midpoint=False):
     try:
         with torch.no_grad():
             if depth_staged or depth_midpoint:
-                model.forward_depth_stages(image, diagnostic=depth_staged, channel_trace=count_gates)
+                options = {"native_geometry": True} if native_geometry else {}
+                model.forward_depth_stages(image, diagnostic=depth_staged, channel_trace=count_gates, **options)
             elif getattr(model, "channel_gate_names", ()):
                 model(image, channel_trace=count_gates)
             else:

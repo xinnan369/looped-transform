@@ -103,8 +103,8 @@ def fusion_groups(images, per_image, archived):
     return summary, bootstrap
 
 
-def historical_models(plan, cohort, current):
-    models, missing = {"DQS": current}, {}
+def historical_models(plan, cohort, current, *, candidate="DQS"):
+    models, missing = {candidate: current}, {}
     geometry = [dict(image_id=key, density_group=g, points=p, tile_bounds=t, ownership_bounds=b)
                 for key, (g, p, t, b) in cohort.items()]
     for name, ref in plan["references"].items():

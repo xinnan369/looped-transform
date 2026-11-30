@@ -69,7 +69,7 @@ def summarize(rows, ranked):
 
 
 def grouped_validation(model, records, directory, config, device, *, staged, boundaries, check, depth_diagnostic=True,
-                       lcsr_ledger=None, qacs_ledger=None, dqs_ledger=None, dqs_metrics=False):
+                       lcsr_ledger=None, qacs_ledger=None, dqs_ledger=None, dqs_metrics=False, lcpr_ledger=None):
     model.eval()
     stages = ("early", "final") if staged else ("final",)
     depth = config.get("depth_screen", False)
@@ -81,7 +81,10 @@ def grouped_validation(model, records, directory, config, device, *, staged, bou
         if not (config.get("dqs") and depth and not (lcsr_ledger or qacs_ledger)
                 and (dqs_ledger is None or depth_diagnostic)):
             raise ValueError("DQS evidence requires a DQS depth readout")
-    ledger = lcsr_ledger or qacs_ledger or dqs_ledger
+    if lcpr_ledger is not None and not (config.get("lcpr") and depth and depth_diagnostic
+                                        and not (lcsr_ledger or qacs_ledger or dqs_ledger or dqs_metrics)):
+        raise ValueError("LCPR ledger requires the four-stage coordinate diagnostic")
+    ledger = lcsr_ledger or qacs_ledger or dqs_ledger or lcpr_ledger
     fused_ranked = [] if dqs_metrics or dqs_ledger is not None else None
     if depth:
         stages = tuple(model.depth_readout_stages(depth_diagnostic).values())
@@ -102,13 +105,15 @@ def grouped_validation(model, records, directory, config, device, *, staged, bou
                     capture = dict(export_identity=True, out_of_frame={})
                     if lcsr_ledger is not None:
                         capture.update(native_final=[], paired_final=[])
+                    if lcpr_ledger is not None:
+                        capture["coordinate_pairs"] = {}
                 if fused_ranked is not None:
                     capture["quality"] = True
                 outputs, norms = predict_image_depth(model, image, config, device, diagnostic=depth_diagnostic,
                                                      refinement_gains=gains, **capture)
                 if ledger is not None:
                     ledger.append(record, group, outputs, capture.get("native_final"), capture["out_of_frame"],
-                                  capture.get("paired_final"), config)
+                                  capture.get("coordinate_pairs", capture.get("paired_final")), config)
                 if gains is not None:
                     for gain, tile in zip(gains, outputs["final"].tiles, strict=True):
                         left, top, right, bottom = tile["image_xyxy"]

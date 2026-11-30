@@ -119,10 +119,11 @@ def test_grouped_same_forward_reuses_reads_and_does_not_change_metrics(tmp_path)
         ledger.seal(ckpt, 40, 7200, index)
 
 
-@pytest.mark.parametrize("mode", ["lcsr", "qacs", "dqs"])
+@pytest.mark.parametrize("mode", ["lcsr", "qacs", "dqs", "lcpr"])
 def test_fit_routes_capture_only_to_e40_ema_without_any_optimizer_step(tmp_path, monkeypatch, mode):
     torch.set_num_threads(2)
-    path = {"lcsr": CONFIG, "qacs": Path("configs/lc008c_qacs.json"), "dqs": Path("configs/lc008e_dqs.json")}[mode]
+    path = {"lcsr": CONFIG, "qacs": Path("configs/lc008c_qacs.json"), "dqs": Path("configs/lc008e_dqs.json"),
+            "lcpr": Path("configs/lc008f_lcpr.json")}[mode]
     cfg = read_config(path) | {"pretrained": False, "tile_size": 16, "tile_overlap": 4, "precision": "fp32"}
     Image.new("RGB", (16, 16)).save(tmp_path / "frame.png")
     records = [Record(split, "fixture", split, "frame.png", 16, 16, [[1., 1.]]) for split in ("train", "val")]
