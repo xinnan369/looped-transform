@@ -1,0 +1,75 @@
+{
+  "issue": 47,
+  "accepted_parent": "4eb86d990a745012bd4f8796ed87638282f0b539",
+  "accepted_parent_review": 6103473886,
+  "source_commit": "687aeced8cadf3bba33bcc999d0aa25cf2530b6b",
+  "source_tree": "1b0c2aa22962833389236f47accd7e371e39c913",
+  "plan_sha256": "984d4d8d1872c8adcb1a20a0609dc0d6bf953eca8294f67292a3c4e93fff910d",
+  "files": {
+    "configs/lc008b1_lcsr.json": "06962bffed0fa53788d22f4f40515332a0f57fa4ba33dc27c4585e858239d2b1",
+    "configs/lc008b2_launch.json": "984d4d8d1872c8adcb1a20a0609dc0d6bf953eca8294f67292a3c4e93fff910d",
+    "reports/LC-007L/training_results/preflight_cpu.json": "d97d6b2f91cee932235b1ca17da9cb4586c90ae942dee45d67aec72f7937259d",
+    "reports/LC-008A/results/replay/S768-LN/parity.json": "3277ca3b6db15f6f9f5065b56a6dea57155c9a9bd00910a1c98db4eba9bcfd5c",
+    "reports/LC-008B1/initialization_audit.json": "0f2de3ec06f78479dea7d3d245e802a6318ba0f0268521f57fbdbc29d9593a99",
+    "scripts/archive_lc007d.py": "03ac6c4f9fe3818a663d05f14976bae0aacc6af1e94b9b54f8fc42ced5982c80",
+    "scripts/archive_lc008b2.py": "03dad2f19cf1ac836e4334382b04ddb354b6d1aeb9cd5a20f9dd2c91967d52f1",
+    "scripts/lc008a2_metrics.py": "cb67de17da6cb621a7aa22700ad37c449a66ce8d189ca4b8ffe64fa809eddafc",
+    "scripts/lc008b2_timed_attempt.sh": "073b92948a4e52aa7d7ca284d67cc3261e3972348e11b5e273db952bf8ba8e4a",
+    "scripts/prepare_lc008b1.py": "d859910f0cc8e1c3ebed0f7f54fc9cbcffdd5d107bce9c7857babe1aaddb3ddf",
+    "scripts/run_lc008b2.py": "5ad978efa8c201d562f07ef4bca6cefe0f216550832a4873490aee7d85d39562",
+    "scripts/run_lc008b2.sh": "e843153bde4cee775f0a58ea014abb14cf1fd943f20c1cb5b957947758c05b98",
+    "src/loopcrowd/ema.py": "133c2bc2d9a1af5caf0cd900edc3f969128f6a4cb32906d120f6255766ee188e",
+    "src/loopcrowd/experiment.py": "bdc3fdbcf054a2f2b0ef9d5be451e8776245792dfc416af4085b3681281c452c",
+    "src/loopcrowd/grouped_validation.py": "07fe4e283753dff7c27f68894bfb21699a984f031f6b0d8e7b627fa2bce8ddfa",
+    "src/loopcrowd/inference.py": "7ffb4571d2305a55d55220bef4afd4d00b6bdd48bbf463f956676d2e8aba12ae",
+    "src/loopcrowd/lcsr_diagnostic.py": "5fb93fa9d4dfe4ffe53fe510918c96c15ee711e93702bdb8dc050ab29ee98bff",
+    "src/loopcrowd/model/__init__.py": "cbd486c57b66602015e25aed14c84e1a4dfe5305fa7d5cd91745be3dbe7bd25f",
+    "src/loopcrowd/model/refinement.py": "6d5b78a583e2a08c89294475c7723bd0a3be51bca7b73911dfecba8ba7df12ae",
+    "src/loopcrowd/training.py": "7f1e3bd2029bf13598395c90d9fdfde14170578e199219b43b5ccc20efd06cc0",
+    "tests/test_lc008b2.py": "d530eab6c919a572ccc5889c8a3cd8289c9239aa013ff67ad4ec8ca0380c5534"
+  },
+  "cpu_preflight": {
+    "local_cpu_audit_sha256": "03d35081e05027799740e4dfed2e9820237ce25259dbb125bb5cd3c7b92f5e03",
+    "matched_epochs_per_control": 40,
+    "recipe_trajectory_sha256": "733017f89740872bfb80e05405e4af11f3ffd4de9863e29d4a190bea7583345b",
+    "verified_historical_ln_candidate_files": 40,
+    "manifest_sha256": "de60892266c08bce96a3ea07e884c86eec8d05e0a9d31c0949bcff9e925fe482",
+    "weight_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+    "initialization": {
+      "initial_sha256": "e246d634f7b8c648483e0dfbdd604dd0f31b5c88b689f441e66d446083a66b69",
+      "common_sha256": "12265d7499cdc6cbe271434c51a45f8dd728838621c3d82206138b950919f6d8",
+      "encoder_sha256": "9a93b32bac4cfb7a3492edec6d473342f28175337164a03d4ad7c779871c40f8",
+      "decoder_sha256": "5206d7d6bb816cd36e684e780e09e914bec8591430b170a66826b76fc1861348",
+      "block_sha256": [
+        "c6d9087e991ef05527af9b362907fb65e1b0b1d6cc485ed0ee5acb0b951ebc3a"
+      ],
+      "parameters": 1598983,
+      "rng_after_init_sha256": "c84cc27b328a4b5c3f84770176d66966c2d73c0ec2b00f5a12ad30eb164e8e6f",
+      "config_sha256": "f501f8af8e1460cae0aa4682228e88644c89a224062a2a7b76f3bc569af8b084"
+    }
+  },
+  "tests": {
+    "310": {
+      "sha256": "54aa1cdd58e368daea58105b03c68d6a069f5e23aa5d2fac17665c09ce9bfc01",
+      "passed": 38,
+      "skipped": 0
+    },
+    "311": {
+      "sha256": "471660eacbee14d97a8f8f0562e4d2584b9a46927a747005565d46e08a7403d3",
+      "passed": 38,
+      "skipped": 0
+    },
+    "313": {
+      "sha256": "6e7566bc577dc050a0d889eadf5c11df400cfee6970398fac57aa7e4e7a113d9",
+      "passed": 34,
+      "skipped": 4
+    }
+  },
+  "execution_scope": "CPU_PREFLIGHT_ONLY",
+  "optimizer_updates": 0,
+  "real_image_inference_sweeps": 0,
+  "gpu_seconds": 0,
+  "device_probes": 0,
+  "asset_download_bytes": 0,
+  "new_dependencies": 0
+}

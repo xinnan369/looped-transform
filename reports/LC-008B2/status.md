@@ -1,0 +1,5 @@
+# LC-008B2 status
+
+**CPU_PREFLIGHT_READY_FOR_REVIEW.** Closed the four pre-training conditions from PR #46. The patch captures E40 EMA candidate identities in the scheduled four-stage validation, preserves both final scores across threshold crossings, removes the temporary classification-only autograd graph, and adds an authorization-bound launcher and offline archive. The exact recipe, weights, initialization and 40-epoch exposure are checked against the accepted artifacts. [Review closure](review_closure.md) · [Freeze manifest](freeze_manifest.json)
+
+The accepted parent is PR #46 head `4eb86d990a745012bd4f8796ed87638282f0b539`. This patch preserves the 65-parameter LCSR architecture and 1,598,983 total parameters. The GPU, real image inference, optimizer, asset-download and dependency counters for this CPU work are all zero. The next step is independent review of the exact head. The formal Shared-2 baseline and the LC-008A2 **NONE** decision remain in force. [Parent review](https://github.com/xinnan369/looped-transform/pull/46#pullrequestreview-6103473886) · [Tests](test_results.md) · [Launcher preflight](launcher_preflight.md)
