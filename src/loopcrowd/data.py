@@ -8,6 +8,7 @@ from PIL import Image
 from torch.utils.data import Dataset
 
 from .crops import crop_origin, crop_points
+from .metrics import point_spacing
 from .targets import point_targets
 
 
@@ -30,13 +31,22 @@ def image_tile(image, left, top, size):
     return torch.from_numpy(tile), width, height
 
 
+def training_spacings(records):
+    if any(record.split != "train" for record in records):
+        raise ValueError("DQS spacing requires original training records")
+    return tuple(point_spacing(np.asarray(record.points, dtype=float).reshape(-1, 2)) for record in records)
+
+
 class TrainingCrops(Dataset):
-    def __init__(self, records, manifest_dir, config, epoch):
+    def __init__(self, records, manifest_dir, config, epoch, *, spacings=None):
         self.records = records
         self.manifest_dir = manifest_dir
         self.config = config
         self.epoch = epoch
         self.size = config.get("train_crop_size", config["tile_size"])
+        self.spacings = None
+        if config.get("dqs"):
+            self.spacings = training_spacings(records) if spacings is None else spacings
 
     def __len__(self):
         return len(self.records)
@@ -54,10 +64,13 @@ class TrainingCrops(Dataset):
         left, top = self.origin(record, points)
         with load_rgb(record, self.manifest_dir) as image:
             tile, width, height = image_tile(image, left, top, size)
-        target = point_targets(
-            crop_points(points, left, top, size), size, size, self.config["slots"],
-            valid_width=width, valid_height=height,
-        )
+        options = {}
+        if self.spacings is not None:
+            cropped, indices = crop_points(points, left, top, size, return_indices=True)
+            options["spacings"] = self.spacings[index][indices]
+        else:
+            cropped = crop_points(points, left, top, size)
+        target = point_targets(cropped, size, size, self.config["slots"], valid_width=width, valid_height=height, **options)
         if self.config.get("early_loss_weight") is not None or self.config.get("audit_training"):
             identity = [index, left, top]
             if "train_crop_size" in self.config:

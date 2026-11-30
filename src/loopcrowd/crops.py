@@ -5,9 +5,10 @@ import hashlib
 import numpy as np
 
 
-def crop_points(points, left, top, size):
+def crop_points(points, left, top, size, *, return_indices=False):
     shifted = points - [left, top]
-    return shifted[((shifted >= 0) & (shifted < size)).all(axis=1)]
+    keep = ((shifted >= 0) & (shifted < size)).all(axis=1)
+    return (shifted[keep], np.flatnonzero(keep)) if return_indices else shifted[keep]
 
 
 def crop_origin(points, width, height, size, mode, seed, identity, epoch=0):

@@ -11,7 +11,7 @@ from torch.utils.data import DataLoader
 
 from .accuracy_diagnosis import density
 from .calibration import count_match_metrics, json_digest, summarize_counts
-from .data import TrainingCrops, load_rgb
+from .data import TrainingCrops, load_rgb, training_spacings
 from .diagnostics import LoopStatistics
 from .ema import ParameterEMA, preserve_training_context
 from .experiment import (
@@ -20,11 +20,11 @@ from .experiment import (
 )
 from .inference import autocast, predict_image, predict_image_stages
 from .grouped_validation import grouped_validation
-from .lcsr_diagnostic import EPOCH as LEDGER_EPOCH, LCSRLedger, QACSLedger, capture_due
+from .lcsr_diagnostic import EPOCH as LEDGER_EPOCH, DQSLedger, LCSRLedger, QACSLedger, capture_due
 from .manifest import read_manifest
 from .metrics import SCORE_THRESHOLDS, count_metrics, point_nap, score_threshold_sweep
 from .scheduling import UpdateSchedule
-from .targets import point_loss
+from .targets import DQS_AUXILIARY_WEIGHT, DQS_LOSS_FIELDS, dqs_quality_loss, point_loss
 
 
 def gpu_scaler(device, precision):
@@ -40,6 +40,8 @@ def supervised_point_loss(model, images, target, config, diagnostics=None):
     if weight is None:
         return point_loss(model(images), target, config["density_weight"], diagnostics)
     options = {"point_valid": target["valid"]} if config.get("refinement") else {}
+    if config.get("dqs"):
+        options["quality"] = True
     predictions = (model.forward_depth_stages(images, **options) if config.get("depth_screen") else model.forward_stages(images))
     early_parts = {} if diagnostics is not None else None
     early = point_loss(predictions["early"], target, config["density_weight"], early_parts)
@@ -48,6 +50,10 @@ def supervised_point_loss(model, images, target, config, diagnostics=None):
     if diagnostics is not None:
         diagnostics.update({f"early_{key}": value for key, value in early_parts.items()})
         diagnostics.update(early_loss=early.detach(), final_loss=final.detach())
+    if config.get("dqs"):
+        final = final + DQS_AUXILIARY_WEIGHT * dqs_quality_loss(predictions["final"], target, diagnostics)
+        if diagnostics is not None:
+            diagnostics["dqs_total_final_loss"] = final.detach()
     return final + weight * early
 
 
@@ -160,6 +166,8 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
     stage_losses = {key: torch.zeros_like(losses) for key in (
         "early_loss", "early_classification_loss", "early_offset_loss", "final_loss",
     )} if staged else {}
+    if config.get("dqs"):
+        stage_losses.update({key: torch.zeros_like(losses) for key in DQS_LOSS_FIELDS})
     order = hashlib.sha256() if staged or config.get("audit_training") else None
     image_order = hashlib.sha256() if order is not None and "train_crop_size" in config else None
     valid_pixels = 0
@@ -249,7 +257,7 @@ def _phase(guard, name):
 
 
 def fit(config, manifest, output, device, resume=False, stop_after=None, *, guard=None, expected=None,
-        capture_lcsr=False, capture_qacs=False):
+        capture_lcsr=False, capture_qacs=False, capture_dqs=False):
     config = DEFAULT_CONFIG | config
     if capture_lcsr and (not config.get("lcsr") or not config.get("depth_screen") or config.get("ema_decay") != .99
                          or config["epochs"] != LEDGER_EPOCH or resume or stop_after is not None):
@@ -258,6 +266,10 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                          or config.get("ema_decay") != .99 or config["epochs"] != LEDGER_EPOCH
                          or resume or stop_after is not None):
         raise ValueError("QACS capture requires the fresh fixed E40 EMA screen")
+    if capture_dqs and (capture_lcsr or capture_qacs or not config.get("dqs") or not config.get("depth_screen")
+                        or config.get("ema_decay") != .99 or config["epochs"] != LEDGER_EPOCH
+                        or resume or stop_after is not None):
+        raise ValueError("DQS capture requires the fresh fixed E40 EMA screen")
     records = read_manifest(manifest, splits=("train", "val"))
     train = [record for record in records if record.split == "train"]
     val = [record for record in records if record.split == "val"]
@@ -275,6 +287,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         raise ValueError("the Stage 1 resource guard requires parameter EMA")
     audited = staged or config["audit_training"] or ema_enabled
     with _phase(guard, "initialization"):
+        spacings = training_spacings(train) if config.get("dqs") else None
         seed_all(config["seed"])
         model = make_model(config, initialize=not resume)
         initial_sha = state_sha(model) if audited and not resume else None
@@ -308,7 +321,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         state = load_checkpoint(last_path, device)
         saved_config = DEFAULT_CONFIG | state["config"]
         compatible_fields = config.keys() if schedule.fixed else config.keys() - {"epochs"}
-        compatible_fields = compatible_fields - {"lcsr", "qacs"}
+        compatible_fields = compatible_fields - {"lcsr", "qacs", "dqs"}
         legacy_constant = "scheduler" not in state and not schedule.fixed
         if (
             any(saved_config.get(k) != config[k] for k in compatible_fields)
@@ -316,6 +329,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
             or saved_config.get("loop_norm", False) != config.get("loop_norm", False)
             or saved_config.get("lcsr", False) != config.get("lcsr", False)
             or saved_config.get("qacs", False) != config.get("qacs", False)
+            or saved_config.get("dqs", False) != config.get("dqs", False)
             or saved_config.get("ema_decay") != config.get("ema_decay")
             or state["data_sha256"] != data_sha
             or (state["git_commit"] != run["git_commit"] and not legacy_constant)
@@ -375,7 +389,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         epoch_seed = config["seed"] + epoch
         seed_all(epoch_seed)
         loader = DataLoader(
-            TrainingCrops(train, manifest.parent, config, epoch), batch_size=config["batch_size"],
+            TrainingCrops(train, manifest.parent, config, epoch, spacings=spacings), batch_size=config["batch_size"],
             shuffle=True, num_workers=config["workers"], pin_memory=device.type == "cuda",
             generator=torch.Generator().manual_seed(epoch_seed),
         )
@@ -423,6 +437,12 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                                 candidate_ledger = QACSLedger(output / "qacs_e40_ema", val, run, ema.step)
                                 ledger_key = "qacs_ledger_index"
                                 options = options | {"qacs_ledger": candidate_ledger}
+                            if config.get("dqs") and policy == "ema" and 36 <= epoch <= LEDGER_EPOCH:
+                                options = options | {"dqs_metrics": True}
+                            if capture_due(capture_dqs, epoch, policy):
+                                candidate_ledger = DQSLedger(output / "dqs_e40_ema", val, run, ema.step)
+                                ledger_key = "dqs_ledger_index"
+                                options = options | {"dqs_ledger": candidate_ledger}
                             metrics, rows = grouped_validation(
                                 model, val, manifest.parent, config, device, staged=staged, boundaries=boundaries,
                                 check=(lambda: guard.check("validation_image")) if guard is not None else (lambda: None),

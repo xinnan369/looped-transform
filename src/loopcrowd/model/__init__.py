@@ -124,7 +124,7 @@ class LoopCrowd(nn.Module):
     def __init__(
         self, variant, slots=2, pretrained=False, density=False,
         loop_embedding=False, gradient_checkpointing=False, freeze_backbone_bn=False, depth_screen=False,
-        refinement=None, loop_norm=False, lcsr=False,
+        refinement=None, loop_norm=False, lcsr=False, dqs=False,
     ):
         super().__init__()
         self.loops, self.shared = VARIANTS[variant]
@@ -140,6 +140,8 @@ class LoopCrowd(nn.Module):
             raise ValueError("loop_norm requires an ungated shifted shared K=4 depth screen")
         if type(lcsr) is not bool or (lcsr and (not loop_norm or slots != 2)):
             raise ValueError("LCSR requires the two-slot loop-normalized depth screen")
+        if type(dqs) is not bool or (dqs and (not loop_norm or lcsr or slots != 2)):
+            raise ValueError("DQS requires the two-slot loop-normalized depth screen without LCSR")
         self.shifted = variant.startswith("shifted_")
         self.slots = slots
         if type(slots) is not int or slots < 1:
@@ -181,6 +183,15 @@ class LoopCrowd(nn.Module):
         if lcsr:
             with torch.random.fork_rng(devices=[]):
                 self.score_refiner = FinalScoreRefiner()
+        self.quality_head = None
+        if dqs:
+            channels = self.fuse[0].out_channels
+            if channels != 192 or self.point_logits.in_channels != channels:
+                raise ValueError("DQS requires 192 channels in the existing final decoder")
+            with torch.random.fork_rng(devices=[]):
+                self.quality_head = nn.Conv2d(channels, slots, 1)
+            nn.init.zeros_(self.quality_head.weight)
+            nn.init.zeros_(self.quality_head.bias)
         if self.freeze_backbone_bn:
             self.train()
 
@@ -224,11 +235,12 @@ class LoopCrowd(nn.Module):
         return {index: names.get(index, f"stage{index + 1}") for index in range(self.loops)}
 
     def forward_depth_stages(self, images, *, diagnostic=False, state_trace=None, channel_trace=None, point_valid=None,
-                             refinement_trace=None, score_trace=None):
+                             refinement_trace=None, score_trace=None, quality=False):
         """Read the midpoint and final state, or every state in one diagnostic forward."""
         stages = self.depth_readout_stages(diagnostic)
         return self(images, depth_stages=stages, state_trace=state_trace, channel_trace=channel_trace,
-                    point_valid=point_valid, refinement_trace=refinement_trace, score_trace=score_trace)
+                    point_valid=point_valid, refinement_trace=refinement_trace, score_trace=score_trace,
+                    **({"quality": True} if quality else {}))
 
     @torch.no_grad()
     def channel_gate_statistics(self):
@@ -245,7 +257,8 @@ class LoopCrowd(nn.Module):
         ]
 
     def forward(self, images, *, loop_count=None, trace=None, return_stages=False, channel_trace=None,
-                depth_stages=None, state_trace=None, point_valid=None, refinement_trace=None, score_trace=None):
+                depth_stages=None, state_trace=None, point_valid=None, refinement_trace=None, score_trace=None,
+                quality=False):
         calls = self.loops if loop_count is None else loop_count
         if type(calls) is not int or not 0 <= calls <= self.loops:
             raise ValueError("loop_count must be an integer inside the model's fixed depth")
@@ -264,6 +277,8 @@ class LoopCrowd(nn.Module):
         refine_final = self.score_refiner is not None and (depth_stages is None or 3 in depth_stages)
         if score_trace is not None and not refine_final:
             raise ValueError("score_trace requires an LCSR final readout")
+        if quality and (self.quality_head is None or (depth_stages is not None and self.loops - 1 not in depth_stages)):
+            raise ValueError("quality requires a DQS final readout")
         readouts = {}
         p2 = self.p2(images)
         tokens = self.project(self.p3(p2)).permute(0, 2, 3, 1)
@@ -302,7 +317,8 @@ class LoopCrowd(nn.Module):
                 state_trace(index, before, tokens)
             selected = depth_stages is not None and index in depth_stages
             if selected or (self.refinement is not None and index == 1):
-                prediction = self._decode(p2, tokens)
+                options = {"quality": True} if quality and index == self.loops - 1 else {}
+                prediction = self._decode(p2, tokens, **options)
                 if refine_final and index == 3:
                     prediction = self._refine_final_score(previous_score, prediction, score_trace)
                 if selected:
@@ -316,7 +332,7 @@ class LoopCrowd(nn.Module):
                                   else self._detached_score(p2, tokens))
         if depth_stages is not None:
             return readouts
-        final = self._decode(p2, tokens)
+        final = self._decode(p2, tokens, **({"quality": True} if quality else {}))
         if refine_final:
             final = self._refine_final_score(previous_score, final, score_trace)
         return {"early": early, "final": final} if return_stages else final
@@ -343,7 +359,7 @@ class LoopCrowd(nn.Module):
         p3 = F.interpolate(tokens.permute(0, 3, 1, 2), size=p2.shape[-2:], mode="nearest")
         return self.fuse(torch.cat((p2, p3), dim=1))
 
-    def _decode(self, p2, tokens):
+    def _decode(self, p2, tokens, *, quality=False):
         features = self._decode_features(p2, tokens)
         batch, _, height, width = features.shape
         result = {
@@ -352,4 +368,6 @@ class LoopCrowd(nn.Module):
         }
         if self.density is not None:
             result["density"] = F.softplus(self.density(features))
+        if quality:
+            result["quality_logits"] = self.quality_head(features)
         return result

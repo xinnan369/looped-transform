@@ -119,10 +119,10 @@ def test_grouped_same_forward_reuses_reads_and_does_not_change_metrics(tmp_path)
         ledger.seal(ckpt, 40, 7200, index)
 
 
-@pytest.mark.parametrize("mode", ["lcsr", "qacs"])
+@pytest.mark.parametrize("mode", ["lcsr", "qacs", "dqs"])
 def test_fit_routes_capture_only_to_e40_ema_without_any_optimizer_step(tmp_path, monkeypatch, mode):
     torch.set_num_threads(2)
-    path = CONFIG if mode == "lcsr" else Path("configs/lc008c_qacs.json")
+    path = {"lcsr": CONFIG, "qacs": Path("configs/lc008c_qacs.json"), "dqs": Path("configs/lc008e_dqs.json")}[mode]
     cfg = read_config(path) | {"pretrained": False, "tile_size": 16, "tile_overlap": 4, "precision": "fp32"}
     Image.new("RGB", (16, 16)).save(tmp_path / "frame.png")
     records = [Record(split, "fixture", split, "frame.png", 16, 16, [[1., 1.]]) for split in ("train", "val")]
@@ -141,7 +141,7 @@ def test_fit_routes_capture_only_to_e40_ema_without_any_optimizer_step(tmp_path,
 
     def fake_group(*args, **kwargs):
         capture = kwargs.get(f"{mode}_ledger")
-        reached.append((epoch, capture is not None))
+        reached.append((epoch, capture is not None, kwargs.get("dqs_metrics", False)))
         if capture is not None:
             return grouped(*args, **kwargs)
         return {stage: {"count": {"mae": 1.0}} for stage in ("early", "final")}, []
@@ -161,6 +161,7 @@ def test_fit_routes_capture_only_to_e40_ema_without_any_optimizer_step(tmp_path,
     options = {f"capture_{mode}": True}
     training.fit(cfg, manifest, run, CPU, **options)
     assert len(reached) == 80 and [i for i, x in enumerate(reached) if x[1]] == [79]
+    assert [i for i, x in enumerate(reached) if x[2]] == (list(range(71, 80, 2)) if mode == "dqs" else [])
     final = read_json(run / "history.json")
     history_key = f"{mode}_ledger_index"
     assert all(history_key not in row for row in final[:-1])

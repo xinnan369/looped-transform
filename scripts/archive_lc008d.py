@@ -171,7 +171,7 @@ def image_reductions(data, label, rows):
             summary, pairs = candidate_detail(points, left, right, a, b, raw_a, raw_b, tier,
                                               nearest["stage3"], nearest["final"], present)
             rows["retention"].append(label | dict(pool=pool, delta=TIERS[tier]) | item | {f"shared_{k}": v for k, v in summary.items()})
-            if label["model"] in ("QACS", "S768-LN", "U768", "LCSR"):
+            if label["model"] in ("QACS", "S768-LN", "U768", "LCSR", "DQS"):
                 detail = retain_details(label, pool, tier, common, pairs)
                 if detail:
                     rows["detail"].append(detail)
@@ -250,22 +250,22 @@ def intervals(values):
         yield dict(zip(("point", "q025", "median", "q975"), map(float, item), strict=True))
 
 
-def oracle_intervals(rows, models):
+def oracle_intervals(rows, models, *, candidate="QACS", references=("S768-LN", "U768")):
     lookup = {(row["model"], row["image_id"], row["stage"], row["delta"]): row for row in rows}
-    if "QACS" not in models:
+    if candidate not in models:
         return
     for group in GROUPS:
-        ids = [row["image_id"] for row in models["QACS"] if group in ("all", row["density_group"])]
+        ids = [row["image_id"] for row in models[candidate] if group in ("all", row["density_group"])]
         samples = draw_indices(len(ids))
-        for reference in ("S768-LN", "U768"):
+        for reference in references:
             if reference not in models:
                 continue
             for stage in STAGES:
                 for tier in TIERS[:-1]:
-                    diffs = np.asarray([[lookup["QACS", image, stage, tier][field] - lookup[reference, image, stage, tier][field]
+                    diffs = np.asarray([[int(lookup[candidate, image, stage, tier][field]) - int(lookup[reference, image, stage, tier][field])
                                          for field in ORACLE_METRICS] for image in ids])
                     for field, interval in zip(ORACLE_METRICS, intervals(diffs[samples].sum(axis=1)), strict=True):
-                        yield dict(analysis="oracle", contrast=f"QACS minus {reference}", density_group=group,
+                        yield dict(analysis="oracle", contrast=f"{candidate} minus {reference}", density_group=group,
                                    images=len(ids), stage=stage, pool="nested", delta=tier, metric=field) | interval
 
 
@@ -282,7 +282,7 @@ def summarize_oracle(rows):
         yield dict(model=model, density_group=group, stage=stage, delta=tier) | stats
 
 
-def common_intervals(models):
+def common_intervals(models, *, candidate="QACS", references=("S768-LN", "U768")):
     for group in GROUPS:
         for pool in POOLS:
             arms = {}
@@ -292,7 +292,7 @@ def common_intervals(models):
                 variants = {}
                 for name in COMBINATIONS:
                     rank = [item["fixed"][pool][name] for item in subset]
-                    values = bootstrap_ap(rank, samples) if model in ("QACS", "S768-LN", "U768") else pooled(rank)[None, :]
+                    values = bootstrap_ap(rank, samples) if model in (candidate, *references) else pooled(rank)[None, :]
                     if not np.allclose(values[0], pooled(rank), rtol=0, atol=1e-12):
                         raise ValueError("original/bootstrapped common-pool AP differs")
                     variants[name] = values
@@ -306,12 +306,12 @@ def common_intervals(models):
                 for metric, values in point.items():
                     for tier, value in zip(TIERS, values, strict=True):
                         yield ident | dict(analysis="common_point", contrast=model, delta=tier, metric=metric, point=float(value))
-            for model in ("S768-LN", "U768"):
-                if "QACS" not in arms or model not in arms:
+            for model in references:
+                if candidate not in arms or model not in arms:
                     continue
-                for metric, values in arms["QACS"].items():
+                for metric, values in arms[candidate].items():
                     for tier, interval in zip(TIERS, intervals(values - arms[model][metric]), strict=True):
-                        yield ident | dict(analysis="common_contrast", contrast=f"QACS minus {model}", delta=tier, metric=metric) | interval
+                        yield ident | dict(analysis="common_contrast", contrast=f"{candidate} minus {model}", delta=tier, metric=metric) | interval
         print(f"completed paired common-pool AP for {group}", flush=True)
 
 
