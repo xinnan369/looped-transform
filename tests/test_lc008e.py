@@ -215,6 +215,12 @@ def test_fused_false_positive_ordering_origins_floor_and_ties():
     np.testing.assert_array_equal(identity, original)
     rows, _ = fusion_rows(dict(points=gt, final_xy_score=base, final_quality=quality, final_fused_score=fuse[:, 2]), {})
     assert rows[-1]["p_fp_n"] == 2 and rows[-1]["p_tp_promoted"] == 1
+    # The same low-p/high-q promotion hurts when that candidate is background.
+    background = np.array([[0., 0.]])
+    false_positive, _ = fusion_rows(dict(points=background, final_xy_score=base, final_quality=quality,
+                                         final_fused_score=fuse[:, 2]), {})
+    assert false_positive[-1]["p_fp_promoted"] == 1 and false_positive[-1]["p_tp_promoted"] == 0
+    assert point_nap([(background, fuse)])["nap"] < point_nap([(background, base)])["nap"]
     with pytest.raises(ValueError, match="do not reconstruct"):
         fusion_rows(dict(points=gt, final_xy_score=base, final_quality=quality, final_fused_score=base[:, 2]), {})
 

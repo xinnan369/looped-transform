@@ -78,7 +78,7 @@
     "S768": {
       "directory": "/home/xinnan/loopcrowd-lc008a-run.LADCzY/replay/S768",
       "index": "reports/LC-008A/results/replay/S768/parity.json",
-      "sha256": "994f03c253765919701e2a3a36b88adcbce2a59cb6f7bd392a1c98db4eba9bc5af116"
+      "sha256": "994f03c253765919701e2a3a36b88adcbce2a59cb6f7bd392a1c8d05bc5af116"
     },
     "QACS": {
       "directory": "/home/xinnan/loopcrowd-lc008c-run.PpEhw2/result/run/train/42/S4-shift-768-LN-QACS/qacs_e40_ema",
