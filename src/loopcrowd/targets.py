@@ -35,13 +35,25 @@ def point_targets(points, width, height, slots=2, stride=4, valid_width=None, va
     }
 
 
-def point_loss(prediction, target, density_weight=0, components=None):
+@torch.no_grad()
+def point_quality(offsets, target_offsets, positive):
+    """Detached quality from the existing assigned slot, in stride-4 cell units."""
+    error_squared = (offsets.detach().float() - target_offsets.float()).square().sum(dim=2)
+    return torch.where(positive, .5 + .5 * torch.exp(-2 * error_squared), 0.)
+
+
+def point_loss(prediction, target, density_weight=0, components=None, *, quality_aware=False):
     logits, labels = prediction["logits"].float(), target["labels"]
     valid, positive = target["valid"], labels.bool()
     scores = logits.sigmoid()
-    focal = torch.where(positive, 0.25 * (1 - scores).square(), 0.75 * scores.square())
+    if quality_aware:
+        quality = point_quality(prediction["offsets"], target["offsets"], positive)
+        focal = torch.where(positive, .25, .75) * (quality - scores).square()
+    else:
+        quality = labels
+        focal = torch.where(positive, 0.25 * (1 - scores).square(), 0.75 * scores.square())
     normalizer = labels.sum().clamp_min(1)
-    classification = (F.binary_cross_entropy_with_logits(logits, labels, reduction="none")
+    classification = (F.binary_cross_entropy_with_logits(logits, quality, reduction="none")
                       * focal * valid).sum() / normalizer
     offset_error = F.smooth_l1_loss(prediction["offsets"].float(), target["offsets"], reduction="none")
     regression = (offset_error * positive.unsqueeze(2)).sum() / normalizer

@@ -44,12 +44,12 @@ def require_clean_checkout():
         raise ValueError("use a clean frozen checkout with no untracked files")
 
 
-def verify_source(plan, freeze, revision):
+def verify_source(plan, freeze, revision, *, report_dir="reports/LC-008B2/"):
     git("merge-base", "--is-ancestor", plan["parent"], freeze["source_commit"])
     git("merge-base", "--is-ancestor", freeze["source_commit"], revision)
     if git("rev-parse", f"{freeze['source_commit']}^{{tree}}") != freeze["source_tree"]:
         raise ValueError("source freeze tree differs")
-    if any(not path.startswith("reports/LC-008B2/") for path in git(
+    if any(not path.startswith(report_dir) for path in git(
             "diff", "--name-only", freeze["source_commit"], revision).splitlines()):
         raise ValueError("source changed after its recorded freeze")
     require_clean_checkout()
@@ -113,19 +113,23 @@ def stop_at_deadline(signum, frame):
     raise TimeoutError("LC-008B2 external wall-clock limit reached")
 
 
-def execute(manifest, output, plan, revision, tree, owner):
+def execute(manifest, output, plan, revision, tree, owner, *, screen=SCREEN, preflight_check=preflight,
+            recipe_path=CONFIG, case_label=CASE, attempt_name="lc008b2-seed42.attempt.json",
+            ledger_name="lcsr_e40_ema", capture="capture_lcsr"):
     output.mkdir()
     budget = LCSRBudget(plan["limits_if_approved"], output / "gpu_phases.jsonl", torch.device("cuda:0"))
+    if case_label != CASE:
+        budget.label = case_label
     progress = dict(execution="in_progress", code_commit=revision, source_tree=tree, current=None,
-                    config_sha256=file_sha(SCREEN), completed=[], external_download_bytes=0)
+                    config_sha256=file_sha(screen), completed=[], external_download_bytes=0)
     try:
         with budget.phase("cpu_preflight"):
             if shutil.disk_usage(output).free < 3 * 1024**3:
                 raise RuntimeError("insufficient local disk for checkpoint and diagnostic evidence")
-            evidence = preflight(manifest, plan)
+            evidence = preflight_check(manifest, plan)
             write_json(output / "preflight_cpu.json", evidence)
         with budget.phase("device_preflight"):
-            claim_attempt(Path.home() / ".local/state/loopcrowd/lc008b2-seed42.attempt.json", owner, output)
+            claim_attempt(Path.home() / ".local/state/loopcrowd" / attempt_name, owner, output)
             (output / "background_start.txt").write_text(background_snapshot(), encoding="utf-8")
             device = budget.device
             if (torch.cuda.device_count() != 1 or "3090" not in torch.cuda.get_device_name(device)
@@ -136,14 +140,14 @@ def execute(manifest, output, plan, revision, tree, owner):
             if free < plan["headroom_bytes"]:
                 raise RuntimeError("insufficient actual headroom; other jobs were left running")
             budget.active = True
-        budget.case = progress["current"] = CASE
+        budget.case = progress["current"] = case_label
         write_json(output / "queue_progress.json", progress | budget.totals())
-        case = output / "train" / CASE
-        config = read_config(CONFIG)
-        expected = expected_trajectory(evidence, 768, CASE)
+        case = output / "train" / case_label
+        config = read_config(recipe_path)
+        expected = expected_trajectory(evidence, 768, case_label)
         require_clean_checkout()
-        run = fit(config, manifest, case, device, guard=budget, expected=expected, capture_lcsr=True)
-        ledger = read_json(case / "lcsr_e40_ema" / "progress.json")
+        run = fit(config, manifest, case, device, guard=budget, expected=expected, **{capture: True})
+        ledger = read_json(case / ledger_name / "progress.json")
         if (run["execution"] != "completed" or run["completed_epochs"] != 40 or run["global_step"] != 7200
                 or budget.updates != 7200 or ledger["status"] != "complete"
                 or ledger["collected_images"] != 40 or ledger["checkpoint"]["sha256"] != run["checkpoints"]["last.pt"]["sha256"]):
@@ -154,7 +158,7 @@ def execute(manifest, output, plan, revision, tree, owner):
             write_json(output / "device_memory_end.json", {"free_bytes": free, "total_bytes": total})
         if budget.totals()["charged_seconds"] > plan["limits_if_approved"]["gpu_seconds"]:
             raise TimeoutError("LC-008B2 measured runtime exceeded the authorized limit")
-        progress.update(execution="completed", current=None, completed=[CASE])
+        progress.update(execution="completed", current=None, completed=[case_label])
     except BaseException as error:
         progress.update(execution="stopped", reason=f"{type(error).__name__}: {error}")
         raise

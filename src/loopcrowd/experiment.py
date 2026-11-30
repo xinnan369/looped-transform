@@ -38,7 +38,7 @@ DEFAULT_CONFIG = {
 def read_config(path, variant=None):
     overrides = json.loads(path.read_text(encoding="utf-8"))
     optional = {"ema_decay", "depth_screen", "depth_readout_start_epoch", "refinement", "loop_norm", "train_crop_size",
-                "lcsr"}
+                "lcsr", "qacs"}
     unknown = overrides.keys() - DEFAULT_CONFIG.keys() - optional
     if unknown:
         raise ValueError(f"unknown config keys: {sorted(unknown)}")
@@ -62,6 +62,11 @@ def read_config(path, variant=None):
         raise ValueError("LCSR requires the two-slot loop-normalized depth screen")
     if not lcsr:
         config.pop("lcsr", None)
+    qacs = config.get("qacs", False)
+    if type(qacs) is not bool or (qacs and (not loop_norm or lcsr or config["slots"] != 2)):
+        raise ValueError("QACS requires the two-slot loop-normalized depth screen without LCSR")
+    if not qacs:
+        config.pop("qacs", None)
     if type(depth) is not bool or (depth and (
         config["variant"] not in (*DEPTH_VARIANTS, *SHIFTED_DEPTH4_VARIANTS) or early != .25 or config["loop_embedding"]
         or config["density_weight"] or config["gradient_checkpointing"]

@@ -119,9 +119,11 @@ def test_grouped_same_forward_reuses_reads_and_does_not_change_metrics(tmp_path)
         ledger.seal(ckpt, 40, 7200, index)
 
 
-def test_fit_routes_capture_only_to_e40_ema_without_any_optimizer_step(tmp_path, monkeypatch):
+@pytest.mark.parametrize("mode", ["lcsr", "qacs"])
+def test_fit_routes_capture_only_to_e40_ema_without_any_optimizer_step(tmp_path, monkeypatch, mode):
     torch.set_num_threads(2)
-    cfg = read_config(CONFIG) | {"pretrained": False, "tile_size": 16, "tile_overlap": 4, "precision": "fp32"}
+    path = CONFIG if mode == "lcsr" else Path("configs/lc008c_qacs.json")
+    cfg = read_config(path) | {"pretrained": False, "tile_size": 16, "tile_overlap": 4, "precision": "fp32"}
     Image.new("RGB", (16, 16)).save(tmp_path / "frame.png")
     records = [Record(split, "fixture", split, "frame.png", 16, 16, [[1., 1.]]) for split in ("train", "val")]
     manifest = tmp_path / "manifest.jsonl"
@@ -138,7 +140,7 @@ def test_fit_routes_capture_only_to_e40_ema_without_any_optimizer_step(tmp_path,
         return {"global_step": schedule.global_step}
 
     def fake_group(*args, **kwargs):
-        capture = kwargs.get("lcsr_ledger")
+        capture = kwargs.get(f"{mode}_ledger")
         reached.append((epoch, capture is not None))
         if capture is not None:
             return grouped(*args, **kwargs)
@@ -156,16 +158,18 @@ def test_fit_routes_capture_only_to_e40_ema_without_any_optimizer_step(tmp_path,
     monkeypatch.setattr(training, "checkpoint", checkpoint)
     monkeypatch.setattr(torch.optim.AdamW, "step", prohibit)
     run = tmp_path / "run"
-    training.fit(cfg, manifest, run, CPU, capture_lcsr=True)
+    options = {f"capture_{mode}": True}
+    training.fit(cfg, manifest, run, CPU, **options)
     assert len(reached) == 80 and [i for i, x in enumerate(reached) if x[1]] == [79]
     final = read_json(run / "history.json")
-    assert all("lcsr_ledger_index" not in row for row in final[:-1])
-    ledger = read_json(run / "lcsr_e40_ema" / "progress.json")
-    assert ledger["image_index"] == final[-1]["lcsr_ledger_index"] and ledger["status"] == "complete"
+    history_key = f"{mode}_ledger_index"
+    assert all(history_key not in row for row in final[:-1])
+    ledger = read_json(run / f"{mode}_e40_ema" / "progress.json")
+    assert ledger["image_index"] == final[-1][history_key] and ledger["status"] == "complete"
     assert ledger["checkpoint"]["sha256"] == file_sha(run / "last.pt")
     assert capture_due(True, 40, "ema") and not capture_due(False, 40, "ema")
     with pytest.raises(ValueError, match="fresh fixed E40"):
-        training.fit(cfg, manifest, run, CPU, resume=True, capture_lcsr=True)
+        training.fit(cfg, manifest, run, CPU, resume=True, **options)
 
 
 def test_closed_ledger_and_launch_authorization_guards(tmp_path):
@@ -234,7 +238,7 @@ def test_untracked_module_blocks_source_verification_and_final_check(tmp_path, m
 @pytest.mark.skipif(sys.platform == "win32" or shutil.which("timeout") is None, reason="GNU timeout is tested on WSL")
 @pytest.mark.parametrize(("command", "expected"), [("exit 0", 0), ("exit 19", 19), ("sleep 5", 124), (None, 1)])
 def test_lf_sh_wrapper_status_success_failure_timeout_and_early_failure(tmp_path, command, expected):
-    for name in ("scripts/run_lc008b2.sh", "scripts/lc008b2_timed_attempt.sh"):
+    for name in ("scripts/run_lc008b2.sh", "scripts/run_lc008c.sh", "scripts/lc008b2_timed_attempt.sh"):
         assert b"\r" not in Path(name).read_bytes()
         subprocess.run(["bash", "-n", name], check=True)
     auth = tmp_path / "auth.json"
