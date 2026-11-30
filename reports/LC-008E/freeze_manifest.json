@@ -1,0 +1,73 @@
+{
+  "base": "863fb5f154f1c7cf3766a10ba0633cd906492ca3",
+  "parent_review": 6112574417,
+  "source_commit": "36201be94afe6f6476761445e17ef816f7e44226",
+  "source_tree": "5cf025d23f37de78ea7757ee7ad2ad388bd8cc65",
+  "files": {
+    "configs/lc008e_dqs.json": "e52505105dcad931fb1acb26ea1caf30e9ef6b9d90d61ad36cae84d89582b476",
+    "configs/lc008e_launch.json": "dcb8056fea27edf579e2bd030d9fc3a35ff9e8728e4a32514a15b5c7f5eff90d",
+    "reports/LC-008D/freeze_manifest.json": "2a1cb56a247cb4ce863dbcefc10ffe12b3bb583e2d73b4fbbf480bc21410517b",
+    "reports/LC-008E/diagnostic_schema.md": "f8bc123af59edc2b2843e6828eafc12804b73cf296b57564720fde0a45b76f2a",
+    "reports/LC-008E/initialization_audit.json": "057d559090ed8f72dffc1ccdd614af7b77d8a3e8cf9a1f036e18e23f4974a505",
+    "reports/LC-008E/loss_design.md": "35f77fc5828465a65b2d48ff6654abdf26dd5ec888fa39cb988852d63cc22f2c",
+    "reports/LC-008E/next_steps.md": "c7eed7574a61e640a1ecb5763e5587ba2648c0bc44626856614d7d56037e2fc1",
+    "reports/LC-008E/protocol.md": "41cfa959e23129eb15c421fcd393f329a8bfbcb79fab4beadf7cec326f687313",
+    "reports/LC-008E/resource_plan.md": "4fac6b13c8cb07637a43ceb7730b1a8070412a650af9ab618e0d45c8240690d2",
+    "reports/LC-008E/status.md": "b252d4633d97b35aaa549675ad7171888390f4f8fc3282f466f6fdb3c8fc3ac6",
+    "reports/LC-008E/test_results.md": "f49406fbb2975d6fc40da27c901f0cd399838f037bfd01acf12d87f96ce98186",
+    "scripts/archive_lc008c.py": "0e4eebe64c4fd3a20fa0cf2f656e28a5c5670cc1e31eac26500b14e1b973761c",
+    "scripts/archive_lc008d.py": "1f2bc5373a8c5915117d3d030ab6194fedb59b6bf4482a5514c14b357b4c9b48",
+    "scripts/archive_lc008e.py": "329cde7c33bb36ccba0bd509c0d61c87865a299305616f7f52f75f95c837eb24",
+    "scripts/lc008a2_metrics.py": "cb67de17da6cb621a7aa22700ad37c449a66ce8d189ca4b8ffe64fa809eddafc",
+    "scripts/lc008b2_timed_attempt.sh": "073b92948a4e52aa7d7ca284d67cc3261e3972348e11b5e273db952bf8ba8e4a",
+    "scripts/run_lc008b2.py": "659e8e9aa4cb6924125ab73cc5019e784bb583941951a0614f66030bc69a6c62",
+    "scripts/run_lc008e.py": "050fbc758fd785ba4bbff73eac2c692c90c7270d35344f2de187f1353177f7f4",
+    "scripts/run_lc008e.sh": "b1f71a6a72529d95f9f0931bd0cd1311b22c77d39f504c78a9925bd9a35e5136",
+    "src/loopcrowd/crops.py": "5521cf6aa2bea824bacb6d43a9f8348beee48697c9439a1080fb1cd5aed55045",
+    "src/loopcrowd/data.py": "33f9d5488c41f434fec42dd50a91071830e9f876372125a096de97b74649656e",
+    "src/loopcrowd/experiment.py": "30ae2044363f077997fd36873de41e31dd62204df2019f8448dd7df555f15d6c",
+    "src/loopcrowd/grouped_validation.py": "1a2ca209d11e4ff68f7412ff543ad7b1ded76037f2212240d3ed62dee671ab6a",
+    "src/loopcrowd/inference.py": "22b1e80cc0e34d61a6c65d6973479e442f7dc146edd3e6ee98c9e5880a7b185a",
+    "src/loopcrowd/lcsr_diagnostic.py": "5bd8d4dd3cda6eb3c713786cd568b5863366354a070fb630d510a89110f96474",
+    "src/loopcrowd/metrics.py": "1bf0351cd559490da990405f79ab4f67b1b0a55c1ac918318291773a67ac57f6",
+    "src/loopcrowd/model/__init__.py": "2035afac9df80ceb868ebe96172d4118589d376f110220f0a7a30adf50a88699",
+    "src/loopcrowd/targets.py": "f4078147064d67437ca83197f3330c84188f4bf2f259073e7891bedceac3a188",
+    "src/loopcrowd/training.py": "bab218205f1daf8e54bdb03ce2ef75cbef48b089beb7b3d9ccd8b9b92e67958f",
+    "tests/test_lc008b2.py": "b4303cbccf48d4fb668a5fe1b72c0ee7ba9ee414c20a97c9b26d38ce45c35494",
+    "tests/test_lc008e.py": "90dbe7a0cd58da3257c90675d9269c3d6570fb9fc08fcca6dabc8d02e52cdb72"
+  },
+  "test_matrix": {
+    "py310": {
+      "platform": "WSL conda",
+      "python": "3.10.16",
+      "passed": 97,
+      "skipped": 0,
+      "runtime_seconds": 49.14,
+      "log_sha256": "b5a270365863e620c4c3afa8d1560803bfd4287a74d8fdf1ff8fde03f2b037cc"
+    },
+    "py311": {
+      "platform": "WSL existing venv",
+      "python": "3.11.11",
+      "passed": 97,
+      "skipped": 0,
+      "runtime_seconds": 49.11,
+      "log_sha256": "43c0e07f6fc345f88db72c1b31fe4b51ce0523243adcb708a0337de351502d70"
+    },
+    "py313": {
+      "platform": "Windows",
+      "python": "3.13.2",
+      "passed": 93,
+      "skipped": 4,
+      "runtime_seconds": 25.53,
+      "log_sha256": "25f36dd4913a0d5b9d522667ffd73ed4566a5d0cf093b060fbfb628a87a0ec80"
+    }
+  },
+  "cpu_scope": {
+    "gpu_seconds": 0,
+    "device_probes": 0,
+    "real_model_forwards": 0,
+    "optimizer_updates": 0,
+    "external_download_bytes": 0,
+    "checkpoint_replays": 0
+  }
+}
