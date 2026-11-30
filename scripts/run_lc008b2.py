@@ -28,9 +28,12 @@ CASE = f"42/{ARM}"
 
 def authorize(owner, plan, digest, revision, tree, freeze_digest):
     require_training_authorization(owner, plan, digest, revision, tree)
-    if (owner.get("reviewed_commit") != revision or not str(owner.get("independent_review", "")).strip()
-            or not isinstance(owner.get("independent_review"), str)
-            or owner.get("freeze_manifest_sha256") != freeze_digest
+    review = owner.get("independent_review")
+    reviewed = isinstance(review, str) and bool(review.strip()) and owner.get("reviewed_commit") == revision
+    direct = (owner.get("owner_direct_launch") == "直接启动训练"
+              and owner.get("direct_launch_commit") == revision
+              and not review and not owner.get("reviewed_commit"))
+    if (not (reviewed or direct) or owner.get("freeze_manifest_sha256") != freeze_digest
             or any(owner.get(key) != plan[key] for key in (
                 "recipe_file_sha256", "recipe_sha256", "manifest_sha256", "weight_sha256", "initial_sha256"))):
         raise ValueError("review or owner record does not bind this exact recipe, freeze and reviewed commit")

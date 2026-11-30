@@ -185,6 +185,11 @@ def test_closed_ledger_and_launch_authorization_guards(tmp_path):
     authorize(owner, plan, "plan", "reviewed", "tree", "freeze")
     with pytest.raises(ValueError, match="exact recipe"):
         authorize(owner | {"reviewed_commit": "stale"}, plan, "plan", "reviewed", "tree", "freeze")
+    direct = {key: value for key, value in owner.items() if key not in ("reviewed_commit", "independent_review")}
+    direct.update(owner_direct_launch="直接启动训练", direct_launch_commit="reviewed")
+    authorize(direct, plan, "plan", "reviewed", "tree", "freeze")
+    with pytest.raises(ValueError, match="exact recipe"):
+        authorize(direct | {"direct_launch_commit": "stale"}, plan, "plan", "reviewed", "tree", "freeze")
     marker = tmp_path / "state" / "attempt.json"
     claim_attempt(marker, owner, tmp_path / "first")
     with pytest.raises(FileExistsError):
