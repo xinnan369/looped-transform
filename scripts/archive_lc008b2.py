@@ -85,21 +85,22 @@ def late(points, data, stage="final"):
         yield pool, (combo["EE"], combo["EL"]), membership
 
 
-def bound_ledger(case, history, preflight, plan, revision):
-    path = case / "lcsr_e40_ema"
+def bound_ledger(case, history, preflight, plan, revision, *, name="lcsr_e40_ema", schema=SCHEMA,
+                 history_key="lcsr_ledger_index"):
+    path = case / name
     seal = read_json(path / "progress.json")
     index = path / "images.jsonl"
     run = read_json(case / "run_manifest.json")
     ckpt = case / "last.pt"
     final = history[-1]
-    if (len(history) != EPOCH or seal["status"] != "complete" or seal["schema"] != SCHEMA
+    if (len(history) != EPOCH or seal["status"] != "complete" or seal["schema"] != schema
             or seal["epoch"] != EPOCH or seal["policy"] != "ema" or seal["ema_step"] != EMA_STEP
             or final["epoch"] != EPOCH or final["ema_step"] != EMA_STEP
             or seal["checkpoint"] != evidence_ref(ckpt) or seal["checkpoint"]["sha256"] != run["checkpoints"]["last.pt"]["sha256"]
-            or seal["image_index"] != final["lcsr_ledger_index"] or evidence_ref(index) != seal["image_index"]
+            or seal["image_index"] != final[history_key] or evidence_ref(index) != seal["image_index"]
             or seal["code_commit"] != revision or seal["config_sha256"] != plan["recipe_sha256"]
             or seal["manifest_sha256"] != plan["manifest_sha256"]
-            or any("lcsr_ledger_index" in row for row in history[:-1])):
+            or any(history_key in row for row in history[:-1])):
         raise ValueError("E40 diagnostic checkpoint, history or freeze binding differs")
     files = [json.loads(line) for line in index.read_text(encoding="utf-8").splitlines()]
     if ([row["image_id"] for row in files] != preflight["data"]["ordered_val_ids"]

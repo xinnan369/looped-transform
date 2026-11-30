@@ -66,12 +66,15 @@ def summarize(rows, ranked):
 
 
 def grouped_validation(model, records, directory, config, device, *, staged, boundaries, check, depth_diagnostic=True,
-                       lcsr_ledger=None):
+                       lcsr_ledger=None, qacs_ledger=None):
     model.eval()
     stages = ("early", "final") if staged else ("final",)
     depth = config.get("depth_screen", False)
     if lcsr_ledger is not None and not (config.get("lcsr") and depth and depth_diagnostic):
         raise ValueError("an LCSR ledger requires all four depth readouts")
+    if qacs_ledger is not None and not (config.get("qacs") and depth and depth_diagnostic and lcsr_ledger is None):
+        raise ValueError("a QACS ledger requires four native readouts without LCSR")
+    ledger = lcsr_ledger if lcsr_ledger is not None else qacs_ledger
     if depth:
         stages = tuple(model.depth_readout_stages(depth_diagnostic).values())
     state_stats = {stage: [] for stage in stages}
@@ -87,13 +90,15 @@ def grouped_validation(model, records, directory, config, device, *, staged, bou
             if depth:
                 gains = [] if gain_stats else None
                 capture = {}
-                if lcsr_ledger is not None:
-                    capture = dict(export_identity=True, native_final=[], out_of_frame={}, paired_final=[])
+                if ledger is not None:
+                    capture = dict(export_identity=True, out_of_frame={})
+                    if lcsr_ledger is not None:
+                        capture.update(native_final=[], paired_final=[])
                 outputs, norms = predict_image_depth(model, image, config, device, diagnostic=depth_diagnostic,
                                                      refinement_gains=gains, **capture)
                 if capture:
-                    lcsr_ledger.append(record, group, outputs, capture["native_final"], capture["out_of_frame"],
-                                       capture["paired_final"], config)
+                    ledger.append(record, group, outputs, capture.get("native_final"), capture["out_of_frame"],
+                                  capture.get("paired_final"), config)
                 if gains is not None:
                     for gain, tile in zip(gains, outputs["final"].tiles, strict=True):
                         left, top, right, bottom = tile["image_xyxy"]

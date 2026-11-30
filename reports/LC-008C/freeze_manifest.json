@@ -1,0 +1,64 @@
+{
+  "issue": 49,
+  "accepted_parent": "c1bb606690fa9c0c6f2fa66caadee188b81e54ae",
+  "accepted_review": 6107981963,
+  "source_commit": "cd926b7b6048e7da679100bf19e5462d1a47efe2",
+  "source_tree": "6fa4e5e993440fa00c4bbe068d8058c379b5d8c6",
+  "plan_sha256": "6f991a0d5d2a74c00060e16f49f079ac1e3a7527a6893195180c04b82045cc4e",
+  "audit_sha256": "8bc0046f9e31791144357bb68f763561fa0f45d4c6ad12a82b73d86792b903c1",
+  "files": {
+    "configs/lc008c_launch.json": "6f991a0d5d2a74c00060e16f49f079ac1e3a7527a6893195180c04b82045cc4e",
+    "configs/lc008c_qacs.json": "4c52d36071833538fdd06887773c71cff8c4a734f334e777c4002a15eac00a9e",
+    "reports/LC-007L/training_results/preflight_cpu.json": "d97d6b2f91cee932235b1ca17da9cb4586c90ae942dee45d67aec72f7937259d",
+    "reports/LC-008A/results/replay/S768-LN/parity.json": "3277ca3b6db15f6f9f5065b56a6dea57155c9a9bd00910a1c98db4eba9bcfd5c",
+    "reports/LC-008A/results/replay/U768/parity.json": "3664eec7495f55300b71710bc34d5f0936b645fe2f064fd4c2396c1429be5056",
+    "reports/LC-008B2/training_results/e40_image_index.jsonl": "d03ec7ddcfcc7510a93d175d8a367ba7df065a62fde06f69ed7c271c0d3fc59d",
+    "reports/LC-008B2/training_results/metrics.csv": "1eb43aca590d1c97e6d391213ac8b3a51f701f554b54f9fbb7f7775885283f1f",
+    "reports/LC-008B2/training_results/training.csv": "dd9e75b9e2ee2c0de03f6f39fbe5790f2fb36ee068cc00c47f2d86c4024e6e98",
+    "scripts/archive_lc007d.py": "03ac6c4f9fe3818a663d05f14976bae0aacc6af1e94b9b54f8fc42ced5982c80",
+    "scripts/archive_lc008b2.py": "ce7a2980a0b514b1e12527bed57a7da58eee262788714dd5201ec06e5b516dde",
+    "scripts/archive_lc008c.py": "0e4eebe64c4fd3a20fa0cf2f656e28a5c5670cc1e31eac26500b14e1b973761c",
+    "scripts/lc008a2_metrics.py": "cb67de17da6cb621a7aa22700ad37c449a66ce8d189ca4b8ffe64fa809eddafc",
+    "scripts/lc008b2_timed_attempt.sh": "073b92948a4e52aa7d7ca284d67cc3261e3972348e11b5e273db952bf8ba8e4a",
+    "scripts/prepare_lc008b1.py": "d859910f0cc8e1c3ebed0f7f54fc9cbcffdd5d107bce9c7857babe1aaddb3ddf",
+    "scripts/run_lc008b2.py": "659e8e9aa4cb6924125ab73cc5019e784bb583941951a0614f66030bc69a6c62",
+    "scripts/run_lc008c.py": "462aef079ee74e1458644861e884a5b6149651c63f7593ef803e9de87dc7c2d8",
+    "scripts/run_lc008c.sh": "bc995832089544716b3c18780684da8f8a77130046d8e0936eca549dc129d84f",
+    "src/loopcrowd/ema.py": "133c2bc2d9a1af5caf0cd900edc3f969128f6a4cb32906d120f6255766ee188e",
+    "src/loopcrowd/experiment.py": "03ce0a4e29bc35f4bf3d95518be743c9de1f70e69215e5ec1ce59979ee2d8396",
+    "src/loopcrowd/grouped_validation.py": "01b4ed3ab35a3e9a4bdc76fca2a2b0e5c78542d45178f6e2cedc08775167575c",
+    "src/loopcrowd/inference.py": "7ffb4571d2305a55d55220bef4afd4d00b6bdd48bbf463f956676d2e8aba12ae",
+    "src/loopcrowd/lcsr_diagnostic.py": "51a7df0e3727911678466f2ff82dc8e7264a89b014f8bd2c9fb2b6e290e24667",
+    "src/loopcrowd/model/__init__.py": "cbd486c57b66602015e25aed14c84e1a4dfe5305fa7d5cd91745be3dbe7bd25f",
+    "src/loopcrowd/targets.py": "a416d5167e593fab2bb42eb275c1295405300b95d7415d4783e43164b7d4a6dd",
+    "src/loopcrowd/training.py": "850422a0546ee4150fa7a81675affdf733dbc20f314a100f1f5cac597eb12dff",
+    "tests/test_lc008b2.py": "ff8fe71a512f501b85ec9fef9d3ba2731e6f887af1a0abf6e64fcc5e9976255c",
+    "tests/test_lc008c.py": "f35d6229d3aad725cfaac5c3dcdadb80a3c8192fb770727e6a22017e77e3b0ad"
+  },
+  "tests": {
+    "310": {
+      "sha256": "df650323f0436a3bd9f00c35ba37b488b0a2449877f45d8cbf95c8064fe15efa",
+      "passed": 54,
+      "skipped": 0
+    },
+    "311": {
+      "sha256": "a97dcc9cf7d4e5253bae7e0fceae6b0003016e768bf229abec17ed73c4774ae6",
+      "passed": 54,
+      "skipped": 0
+    },
+    "313": {
+      "sha256": "c2c5b3a3d149878801a65867133d8659f98b5834ba0784d29aafffbc3e08d609",
+      "passed": 50,
+      "skipped": 4
+    }
+  },
+  "execution_scope": "CPU_PREFLIGHT_ONLY",
+  "gpu_seconds": 0,
+  "optimizer_updates": 0,
+  "real_inference_sweeps": 0,
+  "asset_download_bytes": 0,
+  "device_probes": 0,
+  "new_dependencies": 0,
+  "cpu_matrix_parent": "9d8ec9a7ff116b4aac6464cd9da3d0123d1285ca",
+  "owner_direct_launch_change": "Fresh QACS-only exact-commit authorization. Model, recipe, resources and scientific gates unchanged."
+}

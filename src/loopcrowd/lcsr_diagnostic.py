@@ -8,6 +8,7 @@ from .experiment import file_sha, write_json
 
 STAGES = ("stage1", "early", "stage3", "final", "native_final")
 SCHEMA = "lc008b2-e40-score-union-v1"
+QACS_SCHEMA = "lc008c-e40-four-stage-v1"
 EPOCH, EMA_STEP = 40, 7200
 
 
@@ -27,6 +28,8 @@ def views_from_union(pair, ids, valid, owned, floor, cutoff):
 
 
 class LCSRLedger:
+    schema = SCHEMA
+
     def __init__(self, directory, records, run, step):
         if step != EMA_STEP:
             raise ValueError("LCSR diagnostic requires EMA step 7200")
@@ -34,7 +37,7 @@ class LCSRLedger:
         self.directory = directory
         self.expected = [row.image_id for row in records]
         self.items = []
-        self.metadata = {"schema": SCHEMA, "epoch": EPOCH, "policy": "ema", "ema_step": step,
+        self.metadata = {"schema": self.schema, "epoch": EPOCH, "policy": "ema", "ema_step": step,
                          "code_commit": run["git_commit"], "config_sha256": run["config_sha256"],
                          "manifest_sha256": run["data"]["sha256"], "ordered_image_ids": self.expected}
         self.status("collecting")
@@ -44,8 +47,6 @@ class LCSRLedger:
             "status": state, "collected_images": len(self.items), **extra})
 
     def append(self, record, group, stages, native, outside, pairs, config):
-        if len(self.items) >= len(self.expected) or record.image_id != self.expected[len(self.items)]:
-            raise ValueError("LCSR image order or coverage differs")
         if tuple(stages) != STAGES[:-1] or len(native) != 1 or len(pairs) != len(stages["final"].tiles):
             raise ValueError("missing native/four-stage readout or paired tile")
         stages = stages | {"native_final": native[0]}
@@ -62,11 +63,16 @@ class LCSRLedger:
                     or not np.array_equal(view.owned, owned[mask])
                     or not np.array_equal(np.concatenate(outside[stage]), excluded)):
                 raise ValueError("the score union does not reconstruct the original final views")
+        self.write_image(record, group, stages, outside, dict(
+            pair_xy_scores=pair, pair_ids=ids, pair_in_frame=valid, pair_owned=owned))
+
+    def write_image(self, record, group, stages, outside, extra):
+        if len(self.items) >= len(self.expected) or record.image_id != self.expected[len(self.items)]:
+            raise ValueError("candidate ledger image order or coverage differs")
         tiles = stages["final"].tiles
         arrays = dict(points=np.asarray(record.points, dtype=float).reshape(-1, 2),
                       tile_bounds=np.asarray([tile["image_xyxy"] for tile in tiles]),
-                      ownership_bounds=np.asarray([tile["ownership_xyxy"] for tile in tiles]),
-                      pair_xy_scores=pair, pair_ids=ids, pair_in_frame=valid, pair_owned=owned)
+                      ownership_bounds=np.asarray([tile["ownership_xyxy"] for tile in tiles])) | extra
         for stage, predictions in stages.items():
             arrays[f"{stage}_xy_score"] = predictions.candidates
             arrays[f"{stage}_ids"] = predictions.candidate_ids
@@ -103,3 +109,16 @@ class LCSRLedger:
                        {key: row[key] for key in ("sha256", "bytes")} for row in self.items)):
             raise ValueError("LCSR image index or candidate artifact changed after validation")
         self.status("complete", image_index=history_ref, checkpoint=evidence_ref(checkpoint_path))
+
+
+class QACSLedger(LCSRLedger):
+    """The same epoch/checkpoint seal with four ordinary native readouts."""
+
+    schema = QACS_SCHEMA
+
+    def append(self, record, group, stages, native, outside, pairs, config):
+        if (tuple(stages) != STAGES[:-1] or native or pairs or set(outside) != set(stages)
+                or any(len(outside[stage]) != len(stages[stage].tiles) or stages[stage].candidate_ids is None
+                       for stage in stages)):
+            raise ValueError("QACS requires four ordinary native tile/slot ledgers")
+        self.write_image(record, group, stages, outside, {})

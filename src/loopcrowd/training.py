@@ -20,7 +20,7 @@ from .experiment import (
 )
 from .inference import autocast, predict_image, predict_image_stages
 from .grouped_validation import grouped_validation
-from .lcsr_diagnostic import EPOCH as LCSR_EPOCH, LCSRLedger, capture_due
+from .lcsr_diagnostic import EPOCH as LEDGER_EPOCH, LCSRLedger, QACSLedger, capture_due
 from .manifest import read_manifest
 from .metrics import SCORE_THRESHOLDS, count_metrics, point_nap, score_threshold_sweep
 from .scheduling import UpdateSchedule
@@ -43,7 +43,8 @@ def supervised_point_loss(model, images, target, config, diagnostics=None):
     predictions = (model.forward_depth_stages(images, **options) if config.get("depth_screen") else model.forward_stages(images))
     early_parts = {} if diagnostics is not None else None
     early = point_loss(predictions["early"], target, config["density_weight"], early_parts)
-    final = point_loss(predictions["final"], target, config["density_weight"], diagnostics)
+    final = point_loss(predictions["final"], target, config["density_weight"], diagnostics,
+                       quality_aware=config.get("qacs", False))
     if diagnostics is not None:
         diagnostics.update({f"early_{key}": value for key, value in early_parts.items()})
         diagnostics.update(early_loss=early.detach(), final_loss=final.detach())
@@ -248,11 +249,15 @@ def _phase(guard, name):
 
 
 def fit(config, manifest, output, device, resume=False, stop_after=None, *, guard=None, expected=None,
-        capture_lcsr=False):
+        capture_lcsr=False, capture_qacs=False):
     config = DEFAULT_CONFIG | config
     if capture_lcsr and (not config.get("lcsr") or not config.get("depth_screen") or config.get("ema_decay") != .99
-                         or config["epochs"] != LCSR_EPOCH or resume or stop_after is not None):
+                         or config["epochs"] != LEDGER_EPOCH or resume or stop_after is not None):
         raise ValueError("LCSR capture requires the fresh fixed E40 EMA screen")
+    if capture_qacs and (capture_lcsr or not config.get("qacs") or config.get("lcsr") or not config.get("depth_screen")
+                         or config.get("ema_decay") != .99 or config["epochs"] != LEDGER_EPOCH
+                         or resume or stop_after is not None):
+        raise ValueError("QACS capture requires the fresh fixed E40 EMA screen")
     records = read_manifest(manifest, splits=("train", "val"))
     train = [record for record in records if record.split == "train"]
     val = [record for record in records if record.split == "val"]
@@ -303,13 +308,14 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         state = load_checkpoint(last_path, device)
         saved_config = DEFAULT_CONFIG | state["config"]
         compatible_fields = config.keys() if schedule.fixed else config.keys() - {"epochs"}
-        compatible_fields = compatible_fields - {"lcsr"}
+        compatible_fields = compatible_fields - {"lcsr", "qacs"}
         legacy_constant = "scheduler" not in state and not schedule.fixed
         if (
             any(saved_config.get(k) != config[k] for k in compatible_fields)
             or saved_config.get("train_crop_size") != config.get("train_crop_size")
             or saved_config.get("loop_norm", False) != config.get("loop_norm", False)
             or saved_config.get("lcsr", False) != config.get("lcsr", False)
+            or saved_config.get("qacs", False) != config.get("qacs", False)
             or saved_config.get("ema_decay") != config.get("ema_decay")
             or state["data_sha256"] != data_sha
             or (state["git_commit"] != run["git_commit"] and not legacy_constant)
@@ -375,7 +381,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         )
         if audited and device.type == "cuda":
             torch.cuda.reset_peak_memory_stats(device)
-        lcsr_ledger = None
+        candidate_ledger = None
         try:
             with _phase(guard, "training"):
                 details = _epoch(model, optimizer, scaler, loader, config, device, schedule, ema=ema, guard=guard)
@@ -410,14 +416,19 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                         with _phase(guard, f"validation_{policy}"), weights:
                             options = validation_options
                             if capture_due(capture_lcsr, epoch, policy):
-                                lcsr_ledger = LCSRLedger(output / "lcsr_e40_ema", val, run, ema.step)
-                                options = options | {"lcsr_ledger": lcsr_ledger}
+                                candidate_ledger = LCSRLedger(output / "lcsr_e40_ema", val, run, ema.step)
+                                ledger_key = "lcsr_ledger_index"
+                                options = options | {"lcsr_ledger": candidate_ledger}
+                            if capture_due(capture_qacs, epoch, policy):
+                                candidate_ledger = QACSLedger(output / "qacs_e40_ema", val, run, ema.step)
+                                ledger_key = "qacs_ledger_index"
+                                options = options | {"qacs_ledger": candidate_ledger}
                             metrics, rows = grouped_validation(
                                 model, val, manifest.parent, config, device, staged=staged, boundaries=boundaries,
                                 check=(lambda: guard.check("validation_image")) if guard is not None else (lambda: None),
                                 **options)
-                            if lcsr_ledger is not None and policy == "ema":
-                                details["lcsr_ledger_index"] = lcsr_ledger.validate()
+                            if candidate_ledger is not None and policy == "ema":
+                                details[ledger_key] = candidate_ledger.validate()
                             if model.channel_gate_deltas is not None:
                                 details.setdefault("channel_gate_statistics", {})[policy] = model.channel_gate_statistics()
                             if config.get("loop_norm"):
@@ -474,8 +485,8 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
             checkpoint(best_path, state)
         with _phase(guard, "checkpoint"):
             checkpoint(last_path, state)
-            if lcsr_ledger is not None:
-                lcsr_ledger.seal(last_path, epoch, ema.step, details["lcsr_ledger_index"])
+            if candidate_ledger is not None:
+                candidate_ledger.seal(last_path, epoch, ema.step, details[ledger_key])
         if ema is not None:
             checkpoint_index.append({"epoch": epoch, "step": ema.step, "sha256": file_sha(last_path)})
             write_json(index_path, checkpoint_index)
