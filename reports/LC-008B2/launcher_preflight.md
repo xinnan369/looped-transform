@@ -8,7 +8,7 @@ The wrapper scripts are LF and pass `bash -n`. WSL dummy commands test success, 
 
 ## Future launch, after independent acceptance and separate owner authorization
 
-Use a clean WSL checkout of the reviewed final PR head and the existing cached Python environment. The exact invocation for the later scope is shown below. The authorization and output paths will be provided with that scope.
+Use a clean WSL checkout of the reviewed final PR head and the existing cached Python environment. The launcher checks tracked changes and untracked files at source verification and again immediately before fit. Put the fresh output directory outside the checkout so its logs and preflight artifacts do not trip that guard. The exact invocation for the later scope is shown below. The authorization and output paths will be provided with that scope.
 
 ```bash
 bash scripts/run_lc008b2.sh /path/to/exact-owner-authorization.json \

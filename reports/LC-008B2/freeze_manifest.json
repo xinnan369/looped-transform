@@ -2,8 +2,8 @@
   "issue": 47,
   "accepted_parent": "4eb86d990a745012bd4f8796ed87638282f0b539",
   "accepted_parent_review": 6103473886,
-  "source_commit": "687aeced8cadf3bba33bcc999d0aa25cf2530b6b",
-  "source_tree": "1b0c2aa22962833389236f47accd7e371e39c913",
+  "source_commit": "1bfa13e4a4d6d3ddbf49a9fed2dcc67b40cc7bb9",
+  "source_tree": "76143f72fda3a84a0897376469bf6d307455410b",
   "plan_sha256": "984d4d8d1872c8adcb1a20a0609dc0d6bf953eca8294f67292a3c4e93fff910d",
   "files": {
     "configs/lc008b1_lcsr.json": "06962bffed0fa53788d22f4f40515332a0f57fa4ba33dc27c4585e858239d2b1",
@@ -16,7 +16,7 @@
     "scripts/lc008a2_metrics.py": "cb67de17da6cb621a7aa22700ad37c449a66ce8d189ca4b8ffe64fa809eddafc",
     "scripts/lc008b2_timed_attempt.sh": "073b92948a4e52aa7d7ca284d67cc3261e3972348e11b5e273db952bf8ba8e4a",
     "scripts/prepare_lc008b1.py": "d859910f0cc8e1c3ebed0f7f54fc9cbcffdd5d107bce9c7857babe1aaddb3ddf",
-    "scripts/run_lc008b2.py": "5ad978efa8c201d562f07ef4bca6cefe0f216550832a4873490aee7d85d39562",
+    "scripts/run_lc008b2.py": "607aaf86cc10cd5c776a7bee1de5778153d3548ea47c61b9a9bb613da2e95d20",
     "scripts/run_lc008b2.sh": "e843153bde4cee775f0a58ea014abb14cf1fd943f20c1cb5b957947758c05b98",
     "src/loopcrowd/ema.py": "133c2bc2d9a1af5caf0cd900edc3f969128f6a4cb32906d120f6255766ee188e",
     "src/loopcrowd/experiment.py": "bdc3fdbcf054a2f2b0ef9d5be451e8776245792dfc416af4085b3681281c452c",
@@ -26,7 +26,7 @@
     "src/loopcrowd/model/__init__.py": "cbd486c57b66602015e25aed14c84e1a4dfe5305fa7d5cd91745be3dbe7bd25f",
     "src/loopcrowd/model/refinement.py": "6d5b78a583e2a08c89294475c7723bd0a3be51bca7b73911dfecba8ba7df12ae",
     "src/loopcrowd/training.py": "7f1e3bd2029bf13598395c90d9fdfde14170578e199219b43b5ccc20efd06cc0",
-    "tests/test_lc008b2.py": "d530eab6c919a572ccc5889c8a3cd8289c9239aa013ff67ad4ec8ca0380c5534"
+    "tests/test_lc008b2.py": "5bbc614cd248a48dc007cf2f7299fd5467d31bd2ea43e68ef9f5a71e350b3f3d"
   },
   "cpu_preflight": {
     "local_cpu_audit_sha256": "03d35081e05027799740e4dfed2e9820237ce25259dbb125bb5cd3c7b92f5e03",
@@ -50,18 +50,18 @@
   },
   "tests": {
     "310": {
-      "sha256": "54aa1cdd58e368daea58105b03c68d6a069f5e23aa5d2fac17665c09ce9bfc01",
-      "passed": 38,
+      "sha256": "7d419058e7f9b072df83bb0236e1b82cdd104cf1441f726ef6a80fb632401a72",
+      "passed": 39,
       "skipped": 0
     },
     "311": {
-      "sha256": "471660eacbee14d97a8f8f0562e4d2584b9a46927a747005565d46e08a7403d3",
-      "passed": 38,
+      "sha256": "25e44855d64d17d3ed6d89f2e2368c14166dfeb09b6590e193646949f21f0c56",
+      "passed": 39,
       "skipped": 0
     },
     "313": {
-      "sha256": "6e7566bc577dc050a0d889eadf5c11df400cfee6970398fac57aa7e4e7a113d9",
-      "passed": 34,
+      "sha256": "76833cfa62da180a82fabb85744934db71770f97533f08c5000d1a208a26b955",
+      "passed": 35,
       "skipped": 4
     }
   },
