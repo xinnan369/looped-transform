@@ -1,0 +1,7 @@
+# LC-008E owner-directed execution record
+
+The PR #54 author-account technical comment accepted the CPU freeze at `cd4e37a1f05358f53d46ea36bb54328542784924`. It identifies the reviewed objective, trajectories and provenance. The comment is technical evidence from the PR author account. [Technical comment](https://github.com/xinnan369/looped-transform/pull/54#pullrequestreview-6113166432)
+
+The project owner subsequently directed this single DQS run. The launch record was bound on 2026-11-30 at 21:43:40 Asia/Shanghai to execution commit `226a487b549091243ab6b0a653f94090911b6d6c` and tree `01cf1ac9c73a4225a8e5fadb1c6d047ded7e5b39`. The launcher change bound only this DQS-specific owner instruction and the precise technical comment to the new execution checkout. The original scientific source, recipe, initialization, data, acceptance thresholds and GPU limits were carried forward. The focused authorization and shell contract test ran on the clean execution checkout before launch. [Execution freeze](https://github.com/xinnan369/looped-transform/blob/226a487b549091243ab6b0a653f94090911b6d6c/reports/LC-008E/freeze_manifest.json)
+
+The scope covered one 40-epoch, 7,200-update seed-42 native-768 screen with a ceiling of 1,800 seconds and zero retries or downloads. The same-author technical review and the direct owner authorization are retained as distinct facts. [Run report](training_results.md)
