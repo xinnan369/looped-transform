@@ -40,6 +40,22 @@ def decode(prediction, cutoff, stride=4, *, with_ids=False):
     return values
 
 
+def score_union(native, refined, tile, floor, stride):
+    """Keep both probabilities and original order for every slot in either raw view."""
+    logits = torch.maximum(native["logits"].float(), refined["logits"].float())
+    values, ids = decode({"logits": logits, "offsets": refined["offsets"]}, floor, stride, with_ids=True)
+    row, col, slot = ids.T
+    scores = [view["logits"][0].float().sigmoid()[slot, row, col].cpu().numpy()
+              for view in (native, refined)]
+    left, top, right, bottom = tile["image_xyxy"]
+    xy = values[:, :2].astype(float)
+    valid = ((xy >= 0) & (xy < [right - left, bottom - top])).all(axis=1)
+    xy += [left, top]
+    x0, y0, x1, y1 = tile["ownership_xyxy"]
+    owned = valid & ((xy >= [x0, y0]) & (xy < [x1, y1])).all(axis=1)
+    return np.column_stack((xy, *scores)), np.column_stack((np.full(len(ids), tile["tile_id"]), ids)), valid, owned
+
+
 @dataclass(frozen=True)
 class TilePredictions:
     """Every in-frame AP candidate with its source tile and ownership flag."""
@@ -99,20 +115,23 @@ def predict_image_stages(model, image, config, device, *, require_finite=False):
 
 @torch.inference_mode()
 def predict_image_depth(model, image, config, device, *, diagnostic=True, export_identity=False,
-                        midpoint_maps=None, refinement_gains=None, out_of_frame=None, native_final=None):
+                        midpoint_maps=None, refinement_gains=None, out_of_frame=None, native_final=None,
+                        paired_final=None):
     norms = []
     predictions = _predict_tiles(model, image, config, device, depth_norms=norms, require_finite=True,
                                  depth_diagnostic=diagnostic, export_identity=export_identity, midpoint_maps=midpoint_maps,
                                  refinement_gains=refinement_gains, out_of_frame=out_of_frame,
-                                 native_final=native_final)
+                                 native_final=native_final, paired_final=paired_final)
     return predictions, np.stack(norms)
 
 
 def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None, staged=False, require_finite=False,
                    depth_norms=None, depth_diagnostic=True, export_identity=False, midpoint_maps=None,
-                   refinement_gains=None, out_of_frame=None, native_final=None):
+                   refinement_gains=None, out_of_frame=None, native_final=None, paired_final=None):
     if out_of_frame is not None and not export_identity:
         raise ValueError("out-of-frame identities require export_identity")
+    if paired_final is not None and (native_final is None or not export_identity):
+        raise ValueError("paired_final requires native_final and identities")
     size, overlap = config["tile_size"], config["tile_overlap"]
     stages = ("early", "final") if staged else ("final",)
     if depth_norms is not None:
@@ -159,12 +178,16 @@ def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None,
 
                     if native_final is not None:
                         def trace_score(logits, refined_logits, offsets):
+                            if native:
+                                raise ValueError("duplicate native-final trace for a tile")
                             native.update(logits=logits, offsets=offsets)
 
                         refinement_args["score_trace"] = trace_score
                     outputs = model.forward_depth_stages(batch, diagnostic=depth_diagnostic, state_trace=trace_state,
                                                          **refinement_args)
                     if native_final is not None:
+                        if not native or native["offsets"] is not outputs["final"]["offsets"]:
+                            raise ValueError("missing native-final trace or different offsets")
                         outputs["native_final"] = native
                     depth_norms.append(torch.stack(sums).cpu().numpy())
                     if not np.isfinite(depth_norms[-1]).all():
@@ -179,6 +202,9 @@ def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None,
                 finite = [torch.isfinite(output[key]).all() for output in outputs.values() for key in ("logits", "offsets")]
                 if not torch.stack(finite).all():
                     raise ValueError("nonfinite tiled logits or offsets")
+            if paired_final is not None:
+                paired_final.append(score_union(native, outputs["final"], tiles[-1],
+                                                config["localization_min_score"], model.stride))
             for stage, output in outputs.items():
                 predictions, ids, ownership = by_stage[stage]
                 decoded = decode(output, config["localization_min_score"], model.stride, with_ids=export_identity)
