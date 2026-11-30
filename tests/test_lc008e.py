@@ -19,7 +19,7 @@ from loopcrowd.targets import dqs_quality_loss, dqs_targets, point_targets
 from loopcrowd.training import fit, optimizer_for, supervised_point_loss
 from scripts.archive_lc008e import archive, epoch_evidence, fusion_groups, fusion_rows
 from scripts.run_lc007d import read_json
-from scripts.run_lc008e import CONFIG, SCREEN, authorize
+from scripts.run_lc008e import CONFIG, DIRECT_INSTRUCTION, DIRECT_TECHNICAL_HEAD, DIRECT_TECHNICAL_REVIEW, SCREEN, authorize
 
 
 CPU = torch.device("cpu")
@@ -309,6 +309,14 @@ def test_approval_exact_scope_and_launcher_shell(tmp_path):
     for changes in ({"owner_direct_launch": "直接启动训练"}, {"reviewed_commit": "earlier"}, {"independent_review": ""}, {"issue": 49}):
         with pytest.raises(ValueError):
             authorize(owner | changes, plan, "plan", "head", "tree", "freeze")
+    direct = {k: v for k, v in owner.items() if k not in ("reviewed_commit", "independent_review")}
+    direct.update(owner_direct_launch=DIRECT_INSTRUCTION, direct_launch_commit="head",
+                  technical_reviewed_commit=DIRECT_TECHNICAL_HEAD, technical_review=DIRECT_TECHNICAL_REVIEW)
+    authorize(direct, plan, "plan", "head", "tree", "freeze")
+    for changes in ({"direct_launch_commit": "earlier"}, {"technical_reviewed_commit": "earlier"},
+                    {"technical_review": "unrelated"}, {"reviewed_commit": "head"}, {"freeze_manifest_sha256": "other"}):
+        with pytest.raises(ValueError):
+            authorize(direct | changes, plan, "plan", "head", "tree", "freeze")
     if os.name == "nt":
         return  # The POSIX launcher is independently exercised in WSL.
     script = Path("scripts/run_lc008e.sh")

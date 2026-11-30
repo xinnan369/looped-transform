@@ -30,14 +30,26 @@ FREEZE = Path("reports/LC-008E/freeze_manifest.json")
 ARM = "S4-shift-768-LN-DQS"
 CASE = f"42/{ARM}"
 LEDGER = "dqs_e40_ema"
+DIRECT_INSTRUCTION = "直接推进DQS单组训练"
+DIRECT_TECHNICAL_HEAD = "cd4e37a1f05358f53d46ea36bb54328542784924"
+DIRECT_TECHNICAL_REVIEW = "https://github.com/xinnan369/looped-transform/pull/54#pullrequestreview-6113166432"
 
 
 def authorize(owner, plan, digest, revision, tree, freeze_digest):
-    if ({"owner_direct_launch", "owner_review_waiver", "direct_launch_commit"} & owner.keys()
-            or owner.get("reviewed_commit") != revision
-            or not isinstance(owner.get("independent_review"), str) or not owner["independent_review"].strip()):
+    direct_fields = {"owner_direct_launch", "direct_launch_commit", "technical_reviewed_commit", "technical_review"}
+    if "owner_review_waiver" in owner:
         raise ValueError("DQS requires its own exact-commit review and separate owner authorization")
-    bind_authorization(owner, plan, digest, revision, tree, freeze_digest)
+    if direct_fields & owner.keys():
+        if (owner.get("owner_direct_launch") != DIRECT_INSTRUCTION
+                or owner.get("direct_launch_commit") != revision
+                or owner.get("technical_reviewed_commit") != DIRECT_TECHNICAL_HEAD
+                or owner.get("technical_review") != DIRECT_TECHNICAL_REVIEW
+                or {"independent_review", "reviewed_commit"} & owner.keys()):
+            raise ValueError("DQS direct execution requires the new owner instruction and its exact technical-review record")
+    elif (owner.get("reviewed_commit") != revision or not isinstance(owner.get("independent_review"), str)
+          or not owner["independent_review"].strip()):
+        raise ValueError("DQS requires its own exact-commit review and separate owner authorization")
+    bind_authorization(owner, plan, digest, revision, tree, freeze_digest, direct_instruction=DIRECT_INSTRUCTION)
 
 
 def initialize(base, candidate, archived, expected_sha):
