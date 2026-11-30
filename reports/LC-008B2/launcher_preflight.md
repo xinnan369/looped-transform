@@ -29,3 +29,5 @@ CUDA_VISIBLE_DEVICES=-1 python -m scripts.archive_lc008b2 \
   --reference-ln /home/xinnan/loopcrowd-lc008a-run.LADCzY/replay/S768-LN \
   --output /path/to/fresh-local-archive
 ```
+
+The owner subsequently directed this single launch explicitly with “直接启动训练”. The revised authorization supports that instruction when bound to the exact executing commit and all original digests and limits, and leaves independent-review fields empty for this path. The change applies to launch authorization, with the original CPU test matrix retained under its source and the direct path checked by targeted tests. [Authorization test](../../tests/test_lc008b2.py)

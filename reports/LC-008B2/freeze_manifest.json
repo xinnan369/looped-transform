@@ -2,8 +2,8 @@
   "issue": 47,
   "accepted_parent": "4eb86d990a745012bd4f8796ed87638282f0b539",
   "accepted_parent_review": 6103473886,
-  "source_commit": "1bfa13e4a4d6d3ddbf49a9fed2dcc67b40cc7bb9",
-  "source_tree": "76143f72fda3a84a0897376469bf6d307455410b",
+  "source_commit": "74d52f9638a0b0f62f46b40c0a246cf843a84d93",
+  "source_tree": "dd5c2e67c3363f06091060645d51f2876e56299a",
   "plan_sha256": "984d4d8d1872c8adcb1a20a0609dc0d6bf953eca8294f67292a3c4e93fff910d",
   "files": {
     "configs/lc008b1_lcsr.json": "06962bffed0fa53788d22f4f40515332a0f57fa4ba33dc27c4585e858239d2b1",
@@ -16,7 +16,7 @@
     "scripts/lc008a2_metrics.py": "cb67de17da6cb621a7aa22700ad37c449a66ce8d189ca4b8ffe64fa809eddafc",
     "scripts/lc008b2_timed_attempt.sh": "073b92948a4e52aa7d7ca284d67cc3261e3972348e11b5e273db952bf8ba8e4a",
     "scripts/prepare_lc008b1.py": "d859910f0cc8e1c3ebed0f7f54fc9cbcffdd5d107bce9c7857babe1aaddb3ddf",
-    "scripts/run_lc008b2.py": "607aaf86cc10cd5c776a7bee1de5778153d3548ea47c61b9a9bb613da2e95d20",
+    "scripts/run_lc008b2.py": "07c5426672b853faa2b0118dd0bf32b8423ce207e6a9ed8262842a8086edba54",
     "scripts/run_lc008b2.sh": "e843153bde4cee775f0a58ea014abb14cf1fd943f20c1cb5b957947758c05b98",
     "src/loopcrowd/ema.py": "133c2bc2d9a1af5caf0cd900edc3f969128f6a4cb32906d120f6255766ee188e",
     "src/loopcrowd/experiment.py": "bdc3fdbcf054a2f2b0ef9d5be451e8776245792dfc416af4085b3681281c452c",
@@ -26,7 +26,7 @@
     "src/loopcrowd/model/__init__.py": "cbd486c57b66602015e25aed14c84e1a4dfe5305fa7d5cd91745be3dbe7bd25f",
     "src/loopcrowd/model/refinement.py": "6d5b78a583e2a08c89294475c7723bd0a3be51bca7b73911dfecba8ba7df12ae",
     "src/loopcrowd/training.py": "7f1e3bd2029bf13598395c90d9fdfde14170578e199219b43b5ccc20efd06cc0",
-    "tests/test_lc008b2.py": "5bbc614cd248a48dc007cf2f7299fd5467d31bd2ea43e68ef9f5a71e350b3f3d"
+    "tests/test_lc008b2.py": "6217cde9c7bac42c2967fec836a630eb99410ed8709925bbc0aed9c1352f75bc"
   },
   "cpu_preflight": {
     "local_cpu_audit_sha256": "03d35081e05027799740e4dfed2e9820237ce25259dbb125bb5cd3c7b92f5e03",
@@ -71,5 +71,7 @@
   "gpu_seconds": 0,
   "device_probes": 0,
   "asset_download_bytes": 0,
-  "new_dependencies": 0
+  "new_dependencies": 0,
+  "parent_cpu_test_matrix": "24a8ee7b605f75701c0ab8317650425a6f8e68da",
+  "direct_launch_change": "Explicit owner path; recipe, model, time ceiling and one-attempt guard preserved"
 }
