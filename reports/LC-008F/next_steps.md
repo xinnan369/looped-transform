@@ -1,8 +1,8 @@
 # LC-008F handoff
 
-Review the CPU freeze and resource projection in the stacked draft. Bind any subsequent final run to the exact reviewed head, source tree, plan, freeze, recipe, assets and a separate LCPR-scoped owner record. Retain the actual GitHub technical review and its authorship. Prior owner records for other mechanisms do not cover this screen. [Frozen protocol](protocol.md) · [Resource plan](resource_plan.md)
+The last LCPR attempt completed and missed the joint gate. The research line is closed and the results are ready for retrospective review. Retain the formal Shared-2 baseline and the previous exploratory LN/U768 metrics. [Run report](training_results.md) · [Frozen stop rule](protocol.md)
 
-After the single authorized attempt, reconcile the retained output with GPU visibility disabled.
+To reproduce the CPU archive from the retained run and exact execution checkout, disable GPU visibility.
 
 ```bash
 CUDA_VISIBLE_DEVICES=-1 python -m scripts.archive_lc008f \
@@ -10,4 +10,4 @@ CUDA_VISIBLE_DEVICES=-1 python -m scripts.archive_lc008f \
   --output /path/to/fresh-cpu-archive
 ```
 
-Publish the measured gate, run logs and any partial evidence for retrospective review. Advance no further mechanisms under this research line. [Stop rule](protocol.md)
+The archive index records the byte counts and hashes for the original metrics, paired diagnostics and lossless runner log. [Artifact index](training_results/index.json)
