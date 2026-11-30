@@ -1,0 +1,68 @@
+{
+  "base": "15e38227c4b4de4e188863a0bf094a8d4c9bc2ee",
+  "manifest": {
+    "sha256": "de60892266c08bce96a3ea07e884c86eec8d05e0a9d31c0949bcff9e925fe482",
+    "bytes": 3740682
+  },
+  "density_tertiles": [
+    82.65177408854167,
+    180.98619249131943
+  ],
+  "models": {
+    "S768": {
+      "status": "verified",
+      "index_sha256": "994f03c253765919701e2a3a36b88adcbce2a59cb6f7bd392a1c8d05bc5af116",
+      "images": 40,
+      "bytes": 34975359,
+      "per_image_parity_rows": 160,
+      "grouped_parity_rows": 16,
+      "raw_ap_parity_delta_checks": 160
+    },
+    "U768": {
+      "status": "verified",
+      "index_sha256": "3664eec7495f55300b71710bc34d5f0936b645fe2f064fd4c2396c1429be5056",
+      "images": 40,
+      "bytes": 36850545,
+      "per_image_parity_rows": 160,
+      "grouped_parity_rows": 16,
+      "raw_ap_parity_delta_checks": 160
+    },
+    "S768-LN": {
+      "status": "verified",
+      "index_sha256": "3277ca3b6db15f6f9f5065b56a6dea57155c9a9bd00910a1c98db4eba9bcfd5c",
+      "images": 40,
+      "bytes": 35358456,
+      "per_image_parity_rows": 160,
+      "grouped_parity_rows": 16,
+      "raw_ap_parity_delta_checks": 160
+    },
+    "LCSR": {
+      "status": "verified",
+      "index_sha256": "d03ec7ddcfcc7510a93d175d8a367ba7df065a62fde06f69ed7c271c0d3fc59d",
+      "images": 40,
+      "bytes": 10743271,
+      "per_image_parity_rows": 160,
+      "grouped_parity_rows": 16,
+      "raw_ap_parity_delta_checks": 160
+    },
+    "QACS": {
+      "status": "verified",
+      "index_sha256": "06e5cde9f04ccb79df5f71481a28a167442a2a8136cc9f58c5a8f702896a5520",
+      "images": 40,
+      "bytes": 7925195,
+      "per_image_parity_rows": 160,
+      "grouped_parity_rows": 16,
+      "raw_ap_parity_delta_checks": 160
+    }
+  },
+  "cpu_only": true,
+  "device_probes": 0,
+  "gpu_seconds": 0,
+  "forwards": 0,
+  "optimizer_updates": 0,
+  "checkpoint_replays": 0,
+  "external_download_bytes": 0,
+  "new_dependencies": 0,
+  "cpu_archive_wall_seconds": 209.871,
+  "status": "complete"
+}
