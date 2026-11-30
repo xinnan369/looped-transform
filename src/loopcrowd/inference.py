@@ -116,6 +116,21 @@ def fused_dqs_candidates(candidates, quality):
     return result
 
 
+def coordinate_pair(decoded, cells, output, tile, floor, stride):
+    native, native_cells = decode({"logits": output["logits"], "offsets": output["native_offsets"]},
+                                  floor, stride, with_ids=True)
+    if not np.array_equal(cells, native_cells) or not np.array_equal(decoded[:, 2], native[:, 2]):
+        raise ValueError("LCPR geometry views differ in native IDs or presence scores")
+    left, top, right, bottom = tile["image_xyxy"]
+    x0, y0, x1, y1 = tile["ownership_xyxy"]
+    xy = np.stack((decoded[:, :2], native[:, :2])).astype(float)
+    visible = ((xy >= 0) & (xy < [right-left, bottom-top])).all(axis=2)
+    xy += [left, top]
+    owned = visible & ((xy >= [x0, y0]) & (xy < [x1, y1])).all(axis=2)
+    ids = np.column_stack((np.full(len(cells), tile["tile_id"], dtype=int), cells))
+    return xy.transpose(1, 0, 2), decoded[:, 2], ids, visible.T, owned.T
+
+
 @torch.inference_mode()
 def predict_image(model, image, config, device, *, loop_count=None, trace=None, require_finite=False,
                   export_identity=False):
@@ -131,22 +146,26 @@ def predict_image_stages(model, image, config, device, *, require_finite=False):
 @torch.inference_mode()
 def predict_image_depth(model, image, config, device, *, diagnostic=True, export_identity=False,
                         midpoint_maps=None, refinement_gains=None, out_of_frame=None, native_final=None,
-                        paired_final=None, quality=False):
+                        paired_final=None, quality=False, coordinate_pairs=None):
     norms = []
     predictions = _predict_tiles(model, image, config, device, depth_norms=norms, require_finite=True,
                                  depth_diagnostic=diagnostic, export_identity=export_identity, midpoint_maps=midpoint_maps,
                                  refinement_gains=refinement_gains, out_of_frame=out_of_frame,
-                                 native_final=native_final, paired_final=paired_final, quality=quality)
+                                 native_final=native_final, paired_final=paired_final, quality=quality,
+                                 coordinate_pairs=coordinate_pairs)
     return predictions, np.stack(norms)
 
 
 def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None, staged=False, require_finite=False,
                    depth_norms=None, depth_diagnostic=True, export_identity=False, midpoint_maps=None,
-                   refinement_gains=None, out_of_frame=None, native_final=None, paired_final=None, quality=False):
+                   refinement_gains=None, out_of_frame=None, native_final=None, paired_final=None, quality=False,
+                   coordinate_pairs=None):
     if out_of_frame is not None and not export_identity:
         raise ValueError("out-of-frame identities require export_identity")
     if paired_final is not None and (native_final is None or not export_identity):
         raise ValueError("paired_final requires native_final and identities")
+    if coordinate_pairs is not None and (depth_norms is None or not depth_diagnostic or not export_identity):
+        raise ValueError("paired coordinates require four-stage diagnostic identities")
     size, overlap = config["tile_size"], config["tile_overlap"]
     stages = ("early", "final") if staged else ("final",)
     if depth_norms is not None:
@@ -183,6 +202,8 @@ def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None,
                 refinement_args = {"point_valid": point_valid} if refined else {}
                 if quality:
                     refinement_args["quality"] = True
+                if coordinate_pairs is not None:
+                    refinement_args["native_geometry"] = True
                 if refined and refinement_gains is not None:
                     refinement_args["refinement_trace"] = lambda gain: refinement_gains.append(gain[0].cpu().numpy())
                 if depth_norms is not None:
@@ -234,6 +255,9 @@ def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None,
                     decoded, cells, q = decoded
                 elif export_identity:
                     decoded, cells = decoded
+                if coordinate_pairs is not None and stage in ("stage3", "final"):
+                    paired = coordinate_pair(decoded, cells, output, tiles[-1], config["localization_min_score"], model.stride)
+                    coordinate_pairs.setdefault(stage, []).append(paired)
                 decoded = decoded.astype(float)
                 valid = ((decoded[:, :2] >= 0) & (decoded[:, :2] < [width, height])).all(axis=1)
                 if out_of_frame is not None:

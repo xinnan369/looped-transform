@@ -1,0 +1,66 @@
+{
+  "base": "28ed7d1d6127288d2d44c9a0844e92cbe18cbfbd",
+  "parent_review": 6114279373,
+  "source_commit": "584003a2667f52794e250f2c0736509c8ced46e2",
+  "source_tree": "1413138e9a118b96df1be80289b54c1e634e30ab",
+  "files": {
+    "configs/lc008f_launch.json": "2b66ed73844f48054378ea6e4a2c973dd46a46874c70722f972d4bd58b2a1187",
+    "configs/lc008f_lcpr.json": "1bbbe6e958cbd8a37177cf4326b52a717170c95931fb10efc58e16a4217744f5",
+    "reports/LC-008D/freeze_manifest.json": "2a1cb56a247cb4ce863dbcefc10ffe12b3bb583e2d73b4fbbf480bc21410517b",
+    "reports/LC-008E/training_results/index.json": "159e7ef6aa8b2ee0ddcbf76a5394a06a04456ba618debace3b4bcbe4be405cad",
+    "reports/LC-008F/design.md": "441739a5dfa33315baec9204e24a1894978e449b5306561bac6f34d823bb0fb8",
+    "reports/LC-008F/diagnostic_schema.md": "ab9b14700577ab8ceb97e93721c1bb9cd7ea29e8e99fd6510b457e6dcb12e1b7",
+    "reports/LC-008F/initialization_audit.json": "abfba2d405efe17919fd9a23e1fc1145b5387c57b628e99d5b73d5a2772fcb81",
+    "reports/LC-008F/next_steps.md": "6910553e8489a3b690f3ebfa4036110a04672d0baf22b273c3e3de0b70725886",
+    "reports/LC-008F/protocol.md": "fe7289ddec3ff885228fd27a41247adf830405653e683f5ce52780c39461fef7",
+    "reports/LC-008F/resource_plan.md": "c54040068ee9c77d58c643742469e7b5adb07b55f142d0aee026dd6fec5500a1",
+    "reports/LC-008F/status.md": "2503ca1b6ffaafd34ee27c81d67f1b3891b66fb0ecade221a2f401182321d234",
+    "reports/LC-008F/test_results.md": "4a8bbb25fe0202032cae9f1f2e9962b34c53d067776c25e002002f7897d46919",
+    "scripts/archive_lc008d.py": "7c59814f8c7604ca5445129edcc6b7bb3638e0d03b2d4da3ce33014538ccbc53",
+    "scripts/archive_lc008e.py": "52110452c828900c251a704c230f5134ac23f905ba33dfb8a86845198ab6ada9",
+    "scripts/archive_lc008f.py": "2afbbad6e2512f9ca57df52b46621fec0d87458fe1c6c6d85346bf7680db3f36",
+    "scripts/lc008a2_metrics.py": "cb67de17da6cb621a7aa22700ad37c449a66ce8d189ca4b8ffe64fa809eddafc",
+    "scripts/lc008b2_timed_attempt.sh": "073b92948a4e52aa7d7ca284d67cc3261e3972348e11b5e273db952bf8ba8e4a",
+    "scripts/profile.py": "90897172f7254667a55bd762c3e7ef4dacbefd48012c0e8bc7d3f3cb213cba0d",
+    "scripts/run_lc008b2.py": "659e8e9aa4cb6924125ab73cc5019e784bb583941951a0614f66030bc69a6c62",
+    "scripts/run_lc008e.py": "31a0a5841bf0c7da2f782083d7abca96953b97aeeb7dea29a66f57d7d25bf7bc",
+    "scripts/run_lc008f.py": "9ebab6063ea33ac267cf4af5c18a97171fb3489543b2fa157f5925cf1b983f6f",
+    "scripts/run_lc008f.sh": "82da248f42ba9e2012a3451269521e0de32f9367d18846707e5257d2d94d0f14",
+    "src/loopcrowd/experiment.py": "8a2cdeeb1fc8b68abba8d6836cc560cfee1af2728f14ced15f7cdf1b625c3f02",
+    "src/loopcrowd/grouped_validation.py": "d759ffd00908438ba5996e02f0850db0b47372a94d66157e4dc997ea406e1cbc",
+    "src/loopcrowd/inference.py": "093f7a0155c0e6beae48a762e9e6c3a6b79878df5bd150e54917823688647961",
+    "src/loopcrowd/lcsr_diagnostic.py": "4d5df172979a79bd58c66d4e4c741b3fab5c51fd8c506cb8a7523a7c8f84754d",
+    "src/loopcrowd/metrics.py": "1bf0351cd559490da990405f79ab4f67b1b0a55c1ac918318291773a67ac57f6",
+    "src/loopcrowd/model/__init__.py": "dd7ba337e2f50d0dc3ef46789f32a07748f69161e90a702487bd52009ddaad22",
+    "src/loopcrowd/training.py": "337c7fb32aafcd29d9840b564bf7d9dbfe2cb8f7db2119dc144636a89a2db32e",
+    "tests/test_lc008b2.py": "bca9b5799961360d3a57a2e476d6737b5557585dfa2612f3d6a56da1bb0a6edd",
+    "tests/test_lc008f.py": "069bba41e74e1ff95a7335e962a1fb6daba3c96b193b85f7d7da01b8c3982a29"
+  },
+  "test_matrix": {
+    "py310": {
+      "environment": "WSL conda",
+      "python": "3.10.16",
+      "passed": 109,
+      "skipped": 0,
+      "seconds": 20.67,
+      "log_sha256": "fe3a9dfeb1f358f650168a61ff043237426a718e6ccdf7fb00435c7dab499967"
+    },
+    "py311": {
+      "environment": "WSL existing venv",
+      "python": "3.11.11",
+      "passed": 109,
+      "skipped": 0,
+      "seconds": 20.98,
+      "log_sha256": "ec3a7ee8f5d9f947b51faefbda34af1960692b161209ea9236f0ac3b40a215af"
+    },
+    "py313": {
+      "environment": "Windows",
+      "python": "3.13.2",
+      "passed": 104,
+      "skipped": 5,
+      "seconds": 43.92,
+      "log_sha256": "51c49ab27505456083fa26afc6414a58f90f511f48b56a46c27f8fcd6001eaab"
+    }
+  },
+  "scope": "CPU freeze only; one separately scoped final attempt with mandatory stop"
+}

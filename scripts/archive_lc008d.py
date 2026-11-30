@@ -128,7 +128,7 @@ def retain_details(label, pool, tier, keys, details):
     return label | dict(pool=pool, delta=TIERS[tier], candidates=rows)
 
 
-def image_reductions(data, label, rows):
+def image_reductions(data, label, rows, *, early_transition=False):
     points = data["points"]
     stages, metrics, masks, nearest, ranks = {}, {}, {}, {}, {}
     for stage in STAGES:
@@ -154,30 +154,41 @@ def image_reductions(data, label, rows):
         rows["owned_count"].append(counted_row)
         rows["oracle"].extend(label | dict(stage=stage, delta=TIERS[i]) | item for i, item in enumerate(
             nested_oracle(points, array, owned, metrics[stage, "raw"], metrics[stage, "owned"])))
+    fixed = stage_comparison(data, label, rows, stages, metrics, masks, nearest, ("stage3", "final"))
+    result = dict(label, ranks=ranks, fixed=fixed)
+    if early_transition:
+        result["early_fixed"] = stage_comparison(data, label, rows, stages, metrics, masks, nearest, ("early", "stage3"))
+    if label["model"] == "LCSR":
+        rows["lcsr"].extend(lcsr_union(data, label, points, metrics, masks))
+    return result
+
+
+def stage_comparison(data, label, rows, stages, metrics, masks, nearest, stages_pair):
     fixed = {}
-    left, right = stages["stage3"], stages["final"]
+    points = data["points"]
+    before, after = stages_pair
+    left, right = stages[before], stages[after]
+    key = "retention" if before == "stage3" else "early_retention"
     for pool in POOLS:
-        ma, mb = metrics["stage3", pool], metrics["final", pool]
-        change, a, b = late_transition(points, data, left, right, ma, mb, pool == "owned")
+        ma, mb = metrics[before, pool], metrics[after, pool]
+        change, a, b = late_transition(points, data, left, right, ma, mb, pool == "owned", stages=stages_pair)
         fixed[pool] = common_pool(points, left[0], right[0], a, b)
-        raw_a, raw_b = match_on_raw(ma, masks["stage3", pool]), match_on_raw(mb, masks["final", pool])
+        raw_a, raw_b = match_on_raw(ma, masks[before, pool]), match_on_raw(mb, masks[after, pool])
         # For owned transitions also inspect raw common IDs that crossed the cutoff.
         if pool == "owned":
             common, a, b = np.intersect1d(encode(left[1]), encode(right[1]), assume_unique=True, return_indices=True)
         else:
             common = encode(left[1])[a]
         for tier, item in enumerate(change):
-            present = masks["stage3", pool], masks["final", pool]
+            present = masks[before, pool], masks[after, pool]
             summary, pairs = candidate_detail(points, left, right, a, b, raw_a, raw_b, tier,
-                                              nearest["stage3"], nearest["final"], present)
-            rows["retention"].append(label | dict(pool=pool, delta=TIERS[tier]) | item | {f"shared_{k}": v for k, v in summary.items()})
+                                              nearest[before], nearest[after], present)
+            rows[key].append(label | dict(pool=pool, delta=TIERS[tier]) | item | {f"shared_{k}": v for k, v in summary.items()})
             if label["model"] in ("QACS", "S768-LN", "U768", "LCSR", "DQS"):
                 detail = retain_details(label, pool, tier, common, pairs)
                 if detail:
                     rows["detail"].append(detail)
-    if label["model"] == "LCSR":
-        rows["lcsr"].extend(lcsr_union(data, label, points, metrics, masks))
-    return dict(label, ranks=ranks, fixed=fixed)
+    return fixed
 
 
 def lcsr_union(data, label, points, metrics, masks):

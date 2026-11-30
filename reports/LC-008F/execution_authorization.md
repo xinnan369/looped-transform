@@ -1,0 +1,5 @@
+# LC-008F exact-head execution record
+
+PR #56 contains technical acceptance by the PR author account of `e7acf12a6bc46c4f897e3c018eb3f8ea0914de4f`, tree `7e16f9a0dae2dad7438aad23e6e88b7ca7a68358`. The later owner instruction directed the final single LCPR run. The owner record was bound at 23:30:00 Asia/Shanghai on 2026-11-30 to that same accepted head and the frozen scope. The launcher, recipe, scientific source, asset hashes and gates were used at the reviewed commit. [Technical acceptance](https://github.com/xinnan369/looped-transform/pull/56#pullrequestreview-6114899346) · [Exact freeze](https://github.com/xinnan369/looped-transform/blob/e7acf12a6bc46c4f897e3c018eb3f8ea0914de4f/reports/LC-008F/freeze_manifest.json)
+
+The initial detached shell ended before it created the result directory or claimed the GPU attempt. A controlled WSL session then started the only GPU attempt at 23:31:04. The scope is one seed-42, 40-epoch, 7,200-update native-768 screen with a 1,800-second ceiling, zero additional downloads and no retries after the GPU attempt. [Run report](training_results.md)

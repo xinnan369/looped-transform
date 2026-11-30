@@ -121,16 +121,16 @@ def preflight(manifest, plan):
 
 
 @contextmanager
-def launch_lock():
+def launch_lock(name="dqs"):
     import fcntl
 
-    path = Path.home() / ".local/state/loopcrowd/dqs-execution.lock"
+    path = Path.home() / f".local/state/loopcrowd/{name}-execution.lock"
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as file:
         try:
             fcntl.flock(file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as error:
-            raise ValueError("another guarded DQS process holds the execution lock") from error
+            raise ValueError(f"another guarded {name.upper()} process holds the execution lock") from error
         yield
 
 

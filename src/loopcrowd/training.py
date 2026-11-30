@@ -20,7 +20,7 @@ from .experiment import (
 )
 from .inference import autocast, predict_image, predict_image_stages
 from .grouped_validation import grouped_validation
-from .lcsr_diagnostic import EPOCH as LEDGER_EPOCH, DQSLedger, LCSRLedger, QACSLedger, capture_due
+from .lcsr_diagnostic import EPOCH as LEDGER_EPOCH, DQSLedger, LCPRLedger, LCSRLedger, QACSLedger, capture_due
 from .manifest import read_manifest
 from .metrics import SCORE_THRESHOLDS, count_metrics, point_nap, score_threshold_sweep
 from .scheduling import UpdateSchedule
@@ -257,7 +257,7 @@ def _phase(guard, name):
 
 
 def fit(config, manifest, output, device, resume=False, stop_after=None, *, guard=None, expected=None,
-        capture_lcsr=False, capture_qacs=False, capture_dqs=False):
+        capture_lcsr=False, capture_qacs=False, capture_dqs=False, capture_lcpr=False):
     config = DEFAULT_CONFIG | config
     if capture_lcsr and (not config.get("lcsr") or not config.get("depth_screen") or config.get("ema_decay") != .99
                          or config["epochs"] != LEDGER_EPOCH or resume or stop_after is not None):
@@ -270,6 +270,10 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                         or config.get("ema_decay") != .99 or config["epochs"] != LEDGER_EPOCH
                         or resume or stop_after is not None):
         raise ValueError("DQS capture requires the fresh fixed E40 EMA screen")
+    if capture_lcpr and (capture_lcsr or capture_qacs or capture_dqs or not config.get("lcpr")
+                         or not config.get("depth_screen") or config.get("ema_decay") != .99
+                         or config["epochs"] != LEDGER_EPOCH or resume or stop_after is not None):
+        raise ValueError("LCPR capture requires the fresh fixed E40 EMA screen")
     records = read_manifest(manifest, splits=("train", "val"))
     train = [record for record in records if record.split == "train"]
     val = [record for record in records if record.split == "val"]
@@ -321,7 +325,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         state = load_checkpoint(last_path, device)
         saved_config = DEFAULT_CONFIG | state["config"]
         compatible_fields = config.keys() if schedule.fixed else config.keys() - {"epochs"}
-        compatible_fields = compatible_fields - {"lcsr", "qacs", "dqs"}
+        compatible_fields = compatible_fields - {"lcsr", "qacs", "dqs", "lcpr"}
         legacy_constant = "scheduler" not in state and not schedule.fixed
         if (
             any(saved_config.get(k) != config[k] for k in compatible_fields)
@@ -330,6 +334,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
             or saved_config.get("lcsr", False) != config.get("lcsr", False)
             or saved_config.get("qacs", False) != config.get("qacs", False)
             or saved_config.get("dqs", False) != config.get("dqs", False)
+            or saved_config.get("lcpr", False) != config.get("lcpr", False)
             or saved_config.get("ema_decay") != config.get("ema_decay")
             or state["data_sha256"] != data_sha
             or (state["git_commit"] != run["git_commit"] and not legacy_constant)
@@ -443,6 +448,10 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                                 candidate_ledger = DQSLedger(output / "dqs_e40_ema", val, run, ema.step)
                                 ledger_key = "dqs_ledger_index"
                                 options = options | {"dqs_ledger": candidate_ledger}
+                            if capture_due(capture_lcpr, epoch, policy):
+                                candidate_ledger = LCPRLedger(output / "lcpr_e40_ema", val, run, ema.step)
+                                ledger_key = "lcpr_ledger_index"
+                                options = options | {"lcpr_ledger": candidate_ledger}
                             metrics, rows = grouped_validation(
                                 model, val, manifest.parent, config, device, staged=staged, boundaries=boundaries,
                                 check=(lambda: guard.check("validation_image")) if guard is not None else (lambda: None),

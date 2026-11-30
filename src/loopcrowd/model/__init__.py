@@ -124,7 +124,7 @@ class LoopCrowd(nn.Module):
     def __init__(
         self, variant, slots=2, pretrained=False, density=False,
         loop_embedding=False, gradient_checkpointing=False, freeze_backbone_bn=False, depth_screen=False,
-        refinement=None, loop_norm=False, lcsr=False, dqs=False,
+        refinement=None, loop_norm=False, lcsr=False, dqs=False, lcpr=False,
     ):
         super().__init__()
         self.loops, self.shared = VARIANTS[variant]
@@ -142,6 +142,8 @@ class LoopCrowd(nn.Module):
             raise ValueError("LCSR requires the two-slot loop-normalized depth screen")
         if type(dqs) is not bool or (dqs and (not loop_norm or lcsr or slots != 2)):
             raise ValueError("DQS requires the two-slot loop-normalized depth screen without LCSR")
+        if type(lcpr) is not bool or (lcpr and (not loop_norm or lcsr or dqs or slots != 2)):
+            raise ValueError("LCPR requires the original two-slot loop-normalized depth screen")
         self.shifted = variant.startswith("shifted_")
         self.slots = slots
         if type(slots) is not int or slots < 1:
@@ -192,6 +194,14 @@ class LoopCrowd(nn.Module):
                 self.quality_head = nn.Conv2d(channels, slots, 1)
             nn.init.zeros_(self.quality_head.weight)
             nn.init.zeros_(self.quality_head.bias)
+        self.coordinate_update = None
+        if lcpr:
+            if self.fuse[0].out_channels != 192 or self.point_offsets.out_channels != 4 or self.stride != 4:
+                raise ValueError("LCPR requires a stride-4, 192-channel decoder with four coordinate channels")
+            with torch.random.fork_rng(devices=[]):
+                self.coordinate_update = nn.Conv2d(196, 4, 1)
+            nn.init.zeros_(self.coordinate_update.weight)
+            nn.init.zeros_(self.coordinate_update.bias)
         if self.freeze_backbone_bn:
             self.train()
 
@@ -235,12 +245,13 @@ class LoopCrowd(nn.Module):
         return {index: names.get(index, f"stage{index + 1}") for index in range(self.loops)}
 
     def forward_depth_stages(self, images, *, diagnostic=False, state_trace=None, channel_trace=None, point_valid=None,
-                             refinement_trace=None, score_trace=None, quality=False):
+                             refinement_trace=None, score_trace=None, quality=False, native_geometry=False):
         """Read the midpoint and final state, or every state in one diagnostic forward."""
         stages = self.depth_readout_stages(diagnostic)
         return self(images, depth_stages=stages, state_trace=state_trace, channel_trace=channel_trace,
                     point_valid=point_valid, refinement_trace=refinement_trace, score_trace=score_trace,
-                    **({"quality": True} if quality else {}))
+                    **({"quality": True} if quality else {}),
+                    **({"native_geometry": True} if native_geometry else {}))
 
     @torch.no_grad()
     def channel_gate_statistics(self):
@@ -258,7 +269,7 @@ class LoopCrowd(nn.Module):
 
     def forward(self, images, *, loop_count=None, trace=None, return_stages=False, channel_trace=None,
                 depth_stages=None, state_trace=None, point_valid=None, refinement_trace=None, score_trace=None,
-                quality=False):
+                quality=False, native_geometry=False):
         calls = self.loops if loop_count is None else loop_count
         if type(calls) is not int or not 0 <= calls <= self.loops:
             raise ValueError("loop_count must be an integer inside the model's fixed depth")
@@ -279,7 +290,10 @@ class LoopCrowd(nn.Module):
             raise ValueError("score_trace requires an LCSR final readout")
         if quality and (self.quality_head is None or (depth_stages is not None and self.loops - 1 not in depth_stages)):
             raise ValueError("quality requires a DQS final readout")
+        if native_geometry and (self.coordinate_update is None or depth_stages != self.depth_readout_stages(True)):
+            raise ValueError("native geometry requires the four-stage LCPR diagnostic")
         readouts = {}
+        coordinate_state = None
         p2 = self.p2(images)
         tokens = self.project(self.p3(p2)).permute(0, 2, 3, 1)
         gains = self.loop_gains()
@@ -316,6 +330,18 @@ class LoopCrowd(nn.Module):
             if state_trace is not None:
                 state_trace(index, before, tokens)
             selected = depth_stages is not None and index in depth_stages
+            if self.coordinate_update is not None and index >= 1:
+                features = self._decode_features(p2, tokens)
+                coordinate_state, offsets = self._coordinate_step(features, coordinate_state)
+                if selected or (depth_stages is None and index == 3):
+                    prediction = {"logits": self.point_logits(features), "offsets": offsets}
+                    if native_geometry and index >= 2:
+                        prediction["native_offsets"] = self._native_offsets(features)
+                    if selected:
+                        readouts[depth_stages[index]] = prediction
+                    else:
+                        return prediction
+                continue
             if selected or (self.refinement is not None and index == 1):
                 options = {"quality": True} if quality and index == self.loops - 1 else {}
                 prediction = self._decode(p2, tokens, **options)
@@ -358,6 +384,20 @@ class LoopCrowd(nn.Module):
     def _decode_features(self, p2, tokens):
         p3 = F.interpolate(tokens.permute(0, 3, 1, 2), size=p2.shape[-2:], mode="nearest")
         return self.fuse(torch.cat((p2, p3), dim=1))
+
+    def _coordinate_step(self, features, previous):
+        if previous is None:
+            state = self.point_offsets(features).float()
+        else:
+            inputs = torch.cat((features, previous.sigmoid().to(features.dtype)), dim=1)
+            state = previous + self.coordinate_update(inputs).float()
+        if not torch.isfinite(state).all():
+            raise ValueError("nonfinite LCPR coordinate state")
+        return state, state.sigmoid().unflatten(1, (self.slots, 2))
+
+    def _native_offsets(self, features):
+        logits = self.point_offsets(features).unflatten(1, (self.slots, 2))
+        return torch.where(torch.isfinite(logits), logits.sigmoid(), float("nan"))
 
     def _decode(self, p2, tokens, *, quality=False):
         features = self._decode_features(p2, tokens)
