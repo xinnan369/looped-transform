@@ -28,12 +28,15 @@ FREEZE = Path("reports/LC-008C/freeze_manifest.json")
 ARM = "S4-shift-768-LN-QACS"
 CASE = f"42/{ARM}"
 LEDGER = "qacs_e40_ema"
+DIRECT_INSTRUCTION = "进入QACS单组GPU正式训练"
 
 
 def authorize(owner, plan, digest, revision, tree, freeze_digest):
-    if any(owner.get(key) for key in ("owner_direct_launch", "direct_launch_commit", "owner_review_waiver")):
+    if (owner.get("owner_review_waiver")
+            or owner.get("owner_direct_launch") not in (None, DIRECT_INSTRUCTION)
+            or (owner.get("direct_launch_commit") and owner.get("owner_direct_launch") != DIRECT_INSTRUCTION)):
         raise ValueError("QACS requires its own scoped review and authorization")
-    bind_authorization(owner, plan, digest, revision, tree, freeze_digest)
+    bind_authorization(owner, plan, digest, revision, tree, freeze_digest, direct_instruction=DIRECT_INSTRUCTION)
 
 
 def historical_candidate_files(spec, order):

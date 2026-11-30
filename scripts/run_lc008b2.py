@@ -26,11 +26,11 @@ ARM = "S4-shift-768-LN-LCSR"
 CASE = f"42/{ARM}"
 
 
-def authorize(owner, plan, digest, revision, tree, freeze_digest):
+def authorize(owner, plan, digest, revision, tree, freeze_digest, *, direct_instruction="直接启动训练"):
     require_training_authorization(owner, plan, digest, revision, tree)
     review = owner.get("independent_review")
     reviewed = isinstance(review, str) and bool(review.strip()) and owner.get("reviewed_commit") == revision
-    direct = (owner.get("owner_direct_launch") == "直接启动训练"
+    direct = (owner.get("owner_direct_launch") == direct_instruction
               and owner.get("direct_launch_commit") == revision
               and not review and not owner.get("reviewed_commit"))
     if (not (reviewed or direct) or owner.get("freeze_manifest_sha256") != freeze_digest

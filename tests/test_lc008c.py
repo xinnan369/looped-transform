@@ -16,7 +16,7 @@ from loopcrowd.targets import point_loss, point_quality, point_targets
 from loopcrowd.training import fit, optimizer_for, supervised_point_loss
 from scripts.archive_lc008c import paired_effects, per_image
 from scripts.run_lc007d import read_json
-from scripts.run_lc008c import CONFIG, SCREEN, authorize
+from scripts.run_lc008c import CONFIG, DIRECT_INSTRUCTION, SCREEN, authorize
 
 CPU = torch.device("cpu")
 
@@ -213,3 +213,8 @@ def test_qacs_rejects_prior_direct_launch_authorization():
     authorize(owner, plan, "plan", "head", "tree", "freeze")
     with pytest.raises(ValueError, match="own scoped review"):
         authorize(owner | {"owner_direct_launch": "直接启动训练"}, plan, "plan", "head", "tree", "freeze")
+    direct = {key: value for key, value in owner.items() if key not in ("reviewed_commit", "independent_review")}
+    direct.update(owner_direct_launch=DIRECT_INSTRUCTION, direct_launch_commit="head")
+    authorize(direct, plan, "plan", "head", "tree", "freeze")
+    with pytest.raises(ValueError, match="exact recipe"):
+        authorize(direct | {"direct_launch_commit": "older"}, plan, "plan", "head", "tree", "freeze")
