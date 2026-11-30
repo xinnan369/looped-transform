@@ -1,12 +1,12 @@
 # LC-008C handoff
 
-Stop at technical acceptance of the stacked draft. The next scope is one fresh QACS screen under a separate exact-commit authorization. The prior LCSR direct-launch record does not authorize QACS. Keep the failed LCSR result and the Shared-2 baseline. [Launch envelope](resource_plan.md) · [Frozen scientific protocol](protocol.md)
+The single QACS run has completed and missed the joint gate. Review the result and retain it alongside the failed LCSR result and the formal Shared-2 baseline. The QACS result is from seed 42. Broader selection requires evidence beyond this one seed. [Result report](training_results.md) · [Frozen scientific protocol](protocol.md)
 
-After the single run exits, use the existing environment with GPU visibility disabled to reconcile the evidence.
+To reproduce the CPU reconciliation from the sealed run directory, use the existing environment with GPU visibility disabled.
 
 ```bash
 CUDA_VISIBLE_DEVICES=-1 python -m scripts.archive_lc008c \
   --run-root /path/to/qacs-result --output /path/to/fresh-local-archive
 ```
 
-Report actual training time, allocator peaks, all primary gates and E40 diagnostics. Preserve failure evidence when applicable. Broader selection requires evidence beyond this one seed.
+The artifact index records the hashes for the archived metrics, execution evidence and E40 diagnostics. [Artifact index](training_results/index.json)

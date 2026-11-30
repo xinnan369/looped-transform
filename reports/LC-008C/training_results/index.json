@@ -1,0 +1,84 @@
+{
+  "status": "COMPLETE / READY_FOR_REVIEW",
+  "local_run_root": "/home/xinnan/loopcrowd-lc008c-run.PpEhw2/result",
+  "candidate_files": 40,
+  "candidate_bytes": 7925195,
+  "files": {
+    "checkpoint_index.json": {
+      "sha256": "fa89f16ef3c52ef2831879ea4de4a9b600d051401bf8bc242ea1234ee4e0de28",
+      "bytes": 4989
+    },
+    "decision.json": {
+      "sha256": "94467897ec14436e893bdc6d7eb42b679ee6e83c496a9f167621d16c640f9f00",
+      "bytes": 3838
+    },
+    "device_memory_end.json": {
+      "sha256": "a08b9f100f5afafe11a9548270372e2e0d6be89f3c7d83e3d53660d63ab93cac",
+      "bytes": 62
+    },
+    "device_memory_start.json": {
+      "sha256": "812050b7f2ef5a1e818f3e5fa49a0a58535688073ce11f9d2ef82e15c14ffe73",
+      "bytes": 62
+    },
+    "e40_image_index.jsonl": {
+      "sha256": "06e5cde9f04ccb79df5f71481a28a167442a2a8136cc9f58c5a8f702896a5520",
+      "bytes": 7578
+    },
+    "e40_seal.json": {
+      "sha256": "617e0bc2c5ddb16dfd59f6ee91350eaa7be679204910758cd8a9d5a4d78520c7",
+      "bytes": 1496
+    },
+    "endpoints.csv": {
+      "sha256": "00ac701e3e4ac31a1775f75feba3a72c666cd51bf95ea1d25d5088f957c686f8",
+      "bytes": 17856
+    },
+    "evidence.json": {
+      "sha256": "f7c2b174fdb60ac106dfd22303e69c1313f11a4c7cb489d92cf6b0b1181f90b6",
+      "bytes": 54963
+    },
+    "exit_status.txt": {
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    "exit_time.txt": {
+      "sha256": "f12e57644fbefefc8fa632a8a5cfacb90ede807a0879feb4634df0088f17ab66",
+      "bytes": 26
+    },
+    "gpu_phases.jsonl": {
+      "sha256": "d1331e1d707af6f850b6db11767977fe3b5693bd9b58199fb32dbbcd02254951",
+      "bytes": 39889
+    },
+    "images.csv": {
+      "sha256": "44001ff3694c8c06bf0e7485dfb2c8a681f2e547f6692b25dc5c947b15dfbcca",
+      "bytes": 688388
+    },
+    "launch_time.txt": {
+      "sha256": "eeda9159dcafcd14d7dd0fa5c488ddcff84f077751c3787493b277e252a148b8",
+      "bytes": 26
+    },
+    "mechanism.json.gz": {
+      "sha256": "8e461e03dc1ec8a01b2350802162fd69ce7283232828f662ca88d3a3ad2d5dec",
+      "bytes": 158133
+    },
+    "mechanism_summary.json": {
+      "sha256": "7c2e4b90092b1d0fe70e525d3134c8b7af367200a66339f6db906a3e6260799f",
+      "bytes": 901021
+    },
+    "metrics.csv": {
+      "sha256": "c9df1a350cc1b41d6f9ef4be37d11e3cf4a97ead5d7e9d48d1372f4245ec583d",
+      "bytes": 148336
+    },
+    "queue_progress.json": {
+      "sha256": "b648f16ecf41ebe8457d34f4f577d0c3cccfde012de14ec96e020fcf6cbd352c",
+      "bytes": 485
+    },
+    "runner.log.gz": {
+      "sha256": "557d9ed61692216bf1087486941a8e9ddf402eae06ea7d544e2974c08d3e84c4",
+      "bytes": 361176
+    },
+    "training.csv": {
+      "sha256": "a6fb356e752654913c46fbd42ce3c0eb805ed52d973ec2164bd65c614ce17e5a",
+      "bytes": 28394
+    }
+  }
+}
