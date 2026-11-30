@@ -1,0 +1,51 @@
+{
+  "decision": "DQS_DESIGN_REVIEW",
+  "excess_fn": 251.0,
+  "legitimate_lost": 150,
+  "checks": {
+    "cutoff_deficit": {
+      "analysis": "oracle",
+      "contrast": "QACS minus S768-LN",
+      "density_group": "high",
+      "images": 11,
+      "stage": "final",
+      "pool": "nested",
+      "delta": "0.50",
+      "metric": "cutoff_deficit",
+      "point": 246.0,
+      "q025": 183.975,
+      "median": 245.0,
+      "q975": 309.02499999999986,
+      "fraction": 0.9800796812749004,
+      "secondary": {
+        "0.15": 154.0,
+        "0.25": 199.0,
+        "0.35": 216.0,
+        "0.45": 232.0
+      },
+      "passed": true
+    },
+    "combined_geometry": {
+      "analysis": "oracle",
+      "contrast": "QACS minus S768-LN",
+      "density_group": "high",
+      "images": 11,
+      "stage": "final",
+      "pool": "nested",
+      "delta": "0.50",
+      "metric": "combined_geometry",
+      "point": 2.0,
+      "q025": -4.0,
+      "median": 2.0,
+      "q975": 8.0,
+      "fraction": 0.00796812749003984,
+      "secondary": {
+        "0.15": 4.0,
+        "0.25": -1.0,
+        "0.35": 5.0,
+        "0.45": 6.0
+      },
+      "passed": false
+    }
+  }
+}
