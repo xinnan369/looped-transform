@@ -1,0 +1,105 @@
+"""Bound the single E40 EMA same-forward LCSR candidate ledger to its checkpoint."""
+
+import json
+
+import numpy as np
+
+from .experiment import file_sha, write_json
+
+STAGES = ("stage1", "early", "stage3", "final", "native_final")
+SCHEMA = "lc008b2-e40-score-union-v1"
+EPOCH, EMA_STEP = 40, 7200
+
+
+def capture_due(enabled, epoch, policy):
+    return enabled and epoch == EPOCH and policy == "ema"
+
+
+def evidence_ref(path):
+    return {"sha256": file_sha(path), "bytes": path.stat().st_size}
+
+
+def views_from_union(pair, ids, valid, owned, floor, cutoff):
+    for column in (2, 3):
+        raw = pair[:, column] > float(np.float32(floor))
+        inside = raw & valid
+        yield inside, inside & owned & (pair[:, column] > cutoff), ids[raw & ~valid]
+
+
+class LCSRLedger:
+    def __init__(self, directory, records, run, step):
+        if step != EMA_STEP:
+            raise ValueError("LCSR diagnostic requires EMA step 7200")
+        directory.mkdir()
+        self.directory = directory
+        self.expected = [row.image_id for row in records]
+        self.items = []
+        self.metadata = {"schema": SCHEMA, "epoch": EPOCH, "policy": "ema", "ema_step": step,
+                         "code_commit": run["git_commit"], "config_sha256": run["config_sha256"],
+                         "manifest_sha256": run["data"]["sha256"], "ordered_image_ids": self.expected}
+        self.status("collecting")
+
+    def status(self, state, **extra):
+        write_json(self.directory / "progress.json", self.metadata | {
+            "status": state, "collected_images": len(self.items), **extra})
+
+    def append(self, record, group, stages, native, outside, pairs, config):
+        if len(self.items) >= len(self.expected) or record.image_id != self.expected[len(self.items)]:
+            raise ValueError("LCSR image order or coverage differs")
+        if tuple(stages) != STAGES[:-1] or len(native) != 1 or len(pairs) != len(stages["final"].tiles):
+            raise ValueError("missing native/four-stage readout or paired tile")
+        stages = stages | {"native_final": native[0]}
+        if set(outside) != set(STAGES) or any(len(outside[s]) != len(pairs) for s in STAGES):
+            raise ValueError("missing out-of-frame tile identity ledger")
+        pair, ids, valid, owned = map(np.concatenate, zip(*pairs, strict=True))
+        for stage, score_col, (mask, _, excluded) in zip(
+            ("native_final", "final"), (2, 3), views_from_union(
+                pair, ids, valid, owned, config["localization_min_score"], config["count_threshold"]), strict=True
+        ):
+            view = stages[stage]
+            if (not np.array_equal(view.candidate_ids, ids[mask])
+                    or not np.array_equal(view.candidates, pair[mask][:, [0, 1, score_col]])
+                    or not np.array_equal(view.owned, owned[mask])
+                    or not np.array_equal(np.concatenate(outside[stage]), excluded)):
+                raise ValueError("the score union does not reconstruct the original final views")
+        tiles = stages["final"].tiles
+        arrays = dict(points=np.asarray(record.points, dtype=float).reshape(-1, 2),
+                      tile_bounds=np.asarray([tile["image_xyxy"] for tile in tiles]),
+                      ownership_bounds=np.asarray([tile["ownership_xyxy"] for tile in tiles]),
+                      pair_xy_scores=pair, pair_ids=ids, pair_in_frame=valid, pair_owned=owned)
+        for stage, predictions in stages.items():
+            arrays[f"{stage}_xy_score"] = predictions.candidates
+            arrays[f"{stage}_ids"] = predictions.candidate_ids
+            arrays[f"{stage}_owned"] = predictions.owned
+            arrays[f"{stage}_out_of_frame_ids"] = np.concatenate(outside[stage])
+        name = f"{len(self.items):02}.npz"
+        path = self.directory / name
+        temporary = path.with_suffix(".tmp")
+        with temporary.open("xb") as stream:
+            np.savez_compressed(stream, **arrays)
+        temporary.replace(path)
+        row = {"image_id": record.image_id, "density_group": group, "gt": len(record.points),
+               "tiles": len(tiles), "path": name, **evidence_ref(path)}
+        with (self.directory / "images.jsonl").open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps(row, allow_nan=False) + "\n")
+        self.items.append(row)
+        self.status("collecting")
+
+    def validate(self):
+        if not self.expected or [item["image_id"] for item in self.items] != self.expected:
+            raise ValueError("incomplete LCSR E40 diagnostic")
+        path = self.directory / "images.jsonl"
+        if [json.loads(row) for row in path.read_text(encoding="utf-8").splitlines()] != self.items:
+            raise ValueError("LCSR E40 image ledger differs")
+        self.status("awaiting_checkpoint")
+        return evidence_ref(path)
+
+    def seal(self, checkpoint_path, epoch, step, history_ref):
+        if epoch != EPOCH or step != EMA_STEP:
+            raise ValueError("LCSR ledger checkpoint epoch or EMA step differs")
+        index = self.directory / "images.jsonl"
+        if (len(self.items) != len(self.expected) or evidence_ref(index) != history_ref
+                or any(evidence_ref(self.directory / row["path"]) !=
+                       {key: row[key] for key in ("sha256", "bytes")} for row in self.items)):
+            raise ValueError("LCSR image index or candidate artifact changed after validation")
+        self.status("complete", image_index=history_ref, checkpoint=evidence_ref(checkpoint_path))

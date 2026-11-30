@@ -312,10 +312,8 @@ class LoopCrowd(nn.Module):
                     if refinement_trace is not None:
                         refinement_trace(spatial_gain)
             if refine_final and index == 2:
-                # Reuse an existing stage-3 read, or compute just the classifier.
-                score = prediction["logits"] if selected else self.point_logits(self._decode_features(p2, tokens))
-                previous_score = score.detach()
-                del score
+                previous_score = (prediction["logits"].detach() if selected
+                                  else self._detached_score(p2, tokens))
         if depth_stages is not None:
             return readouts
         final = self._decode(p2, tokens)
@@ -329,6 +327,17 @@ class LoopCrowd(nn.Module):
         if trace is not None:
             trace(native, refined, prediction["offsets"])
         return prediction | {"logits": refined}
+
+    @torch.no_grad()
+    def _detached_score(self, p2, tokens):
+        # Casting weights under no_grad must not populate the surrounding AMP
+        # cache with detached casts that the differentiable decoder can reuse.
+        cache = torch.is_autocast_cache_enabled()
+        torch.set_autocast_cache_enabled(False)
+        try:
+            return self.point_logits(self._decode_features(p2, tokens))
+        finally:
+            torch.set_autocast_cache_enabled(cache)
 
     def _decode_features(self, p2, tokens):
         p3 = F.interpolate(tokens.permute(0, 3, 1, 2), size=p2.shape[-2:], mode="nearest")
