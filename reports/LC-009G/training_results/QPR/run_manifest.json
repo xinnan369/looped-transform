@@ -1,0 +1,120 @@
+{
+  "git_commit": "2b08db16d1860fccf23d2f3972b77d1059e55004",
+  "tracked_changes": "",
+  "command": [
+    "/home/xinnan/.venvs/sigma-r1-cu121/bin/python",
+    "/home/xinnan/loopcrowd-lc009g-b8-s43.TTYBs8/repo/scripts/run_lc009g.py",
+    "--arm",
+    "QPR",
+    "--authorization",
+    "/home/xinnan/loopcrowd-lc009g-b8-s43.TTYBs8/results/authorization.json",
+    "--manifest",
+    "/home/xinnan/loopcrowd-lc002/shanghaitech_b.jsonl",
+    "--paired-root",
+    "/home/xinnan/loopcrowd-lc009g-b8-s43.TTYBs8/results",
+    "--output",
+    "/home/xinnan/loopcrowd-lc009g-b8-s43.TTYBs8/results/QPR/run"
+  ],
+  "cwd": "/home/xinnan/loopcrowd-lc009g-b8-s43.TTYBs8/repo",
+  "seed": 43,
+  "status": "pilot",
+  "environment": {
+    "os": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "python": "3.11.11",
+    "torch": "2.2.2+cu121",
+    "torchvision": "0.17.2+cu121",
+    "numpy": "1.26.4",
+    "cuda_runtime": "12.1",
+    "device": "cuda:0",
+    "gpu": "NVIDIA GeForce RTX 3090"
+  },
+  "data": {
+    "manifest": "/home/xinnan/loopcrowd-lc002/shanghaitech_b.jsonl",
+    "sha256": "de60892266c08bce96a3ea07e884c86eec8d05e0a9d31c0949bcff9e925fe482",
+    "training_images": 360,
+    "validation_images": 40
+  },
+  "label_policy": "shanghaitech_lc001_drop_only_logged_out_of_bounds",
+  "config": {
+    "variant": "shifted_shared_4",
+    "seed": 43,
+    "slots": 2,
+    "pretrained": true,
+    "density_weight": 0,
+    "loop_embedding": false,
+    "gradient_checkpointing": false,
+    "tile_size": 512,
+    "tile_overlap": 128,
+    "crop_mode": "random",
+    "batch_size": 8,
+    "workers": 4,
+    "precision": "bf16",
+    "epochs": 160,
+    "patience": 0,
+    "lr": 0.0002,
+    "weight_decay": 0.01,
+    "count_threshold": 0.3,
+    "localization_min_score": 0.05,
+    "stage": "pilot",
+    "label_policy": "shanghaitech_lc001_drop_only_logged_out_of_bounds",
+    "lr_schedule": "warmup_cosine",
+    "min_lr": 2e-05,
+    "warmup_fraction": 0.05,
+    "fixed_training_horizon": true,
+    "backbone_bn": "train",
+    "early_loss_weight": 0.25,
+    "audit_training": true,
+    "depth_screen": true,
+    "ema_decay": 0.99,
+    "train_crop_size": 768,
+    "loop_norm": true,
+    "hqr": true,
+    "qp_lcu": true,
+    "qpr": true
+  },
+  "config_sha256": "e654e6a09dfb38b77bc51837137ae64fec24375d48c59a5e34a1491820239270",
+  "lr_schedule": "warmup_cosine",
+  "weight_initialization": {
+    "requested": "IMAGENET1K_V1",
+    "loaded": true,
+    "url": "https://download.pytorch.org/models/resnet18-f37072fd.pth",
+    "cache_path": "/home/xinnan/loopcrowd-lc002/torch/hub/checkpoints/resnet18-f37072fd.pth",
+    "sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec"
+  },
+  "eval_protocol": {
+    "inference": "native-scale tiles with source tile and midpoint ownership",
+    "count": "ownership-only candidates, strict score cutoff, no radius suppression",
+    "localization": "nap_local_v1 on all in-frame tile candidates above the score floor",
+    "p2pnet_nap_parity": "unavailable_upstream_evaluator",
+    "nwpu_official_f1": "not_ready"
+  },
+  "execution": "completed",
+  "updates_per_epoch": 45,
+  "planned_updates": 7200,
+  "warmup_updates": 360,
+  "ema": {
+    "decay": 0.99,
+    "buffers": "live",
+    "density_tertiles": [
+      82.65177408854167,
+      180.98619249131943
+    ]
+  },
+  "initial_state_sha256": "a9a97338b560420f961685cabd90011a46fb209113f4caabe9b6a9be30698c33",
+  "paired_initialization": {
+    "backbone_sha256": "1b74296394bb52c73511c2eee323d49929544a6ce88c2d4ea3e3333975581202",
+    "state_sha256": "a9a97338b560420f961685cabd90011a46fb209113f4caabe9b6a9be30698c33",
+    "rng_sha256": "0a85fd5c2e5fbd8969e51b90afb9f5dd55f4dac707eeb7dfa90cb2644d1157b4",
+    "state_tensors": 95,
+    "parameters": 1599706
+  },
+  "completed_epochs": 160,
+  "best_epoch": 0,
+  "global_step": 7200,
+  "checkpoints": {
+    "last.pt": {
+      "path": "/home/xinnan/loopcrowd-lc009g-b8-s43.TTYBs8/results/QPR/run/train/last.pt",
+      "sha256": "90d9eda40a54e6407387ed9e11aed5e6241debb68636f4b4bd4d81846fc167bb"
+    }
+  }
+}

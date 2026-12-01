@@ -1,0 +1,116 @@
+{
+  "git_commit": "2b08db16d1860fccf23d2f3972b77d1059e55004",
+  "tracked_changes": "",
+  "command": [
+    "/home/xinnan/.venvs/sigma-r1-cu121/bin/python",
+    "/home/xinnan/loopcrowd-lc009g-b8-s43.TTYBs8/repo/scripts/run_lc009g.py",
+    "--arm",
+    "Unshared",
+    "--authorization",
+    "/home/xinnan/loopcrowd-lc009g-b8-s43.TTYBs8/results/authorization.json",
+    "--manifest",
+    "/home/xinnan/loopcrowd-lc002/shanghaitech_b.jsonl",
+    "--paired-root",
+    "/home/xinnan/loopcrowd-lc009g-b8-s43.TTYBs8/results",
+    "--output",
+    "/home/xinnan/loopcrowd-lc009g-b8-s43.TTYBs8/results/Unshared/run"
+  ],
+  "cwd": "/home/xinnan/loopcrowd-lc009g-b8-s43.TTYBs8/repo",
+  "seed": 43,
+  "status": "pilot",
+  "environment": {
+    "os": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "python": "3.11.11",
+    "torch": "2.2.2+cu121",
+    "torchvision": "0.17.2+cu121",
+    "numpy": "1.26.4",
+    "cuda_runtime": "12.1",
+    "device": "cuda:0",
+    "gpu": "NVIDIA GeForce RTX 3090"
+  },
+  "data": {
+    "manifest": "/home/xinnan/loopcrowd-lc002/shanghaitech_b.jsonl",
+    "sha256": "de60892266c08bce96a3ea07e884c86eec8d05e0a9d31c0949bcff9e925fe482",
+    "training_images": 360,
+    "validation_images": 40
+  },
+  "label_policy": "shanghaitech_lc001_drop_only_logged_out_of_bounds",
+  "config": {
+    "variant": "shifted_unshared_4",
+    "seed": 43,
+    "slots": 2,
+    "pretrained": true,
+    "density_weight": 0,
+    "loop_embedding": false,
+    "gradient_checkpointing": false,
+    "tile_size": 512,
+    "tile_overlap": 128,
+    "crop_mode": "random",
+    "batch_size": 8,
+    "workers": 4,
+    "precision": "bf16",
+    "epochs": 160,
+    "patience": 0,
+    "lr": 0.0002,
+    "weight_decay": 0.01,
+    "count_threshold": 0.3,
+    "localization_min_score": 0.05,
+    "stage": "pilot",
+    "label_policy": "shanghaitech_lc001_drop_only_logged_out_of_bounds",
+    "lr_schedule": "warmup_cosine",
+    "min_lr": 2e-05,
+    "warmup_fraction": 0.05,
+    "fixed_training_horizon": true,
+    "backbone_bn": "train",
+    "early_loss_weight": 0.25,
+    "audit_training": true,
+    "depth_screen": true,
+    "ema_decay": 0.99,
+    "train_crop_size": 768
+  },
+  "config_sha256": "1a3120360b6be75d5703d8c61fca8989dfb33cd91050c9f317256bb0980febe6",
+  "lr_schedule": "warmup_cosine",
+  "weight_initialization": {
+    "requested": "IMAGENET1K_V1",
+    "loaded": true,
+    "url": "https://download.pytorch.org/models/resnet18-f37072fd.pth",
+    "cache_path": "/home/xinnan/loopcrowd-lc002/torch/hub/checkpoints/resnet18-f37072fd.pth",
+    "sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec"
+  },
+  "eval_protocol": {
+    "inference": "native-scale tiles with source tile and midpoint ownership",
+    "count": "ownership-only candidates, strict score cutoff, no radius suppression",
+    "localization": "nap_local_v1 on all in-frame tile candidates above the score floor",
+    "p2pnet_nap_parity": "unavailable_upstream_evaluator",
+    "nwpu_official_f1": "not_ready"
+  },
+  "execution": "completed",
+  "updates_per_epoch": 45,
+  "planned_updates": 7200,
+  "warmup_updates": 360,
+  "ema": {
+    "decay": 0.99,
+    "buffers": "live",
+    "density_tertiles": [
+      82.65177408854167,
+      180.98619249131943
+    ]
+  },
+  "initial_state_sha256": "4c337826f111753f3b693151cfae1c9e86c206866dc7f4ba2c4cefbba173f912",
+  "paired_initialization": {
+    "backbone_sha256": "1b74296394bb52c73511c2eee323d49929544a6ce88c2d4ea3e3333975581202",
+    "state_sha256": "4c337826f111753f3b693151cfae1c9e86c206866dc7f4ba2c4cefbba173f912",
+    "rng_sha256": "0c2084bd36a735aa18dd002891049ff092b4f34d28fc3349a9ae11994b5b6a9e",
+    "state_tensors": 117,
+    "parameters": 2931206
+  },
+  "completed_epochs": 160,
+  "best_epoch": 0,
+  "global_step": 7200,
+  "checkpoints": {
+    "last.pt": {
+      "path": "/home/xinnan/loopcrowd-lc009g-b8-s43.TTYBs8/results/Unshared/run/train/last.pt",
+      "sha256": "13750d866be29bd7dde7991fef95c740a2375ccc574cfabb8a604480d1d249fe"
+    }
+  }
+}
