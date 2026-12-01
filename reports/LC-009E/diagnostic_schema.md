@@ -1,0 +1,7 @@
+# QP-LCU diagnostic schema
+
+History records epoch means over batches for all original HQR fields and the QP-LCU objective. The qp_enumerated field counts all 16 adjacent slots per assigned anchor before masks. The disjoint reason counters follow invalid grid or padding, assigned positive, decoded outside-frame, anchor cutoff, zero eligible GT, ambiguous GT, unique alternate GT, equal distance, negative geometrically better, and eligible. Additional flags count queried edges eligible for in-crop overflow or outside-crop GT. The sorted selected IDs reconcile to one per original assigned GT and at most one per negative.
+
+Selected-anchor and selected-negative score, normalized-distance and tier summaries use the chosen pairs only in each batch. Score bins use fixed .05, .30, .50 and .75 boundaries. Tier IDs count strict hits over the ten original deltas. Empty batches contribute zero pair summaries, and qp_inactive_crops records the fraction of empty crops. The reported total final objective is original final plus 0.05 HQR rank plus 0.02 QP-LCU.
+
+If one formal run is authorized, archive the scheduled E40 four-stage EMA HQR ledger with unchanged geometry, native/refined seal, checkpoints, original and auxiliary histories and phase logs. Use LC-009D's existing ID taxonomy and retention reducer to compare trained QP-LCU, HQR, U768 and PRS. Paired raw AP uses 2,000 shared image draws with seed 2000. Final validation comparisons remain descriptive and training pair counts summarize a separate cohort.

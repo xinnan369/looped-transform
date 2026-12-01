@@ -38,7 +38,7 @@ DEFAULT_CONFIG = {
 def read_config(path, variant=None):
     overrides = json.loads(path.read_text(encoding="utf-8"))
     optional = {"ema_decay", "depth_screen", "depth_readout_start_epoch", "refinement", "loop_norm", "train_crop_size",
-                "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs"}
+                "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu"}
     unknown = overrides.keys() - DEFAULT_CONFIG.keys() - optional
     if unknown:
         raise ValueError(f"unknown config keys: {sorted(unknown)}")
@@ -87,6 +87,11 @@ def read_config(path, variant=None):
         raise ValueError("PRS requires HQR")
     if not prs:
         config.pop("prs", None)
+    qp_lcu = config.get("qp_lcu", False)
+    if type(qp_lcu) is not bool or (qp_lcu and (not hqr or prs)):
+        raise ValueError("QP-LCU requires HQR without PRS")
+    if not qp_lcu:
+        config.pop("qp_lcu", None)
     if type(depth) is not bool or (depth and (
         config["variant"] not in (*DEPTH_VARIANTS, *SHIFTED_DEPTH4_VARIANTS) or early != .25 or config["loop_embedding"]
         or config["density_weight"] or config["gradient_checkpointing"]
@@ -145,6 +150,8 @@ def read_config(path, variant=None):
 
 
 def make_model(config, initialize):
+    if config.get("qp_lcu") and (not config.get("hqr") or config.get("prs")):
+        raise ValueError("QP-LCU requires HQR without PRS")
     if config.get("prs") and not config.get("hqr"):
         raise ValueError("PRS requires HQR")
     if config.get("dqs") and (config.get("qacs") or config.get("early_loss_weight") != .25):

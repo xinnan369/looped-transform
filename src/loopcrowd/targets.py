@@ -7,7 +7,8 @@ from torch.nn import functional as F
 from .metrics import NAP_THRESHOLDS
 
 
-def point_targets(points, width, height, slots=2, stride=4, valid_width=None, valid_height=None, *, spacings=None):
+def point_targets(points, width, height, slots=2, stride=4, valid_width=None, valid_height=None, *,
+                  spacings=None, original_ids=None, anchor_capacity=None):
     columns, rows = (width + stride - 1) // stride, (height + stride - 1) // stride
     labels = np.zeros((slots, rows, columns), dtype=np.float32)
     offsets = np.zeros((slots, 2, rows, columns), dtype=np.float32)
@@ -18,6 +19,10 @@ def point_targets(points, width, height, slots=2, stride=4, valid_width=None, va
     if not (((points >= 0) & (points < [valid_width, valid_height])).all()):
         raise ValueError("target points must be finite and within the valid image region")
     quality = {}
+    anchors = []
+    if original_ids is not None and (len(original_ids) != len(points) or len(np.unique(original_ids)) != len(points)
+                                    or np.any(np.asarray(original_ids) < 0) or anchor_capacity < len(points)):
+        raise ValueError("QP-LCU crop identities must be unique with sufficient capacity")
     if spacings is not None:
         if len(spacings) != len(points) or not np.isfinite(spacings).all() or np.any(np.asarray(spacings) <= 0):
             raise ValueError("each DQS point requires positive finite full-image spacing")
@@ -34,7 +39,13 @@ def point_targets(points, width, height, slots=2, stride=4, valid_width=None, va
             if spacings is not None:
                 spacing_slots[slot, row, column] = spacings[index]
                 gt_slots[slot, :, row, column] = x, y
+            if original_ids is not None:
+                anchors.append(((slot*rows+row)*columns+column,original_ids[index]))
 
+    if original_ids is not None:
+        pairs = np.full((anchor_capacity,2),-1,dtype=np.int32)
+        pairs[:len(anchors)] = np.asarray(sorted(anchors),dtype=np.int32).reshape(-1,2)
+        quality.update(qp_anchor_slots=torch.from_numpy(pairs[:,0].copy()),qp_anchor_ids=torch.from_numpy(pairs[:,1].copy()))
     valid = ((np.arange(rows)[:, None] * stride < valid_height)
              & (np.arange(columns)[None, :] * stride < valid_width))
     return {

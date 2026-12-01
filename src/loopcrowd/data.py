@@ -9,6 +9,7 @@ from torch.utils.data import Dataset
 
 from .crops import crop_origin, crop_points
 from .metrics import point_spacing
+from .qp_lcu import build_scenes, crop_metadata
 from .targets import point_targets
 
 
@@ -38,7 +39,7 @@ def training_spacings(records):
 
 
 class TrainingCrops(Dataset):
-    def __init__(self, records, manifest_dir, config, epoch, *, spacings=None):
+    def __init__(self, records, manifest_dir, config, epoch, *, spacings=None, qp_scenes=None):
         self.records = records
         self.manifest_dir = manifest_dir
         self.config = config
@@ -47,6 +48,9 @@ class TrainingCrops(Dataset):
         self.spacings = None
         if config.get("dqs") or config.get("hqr"):
             self.spacings = training_spacings(records) if spacings is None else spacings
+        self.qp_scenes = qp_scenes
+        if config.get("qp_lcu") and self.qp_scenes is None:
+            self.qp_scenes = build_scenes(records,self.spacings)
 
     def __len__(self):
         return len(self.records)
@@ -70,7 +74,12 @@ class TrainingCrops(Dataset):
             options["spacings"] = self.spacings[index][indices]
         else:
             cropped = crop_points(points, left, top, size)
+        if self.qp_scenes is not None:
+            scene = self.qp_scenes[index]
+            options.update(original_ids=indices,anchor_capacity=len(scene.heads))
         target = point_targets(cropped, size, size, self.config["slots"], valid_width=width, valid_height=height, **options)
+        if self.qp_scenes is not None:
+            target.update(crop_metadata(scene,indices,(left,top),(width,height),target))
         if self.config.get("early_loss_weight") is not None or self.config.get("audit_training"):
             identity = [index, left, top]
             if "train_crop_size" in self.config:
