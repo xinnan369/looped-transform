@@ -1,0 +1,76 @@
+{
+  "base": "4d9be085a438e51670d29d92d16e93e34b474556",
+  "parent_review": 6123035631,
+  "source_commit": "5c427e1e68647852416e62d075c91ec3a2afda66",
+  "source_tree": "33467f1d4a7602a35df90cc6d91236a27cb62c5a",
+  "files": {
+    "configs/lc009a_hqr.json": "08b172cdc62759181b46153c2fdc9c7255f212f3a92e08696f18f93a75f008b7",
+    "configs/lc009a_launch.json": "2fa2484758dab45ff941542d8d47a419558ffe7ed32e0398eed699e7dba093fe",
+    "reports/LC-008D/freeze_manifest.json": "2a1cb56a247cb4ce863dbcefc10ffe12b3bb583e2d73b4fbbf480bc21410517b",
+    "reports/LC-008F/training_results/index.json": "9e945767e12709acd35365abf0c0194cefe0a079d82d53f9c004f7b01ef4beb6",
+    "reports/LC-009A/design.md": "55793281ad81c611e0a0525f091b9bfe031b96eaf464cf7e3c4481b3c66f3fee",
+    "reports/LC-009A/diagnostic_schema.md": "f66a8dabdafecc1bf2a412ce1fc289604031aefc9d2678493726976bee2b986a",
+    "reports/LC-009A/initialization_audit.json": "266b987ce85b0b034719ae8721375bf6c8240c8214ee03d4d352af5673715745",
+    "reports/LC-009A/next_steps.md": "a1d36754b354c557034381c5ee10f78f8e480f839e9641cd39d7cf65f757f8cc",
+    "reports/LC-009A/protocol.md": "30f743455a1792c0c07f90d507a43366fc02082892628f7af7c4cd059c03a3d6",
+    "reports/LC-009A/resource_plan.md": "01f00ad6e947b0504d11cda82ab63772b6a29cfe26a9ccc4b49ebf068c3012b2",
+    "reports/LC-009A/status.md": "f2cd4f8336bf013d74695daba5ef4f4f654d8423980d3cc476cc155400462ac7",
+    "reports/LC-009A/test_results.md": "e15909e4d524cffc580be57f0831f4431279e5fa1c400130d61597157e3f44df",
+    "scripts/archive_lc008f.py": "889468007c5158c4dd06abc84c4102631da32c4909c9f09189461ff135042b72",
+    "scripts/archive_lc009a.py": "cca3e5e152411b1caa885fbde6f1bb4a66e136a3445a60fa8854287170bf2b13",
+    "scripts/lc008a2_metrics.py": "cb67de17da6cb621a7aa22700ad37c449a66ce8d189ca4b8ffe64fa809eddafc",
+    "scripts/lc008b2_timed_attempt.sh": "073b92948a4e52aa7d7ca284d67cc3261e3972348e11b5e273db952bf8ba8e4a",
+    "scripts/run_lc008b2.py": "659e8e9aa4cb6924125ab73cc5019e784bb583941951a0614f66030bc69a6c62",
+    "scripts/run_lc008f.py": "65eb2835d306419cbf930c84335146e655e11fe53704356f48caf831e1b8d813",
+    "scripts/run_lc009a.py": "405d32b8bd67e209ddeb52f24bc889474147763a6bb1542d79130cacdf4dae92",
+    "scripts/run_lc009a.sh": "90bc50055e7c6b276b03e44db4401f843902f5dcb71ca303738e75067c38ee4a",
+    "src/loopcrowd/data.py": "a5faae8c5677d346dc03e0de0b64601a04f5aa0d275a7f9c91df8e7b19bd04c5",
+    "src/loopcrowd/experiment.py": "39272a3ceeda28e6c3126a1e95d7246da72e0cbde2a859cd872b7dd884a24053",
+    "src/loopcrowd/grouped_validation.py": "9b70c0605b5575a7124e14dc0ee688b41dd24d634479699a921037e572aeecfb",
+    "src/loopcrowd/hqr.py": "28c262d5c0daef1ecd45b2d72c13ce06347f42d3bcb95332ce8406b73df87725",
+    "src/loopcrowd/inference.py": "41e01f95cf5ab8d6a15e603159b90a0a2c2a6db9bf37d029ffac87ef46e4644a",
+    "src/loopcrowd/lcsr_diagnostic.py": "d883797b2c6c3697656891ee9ca2155326f02e17c5fad83b3bc66504bd29720f",
+    "src/loopcrowd/metrics.py": "1bf0351cd559490da990405f79ab4f67b1b0a55c1ac918318291773a67ac57f6",
+    "src/loopcrowd/model/__init__.py": "16d729ad41411ed3f2d4d252e1d2ed28d4777e3c798891921eaae659053f3e02",
+    "src/loopcrowd/targets.py": "f4078147064d67437ca83197f3330c84188f4bf2f259073e7891bedceac3a188",
+    "src/loopcrowd/training.py": "8f147594717d5569bbe01833edbcd4fdbe05fa7ae338ef3f5c3532405fa8082f",
+    "tests/test_lc008b2.py": "28258ccb55d0d291a6438e041a0e6a06b6b62b9eafb8c0cc5f72af83fa05fd6a",
+    "tests/test_lc009a.py": "f07024fce0238c3c4e1c7c0dc5559b27f16833dffd482abdfcf2a1b132f8f454"
+  },
+  "scope": "CPU freeze only; one separately authorized HQR screen",
+  "test_matrix": {
+    "py310": {
+      "environment": "WSL conda",
+      "python": "3.10.16",
+      "passed": 123,
+      "skipped": 0,
+      "seconds": 37.98,
+      "log_sha256": "dc327f44a4515e7875c118e48151ed335c3d43ccb20304e001c89d3ebf1038c5"
+    },
+    "py311": {
+      "environment": "WSL existing venv",
+      "python": "3.11.11",
+      "passed": 123,
+      "skipped": 0,
+      "seconds": 34.74,
+      "log_sha256": "ee0c17b216a9faa39d91a7bfc31988dac562f4c05aa44be2de72c12f7a81d177"
+    },
+    "py313": {
+      "environment": "Windows",
+      "python": "3.13.2",
+      "passed": 117,
+      "skipped": 6,
+      "seconds": 35.05,
+      "log_sha256": "679b19e629793ca2111a1bbb5b595b402bf5be65f6942db83b605bf8d651d50f"
+    }
+  },
+  "cpu_scope": {
+    "gpu_seconds": 0,
+    "device_probes": 0,
+    "real_model_forwards": 0,
+    "optimizer_updates": 0,
+    "checkpoint_replays": 0,
+    "external_download_bytes": 0,
+    "new_dependencies": 0
+  }
+}
