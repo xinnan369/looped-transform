@@ -1,8 +1,6 @@
 {
-  "status": "BLOCKED",
-  "blocked_arms": [
-    "HQR-PRS"
-  ],
+  "status": "COMPLETE",
+  "blocked_arms": [],
   "inputs": {
     "HQR": {
       "issue_sha256": "91fa3fd51974681215bf63e523b736c0ef1e08adb9ebd133e21009d35c98c1bf",
@@ -23,8 +21,8 @@
       "reasons": []
     },
     "HQR-PRS": {
-      "issue_sha256": "5c5bdf4e07c4da31d9681f20298ae140e339db0c1c739edfa90081fc0",
-      "issue_digest_characters": 57,
+      "issue_sha256": "5c5bdf4e07c4da31d9681f20298ae140e339db0c1c739edfa84457ba90081fc0",
+      "issue_digest_characters": 64,
       "repository": {
         "sha256": "5c5bdf4e07c4da31d9681f20298ae140e339db0c1c739edfa84457ba90081fc0",
         "bytes": 7578
@@ -37,12 +35,8 @@
         "sha256": "5c5bdf4e07c4da31d9681f20298ae140e339db0c1c739edfa84457ba90081fc0",
         "bytes": 7578
       },
-      "status": "BLOCKED",
-      "reasons": [
-        "INVALID_ISSUE_SHA256",
-        "REPOSITORY_SHA256_MISMATCH",
-        "NATIVE_SHA256_MISMATCH"
-      ]
+      "status": "INDEX_BOUND",
+      "reasons": []
     },
     "U768": {
       "issue_sha256": "3664eec7495f55300b71710bc34d5f0936b645fe2f064fd4c2396c1429be5056",
@@ -59,8 +53,8 @@
       "reasons": []
     }
   },
-  "candidate_arrays_loaded": 0,
-  "elapsed_seconds": 0.03269836200000498,
+  "candidate_arrays_loaded": 120,
+  "elapsed_seconds": 0.0137743410000013,
   "resources": {
     "gpu_seconds": 0,
     "device_probes": 0,
@@ -69,5 +63,98 @@
     "optimizer_updates": 0,
     "external_download_bytes": 0,
     "new_dependencies": 0
-  }
+  },
+  "cohort": {
+    "images": 40,
+    "gt_by_group": {
+      "low": 566,
+      "mid": 1511,
+      "high": 2218
+    },
+    "density_tertiles": [
+      82.65177408854167,
+      180.98619249131943
+    ],
+    "spacing_sha256": "b0be71d2f0095f9e14a5da0ea8cac16f1e488703d2e54d02c071891e7324d61b"
+  },
+  "verified_archives": {
+    "HQR": {
+      "checkpoint": {
+        "sha256": "ef93a0b0d0ae69000b3fe0e79dad59d09235f82189742e2f3a3ebeba4ba5619e",
+        "bytes": 26384503
+      },
+      "files_verified": 40,
+      "bytes_verified": 11064461,
+      "tables": {
+        "training": {
+          "sha256": "810ac22698711cd407216c50295ab74b3987ae3d5728349fa9aec7b0470b43d8",
+          "bytes": 36163
+        },
+        "images": {
+          "sha256": "59a02d84ca0afcb35a70cc733f49ee0d52812ae44043e863c4e824181b8ae343",
+          "bytes": 687500
+        },
+        "metrics": {
+          "sha256": "56aac5edaa56f02ef514ffe1032c8bf39a941beb5b49fac2d6d297d5cbcc4e52",
+          "bytes": 148022
+        }
+      }
+    },
+    "HQR-PRS": {
+      "checkpoint": {
+        "sha256": "321626bc165698c1bc4b6c5ee929e4e740e1de82016ec3583a8919cf1d07b35b",
+        "bytes": 26396599
+      },
+      "files_verified": 40,
+      "bytes_verified": 11481364,
+      "tables": {
+        "training": {
+          "sha256": "807a3e02997d37b1449a649dfb403f56eaa42a287a55861ac112164b257312dc",
+          "bytes": 52064
+        },
+        "images": {
+          "sha256": "8748cab0553219381198f8a899d3cb4f4230822c1753a14dbadb788f6c5d0730",
+          "bytes": 687877
+        },
+        "metrics": {
+          "sha256": "4a023c601b36673f9e26107469b7f54bc0e499c33d37651bc9b72e824680b9ee",
+          "bytes": 148262
+        }
+      }
+    },
+    "U768": {
+      "checkpoint": {
+        "sha256": "aeb8771f1de6b8178e9217c3e427c968d698e583780db9aee7bee8f6292575f8",
+        "bytes": 47666321
+      },
+      "files_verified": 40,
+      "bytes_verified": 36850545,
+      "tables": {
+        "training": {
+          "sha256": "6b340c2f34554b3bc56479d64257c79894d89e9f154681d7bdc07ca80d8d5394",
+          "bytes": 28375
+        },
+        "metrics": {
+          "sha256": "fa37358d1ac7406d6fb85e74847fcbf7cff12c819b6384a97d72ea8f8f66e9b4",
+          "bytes": 148322
+        },
+        "images": {
+          "sha256": "a1aa21766ab69f78dcbd7c3127d32666445bcc7cac8bc94ba3cd1a8da7256a66",
+          "bytes": 725540
+        }
+      }
+    }
+  },
+  "parent_e40_parity": "PASS",
+  "parent_bootstrap_parity": "PASS",
+  "splice_subgroup_parity": "PASS",
+  "bootstrap": {
+    "seed": 2000,
+    "draws": 2000,
+    "unit": "paired image cluster"
+  },
+  "total_elapsed_seconds": 32.64857180999999,
+  "source_commit": "53dca4dcff117177af2d3cc91585267b21f0e097",
+  "source_tree": "eaba34745f5df62bc820f3fbd9328e8e91b08819",
+  "corrected_input_review": "https://github.com/xinnan369/looped-transform/pull/62#pullrequestreview-6125857848"
 }

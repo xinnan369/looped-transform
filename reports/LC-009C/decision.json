@@ -1,15 +1,43 @@
 {
-  "status": "BLOCKED",
-  "reason": "HQR-PRS E40 index digest supplied in Issue #61 has 57 characters and differs from the retained and published index SHA-256.",
-  "scientific_decision": "NOT_EVALUATED",
+  "status": "COMPLETE / READY_FOR_REVIEW",
+  "scientific_decision": "DENSITY_COMPLEMENTARITY_INSUFFICIENT / STOP_DA_PRS_PROPOSAL",
   "diagnostic_checks": {
-    "A": null,
-    "B": null,
-    "C": null,
-    "D": null
+    "A": false,
+    "B": false,
+    "C": false,
+    "D": {
+      "fp": false,
+      "fn": true,
+      "cv": false
+    }
   },
-  "e40_splice": "NOT_RUN",
-  "late_count_splice": "NOT_RUN",
+  "observed": {
+    "nap": 0.35028313610512046,
+    "hqr_nap_paired_lower": -0.0020893137269113833,
+    "late": {
+      "model": "COUNTERFACTUAL_GT_ROUTED_NOT_MODEL",
+      "density_group": "all",
+      "epoch": "E36-40_mean",
+      "predicted": 4866.2,
+      "gt": 4295,
+      "signed_count_error": 571.2,
+      "mae": 18.76,
+      "rmse": 23.55428478110984,
+      "tp": 3085,
+      "fp": 1781.2,
+      "fn": 1210,
+      "mae_cv": 0.079716009243697
+    }
+  },
+  "thresholds": {
+    "nap": 0.353256598881246,
+    "lower": 0.0,
+    "mae": 18.155,
+    "rmse": 23.222588272729265,
+    "fp": 1730,
+    "fn": 1224.8,
+    "cv": 0.04555234370687862
+  },
   "late_window_mixed_ap_nap": "NOT_COMPUTABLE",
-  "next_execution": "AWAIT_CORRECTED_FROZEN_INPUT"
+  "next_execution": "STOP"
 }
