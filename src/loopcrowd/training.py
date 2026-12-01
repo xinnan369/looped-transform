@@ -18,9 +18,10 @@ from .experiment import (
     DEFAULT_CONFIG, checkpoint, file_sha, load_checkpoint, make_model, provenance, seed_all,
     state_sha, weight_provenance, write_json,
 )
+from .hqr import HQR_LOSS_FIELDS, RANK_WEIGHT, rank_loss
 from .inference import autocast, predict_image, predict_image_stages
 from .grouped_validation import grouped_validation
-from .lcsr_diagnostic import EPOCH as LEDGER_EPOCH, DQSLedger, LCPRLedger, LCSRLedger, QACSLedger, capture_due
+from .lcsr_diagnostic import EPOCH as LEDGER_EPOCH, DQSLedger, HQRLedger, LCPRLedger, LCSRLedger, QACSLedger, capture_due
 from .manifest import read_manifest
 from .metrics import SCORE_THRESHOLDS, count_metrics, point_nap, score_threshold_sweep
 from .scheduling import UpdateSchedule
@@ -42,6 +43,8 @@ def supervised_point_loss(model, images, target, config, diagnostics=None):
     options = {"point_valid": target["valid"]} if config.get("refinement") else {}
     if config.get("dqs"):
         options["quality"] = True
+    if config.get("hqr") and diagnostics is not None:
+        options["hqr_stats"] = True
     predictions = (model.forward_depth_stages(images, **options) if config.get("depth_screen") else model.forward_stages(images))
     early_parts = {} if diagnostics is not None else None
     early = point_loss(predictions["early"], target, config["density_weight"], early_parts)
@@ -54,6 +57,10 @@ def supervised_point_loss(model, images, target, config, diagnostics=None):
         final = final + DQS_AUXILIARY_WEIGHT * dqs_quality_loss(predictions["final"], target, diagnostics)
         if diagnostics is not None:
             diagnostics["dqs_total_final_loss"] = final.detach()
+    if config.get("hqr"):
+        final = final + RANK_WEIGHT * rank_loss(predictions["early"], predictions["final"], target, diagnostics)
+        if diagnostics is not None:
+            diagnostics["hqr_total_final_loss"] = final.detach()
     return final + weight * early
 
 
@@ -168,6 +175,8 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
     )} if staged else {}
     if config.get("dqs"):
         stage_losses.update({key: torch.zeros_like(losses) for key in DQS_LOSS_FIELDS})
+    if config.get("hqr"):
+        stage_losses.update({key: torch.zeros_like(losses) for key in HQR_LOSS_FIELDS})
     order = hashlib.sha256() if staged or config.get("audit_training") else None
     image_order = hashlib.sha256() if order is not None and "train_crop_size" in config else None
     valid_pixels = 0
@@ -257,7 +266,7 @@ def _phase(guard, name):
 
 
 def fit(config, manifest, output, device, resume=False, stop_after=None, *, guard=None, expected=None,
-        capture_lcsr=False, capture_qacs=False, capture_dqs=False, capture_lcpr=False):
+        capture_lcsr=False, capture_qacs=False, capture_dqs=False, capture_lcpr=False, capture_hqr=False):
     config = DEFAULT_CONFIG | config
     if capture_lcsr and (not config.get("lcsr") or not config.get("depth_screen") or config.get("ema_decay") != .99
                          or config["epochs"] != LEDGER_EPOCH or resume or stop_after is not None):
@@ -274,6 +283,10 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                          or not config.get("depth_screen") or config.get("ema_decay") != .99
                          or config["epochs"] != LEDGER_EPOCH or resume or stop_after is not None):
         raise ValueError("LCPR capture requires the fresh fixed E40 EMA screen")
+    if capture_hqr and (capture_lcsr or capture_qacs or capture_dqs or capture_lcpr or not config.get("hqr")
+                       or not config.get("depth_screen") or config.get("ema_decay") != .99
+                       or config["epochs"] != LEDGER_EPOCH or resume or stop_after is not None):
+        raise ValueError("HQR capture requires the fresh fixed E40 EMA screen")
     records = read_manifest(manifest, splits=("train", "val"))
     train = [record for record in records if record.split == "train"]
     val = [record for record in records if record.split == "val"]
@@ -291,7 +304,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         raise ValueError("the Stage 1 resource guard requires parameter EMA")
     audited = staged or config["audit_training"] or ema_enabled
     with _phase(guard, "initialization"):
-        spacings = training_spacings(train) if config.get("dqs") else None
+        spacings = training_spacings(train) if config.get("dqs") or config.get("hqr") else None
         seed_all(config["seed"])
         model = make_model(config, initialize=not resume)
         initial_sha = state_sha(model) if audited and not resume else None
@@ -325,7 +338,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         state = load_checkpoint(last_path, device)
         saved_config = DEFAULT_CONFIG | state["config"]
         compatible_fields = config.keys() if schedule.fixed else config.keys() - {"epochs"}
-        compatible_fields = compatible_fields - {"lcsr", "qacs", "dqs", "lcpr"}
+        compatible_fields = compatible_fields - {"lcsr", "qacs", "dqs", "lcpr", "hqr"}
         legacy_constant = "scheduler" not in state and not schedule.fixed
         if (
             any(saved_config.get(k) != config[k] for k in compatible_fields)
@@ -335,6 +348,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
             or saved_config.get("qacs", False) != config.get("qacs", False)
             or saved_config.get("dqs", False) != config.get("dqs", False)
             or saved_config.get("lcpr", False) != config.get("lcpr", False)
+            or saved_config.get("hqr", False) != config.get("hqr", False)
             or saved_config.get("ema_decay") != config.get("ema_decay")
             or state["data_sha256"] != data_sha
             or (state["git_commit"] != run["git_commit"] and not legacy_constant)
@@ -452,6 +466,10 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                                 candidate_ledger = LCPRLedger(output / "lcpr_e40_ema", val, run, ema.step)
                                 ledger_key = "lcpr_ledger_index"
                                 options = options | {"lcpr_ledger": candidate_ledger}
+                            if capture_due(capture_hqr, epoch, policy):
+                                candidate_ledger = HQRLedger(output / "hqr_e40_ema", val, run, ema.step)
+                                ledger_key = "hqr_ledger_index"
+                                options = options | {"hqr_ledger": candidate_ledger}
                             metrics, rows = grouped_validation(
                                 model, val, manifest.parent, config, device, staged=staged, boundaries=boundaries,
                                 check=(lambda: guard.check("validation_image")) if guard is not None else (lambda: None),

@@ -11,6 +11,7 @@ SCHEMA = "lc008b2-e40-score-union-v1"
 QACS_SCHEMA = "lc008c-e40-four-stage-v1"
 DQS_SCHEMA = "lc008e-e40-presence-quality-v1"
 LCPR_SCHEMA = "lc008f-e40-recurrent-coordinate-v1"
+HQR_SCHEMA = "lc009a-e40-native-anchored-coordinate-v1"
 EPOCH, EMA_STEP = 40, 7200
 
 
@@ -147,16 +148,18 @@ class DQSLedger(QACSLedger):
 
 class LCPRLedger(QACSLedger):
     schema = LCPR_SCHEMA
+    pair_stages = {"stage3", "final"}
+    additional_fields = ()
 
     def append(self, record, group, stages, native, outside, pairs, config):
         self.require_native_views(stages, native, outside, None)
-        if set(pairs) != {"stage3", "final"}:
-            raise ValueError("LCPR requires both late same-forward coordinate views")
+        if pairs is None or set(pairs) != self.pair_stages:
+            raise ValueError("coordinate diagnostic has incomplete same-forward stage views")
         extra = {}
         for stage, tiles in pairs.items():
             if len(tiles) != len(stages[stage].tiles):
                 raise ValueError("LCPR paired tiles have incomplete coverage")
-            xy, p, ids, visible, owned = map(np.concatenate, zip(*tiles, strict=True))
+            xy, p, ids, visible, owned, *extra_fields = map(np.concatenate, zip(*tiles, strict=True))
             inside = visible[:, 0]
             actual = stages[stage]
             if (not np.array_equal(actual.candidates, np.column_stack((xy[inside, 0], p[inside])))
@@ -165,4 +168,12 @@ class LCPRLedger(QACSLedger):
                     or not np.array_equal(np.concatenate(outside[stage]), ids[~inside])):
                 raise ValueError("LCPR coordinate union does not reconstruct the official view")
             extra.update({f"{stage}_pair_{k}": v for k, v in dict(xy=xy, p=p, ids=ids, visible=visible, owned=owned).items()})
+            extra.update({f"{stage}_pair_{key}": value for key, value in
+                          zip(self.additional_fields, extra_fields, strict=True)})
         self.write_image(record, group, stages, outside, extra)
+
+
+class HQRLedger(LCPRLedger):
+    schema = HQR_SCHEMA
+    pair_stages = {"final"}
+    additional_fields = ("native_logits", "residual_logits", "refined_offsets")

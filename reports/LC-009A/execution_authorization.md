@@ -1,0 +1,5 @@
+# LC-009A exact-head execution record
+
+PR #58 contains technical acceptance by the PR author account of `46e9267cc2ef2f6296adc662dbecbf7f9f27c3f8`, tree `96fd57dfe7b671dff3fb8bc4f1f2dc2ad2a58275`. A later owner instruction explicitly authorized the single formal HQR run. The owner record was bound on 2026-12-01 at 09:05:54 Asia/Shanghai to that same accepted head and frozen scope. The reviewed launcher, scientific source, recipe, asset digests and gates were used at the exact execution commit. [Technical acceptance](https://github.com/xinnan369/looped-transform/pull/58#pullrequestreview-6123281813) · [Execution freeze](https://github.com/xinnan369/looped-transform/blob/46e9267cc2ef2f6296adc662dbecbf7f9f27c3f8/reports/LC-009A/freeze_manifest.json)
+
+The scope was one seed-42, 40-epoch, 7,200-update native-768 attempt under the 1,800-second ceiling, with zero downloads, retries or additional variants. The HQR attempt has its own stop decision, alongside the preserved LC-008F `STOP` and prior negative results. [Run report](training_results.md)

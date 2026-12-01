@@ -5,6 +5,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
+from scipy.special import expit
 
 from loopcrowd.experiment import file_sha, write_json
 from loopcrowd.lcsr_diagnostic import LCPR_SCHEMA, evidence_ref
@@ -37,6 +38,16 @@ def coordinate_rows(data, stage, points, label):
             or not np.isfinite(p).all() or ((p <= .05) | (p > 1)).any()):
         raise ValueError("LCPR paired coordinate ledger is malformed")
     tiles, bounds = data["tile_bounds"][ids[:, 0]], data["ownership_bounds"][ids[:, 0]]
+    if f"{stage}_pair_native_logits" in data:
+        native, residual, actual = (data[f"{stage}_pair_{key}"] for key in ("native_logits", "residual_logits", "refined_offsets"))
+        if (any(a.shape != (n, 2) or a.dtype != np.float32 or not np.isfinite(a).all()
+                for a in (native, residual, actual)) or (np.abs(residual) > .5).any()
+                or not np.allclose(actual, expit(native + residual), rtol=0, atol=2e-7)):
+            raise ValueError("HQR captured logit state or bounded refinement differs")
+        cell = ids[:, [2, 1]].astype(np.float32)
+        absolute = np.stack(((cell + actual) * 4, (cell + expit(native)) * 4), axis=1)
+        if not np.allclose(xy, absolute.astype(float) + tiles[:, None, :2], rtol=0, atol=1e-4):
+            raise ValueError("HQR captured coordinate states do not reconstruct the paired views")
     valid = ((xy >= tiles[:, None, :2]) & (xy < tiles[:, None, 2:])).all(axis=-1)
     correct_owned = valid & ((xy >= bounds[:, None, :2]) & (xy < bounds[:, None, 2:])).all(axis=-1)
     native_available = np.isfinite(xy[:, 1]).all(axis=-1)
@@ -68,8 +79,8 @@ def coordinate_rows(data, stage, points, label):
     return summaries, ranked
 
 
-def compare_geometry(images):
-    for stage in ("stage3", "final"):
+def compare_geometry(images, stages=("stage3", "final")):
+    for stage in stages:
         for group in GROUPS:
             subset = [rank[stage] for label, rank in images if group in ("all", label["density_group"])]
             draw = draw_indices(len(subset))
@@ -90,7 +101,8 @@ def compare_geometry(images):
                                    metric=metric) | interval
 
 
-def native_diagnostic(path, files, history, official, plan, manifest, output):
+def native_diagnostic(path, files, history, official, plan, manifest, output, *, candidate="LCPR",
+                      pair_stages=("stage3", "final"), extra_oracles=()):
     records, tertiles = data_inputs(manifest, read_json(REPLAY_SCREEN))
     cohort = cohort_geometry(records, tertiles)
     rows, images, pairs, pair_rows = defaultdict(list), [], [], []
@@ -102,10 +114,10 @@ def native_diagnostic(path, files, history, official, plan, manifest, output):
                 or any(not np.array_equal(data[k], v) for k, v in zip(("points", "tile_bounds", "ownership_bounds"),
                                                                      (points, tiles, bounds), strict=True))):
             raise ValueError("LCPR E40 candidate arrays differ from frozen validation geometry")
-        label = dict(model="LCPR", image_id=key, density_group=group)
+        label = dict(model=candidate, image_id=key, density_group=group)
         images.append(image_reductions(data, label, rows, early_transition=True))
         entries = {}
-        for stage in ("stage3", "final"):
+        for stage in pair_stages:
             table, entries[stage] = coordinate_rows(data, stage, points, label)
             pair_rows.extend(table)
         pairs.append((label, entries))
@@ -117,25 +129,27 @@ def native_diagnostic(path, files, history, official, plan, manifest, output):
         for group in GROUPS:
             raw = (full if group == "all" else full["density_groups"][group])["nap_local_v1"]
             expected[stage, group] = list(raw["ap_by_delta"].values()) + [raw["nap"]]
-    density = grouped_metrics("LCPR", images, rows, official, expected)
+    density = grouped_metrics(candidate, images, rows, official, expected)
     for name, table in (("e40_density", density), ("e40_nested_oracle", rows["oracle"]),
                         ("e40_nested_density", list(summarize_oracle(rows["oracle"]))), ("e40_retention", rows["retention"]),
                         ("e40_early_retention", rows["early_retention"]), ("e40_geometry_per_image", pair_rows),
-                        ("e40_geometry_bootstrap", list(compare_geometry(pairs)))):
+                        ("e40_geometry_bootstrap", list(compare_geometry(pairs, pair_stages)))):
         write_csv(output / f"{name}.csv", table)
-    models, missing = historical_models(plan, cohort, images, candidate="LCPR")
+    models, missing = historical_models(plan, cohort, images, candidate=candidate)
     prior = Path("reports/LC-008D/oracle_decomposition.csv")
     dqs = Path("reports/LC-008E/training_results/e40_nested_oracle.csv")
     for source, expected in ((prior, read_json(prior.with_name("freeze_manifest.json"))["artifacts"][prior.name]),
-                             (dqs, read_json(dqs.with_name("index.json"))["files"][dqs.name])):
+                             *((path, read_json(path.with_name("index.json"))["files"][path.name])
+                               for path in (dqs, *extra_oracles))):
         require_file(source, expected["sha256"], expected["bytes"])
-    prior_rows = [row for row in read_csv(prior) + read_csv(dqs) if row["model"] in models]
-    paired = list(oracle_intervals(rows["oracle"] + prior_rows, models, candidate="LCPR", references=tuple(plan["references"])))
-    paired.extend(common_intervals(models, candidate="LCPR", references=("S768-LN", "U768", "LCSR", "QACS", "DQS")))
+    prior_rows = [row for path in (prior, dqs, *extra_oracles) for row in read_csv(path) if row["model"] in models]
+    paired = list(oracle_intervals(rows["oracle"] + prior_rows, models, candidate=candidate, references=tuple(plan["references"])))
+    references = tuple(model for model in plan["references"] if model != "S768")
+    paired.extend(common_intervals(models, candidate=candidate, references=references))
     # Reuse the same factorial reducer for midpoint→stage 3 in the candidate.
     earlier = [row | {"fixed": row["early_fixed"], "ranks": {(left, pool): row["ranks"][right, pool]
                for pool in POOLS for left, right in (("stage3", "early"), ("final", "stage3"))}} for row in images]
-    early = [row | {"stage": "midpoint_to_stage3"} for row in common_intervals({"LCPR": earlier}, candidate="LCPR", references=())]
+    early = [row | {"stage": "midpoint_to_stage3"} for row in common_intervals({candidate: earlier}, candidate=candidate, references=())]
     write_csv(output / "e40_paired_bootstrap.csv", paired + early)
     return missing
 

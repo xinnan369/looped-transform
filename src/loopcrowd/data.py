@@ -45,7 +45,7 @@ class TrainingCrops(Dataset):
         self.epoch = epoch
         self.size = config.get("train_crop_size", config["tile_size"])
         self.spacings = None
-        if config.get("dqs"):
+        if config.get("dqs") or config.get("hqr"):
             self.spacings = training_spacings(records) if spacings is None else spacings
 
     def __len__(self):
