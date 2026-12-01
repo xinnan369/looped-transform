@@ -38,7 +38,7 @@ DEFAULT_CONFIG = {
 def read_config(path, variant=None):
     overrides = json.loads(path.read_text(encoding="utf-8"))
     optional = {"ema_decay", "depth_screen", "depth_readout_start_epoch", "refinement", "loop_norm", "train_crop_size",
-                "lcsr", "qacs", "dqs", "lcpr", "hqr"}
+                "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs"}
     unknown = overrides.keys() - DEFAULT_CONFIG.keys() - optional
     if unknown:
         raise ValueError(f"unknown config keys: {sorted(unknown)}")
@@ -82,6 +82,11 @@ def read_config(path, variant=None):
         raise ValueError("HQR requires the original two-slot loop-normalized depth screen")
     if not hqr:
         config.pop("hqr", None)
+    prs = config.get("prs", False)
+    if type(prs) is not bool or (prs and not hqr):
+        raise ValueError("PRS requires HQR")
+    if not prs:
+        config.pop("prs", None)
     if type(depth) is not bool or (depth and (
         config["variant"] not in (*DEPTH_VARIANTS, *SHIFTED_DEPTH4_VARIANTS) or early != .25 or config["loop_embedding"]
         or config["density_weight"] or config["gradient_checkpointing"]
@@ -140,6 +145,8 @@ def read_config(path, variant=None):
 
 
 def make_model(config, initialize):
+    if config.get("prs") and not config.get("hqr"):
+        raise ValueError("PRS requires HQR")
     if config.get("dqs") and (config.get("qacs") or config.get("early_loss_weight") != .25):
         raise ValueError("DQS requires the original midpoint loss and excludes QACS")
     if config.get("lcpr") and (config.get("qacs") or config.get("early_loss_weight") != .25):

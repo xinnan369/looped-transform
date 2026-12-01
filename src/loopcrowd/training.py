@@ -24,6 +24,7 @@ from .grouped_validation import grouped_validation
 from .lcsr_diagnostic import EPOCH as LEDGER_EPOCH, DQSLedger, HQRLedger, LCPRLedger, LCSRLedger, QACSLedger, capture_due
 from .manifest import read_manifest
 from .metrics import SCORE_THRESHOLDS, count_metrics, point_nap, score_threshold_sweep
+from .prs import PRS_LOSS_FIELDS, SORT_WEIGHT
 from .scheduling import UpdateSchedule
 from .targets import DQS_AUXILIARY_WEIGHT, DQS_LOSS_FIELDS, dqs_quality_loss, point_loss
 
@@ -58,9 +59,17 @@ def supervised_point_loss(model, images, target, config, diagnostics=None):
         if diagnostics is not None:
             diagnostics["dqs_total_final_loss"] = final.detach()
     if config.get("hqr"):
-        final = final + RANK_WEIGHT * rank_loss(predictions["early"], predictions["final"], target, diagnostics)
+        prs = config.get("prs", False)
+        rank = rank_loss(predictions["early"], predictions["final"], target, diagnostics, prs=prs)
+        if prs:
+            rank, sorting = rank
+        final = final + RANK_WEIGHT * rank
         if diagnostics is not None:
             diagnostics["hqr_total_final_loss"] = final.detach()
+        if prs:
+            final = final + SORT_WEIGHT * sorting
+            if diagnostics is not None:
+                diagnostics["prs_total_final_loss"] = final.detach()
     return final + weight * early
 
 
@@ -177,6 +186,8 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
         stage_losses.update({key: torch.zeros_like(losses) for key in DQS_LOSS_FIELDS})
     if config.get("hqr"):
         stage_losses.update({key: torch.zeros_like(losses) for key in HQR_LOSS_FIELDS})
+    if config.get("prs"):
+        stage_losses.update({key: torch.zeros_like(losses) for key in PRS_LOSS_FIELDS})
     order = hashlib.sha256() if staged or config.get("audit_training") else None
     image_order = hashlib.sha256() if order is not None and "train_crop_size" in config else None
     valid_pixels = 0
@@ -338,7 +349,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         state = load_checkpoint(last_path, device)
         saved_config = DEFAULT_CONFIG | state["config"]
         compatible_fields = config.keys() if schedule.fixed else config.keys() - {"epochs"}
-        compatible_fields = compatible_fields - {"lcsr", "qacs", "dqs", "lcpr", "hqr"}
+        compatible_fields = compatible_fields - {"lcsr", "qacs", "dqs", "lcpr", "hqr", "prs"}
         legacy_constant = "scheduler" not in state and not schedule.fixed
         if (
             any(saved_config.get(k) != config[k] for k in compatible_fields)
@@ -349,6 +360,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
             or saved_config.get("dqs", False) != config.get("dqs", False)
             or saved_config.get("lcpr", False) != config.get("lcpr", False)
             or saved_config.get("hqr", False) != config.get("hqr", False)
+            or saved_config.get("prs", False) != config.get("prs", False)
             or saved_config.get("ema_decay") != config.get("ema_decay")
             or state["data_sha256"] != data_sha
             or (state["git_commit"] != run["git_commit"] and not legacy_constant)

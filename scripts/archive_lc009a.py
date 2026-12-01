@@ -58,21 +58,23 @@ def rank_evidence(history, rows):
         row.update(parts)
 
 
-def archive(root, manifest, output):
+def archive(root, manifest, output, *, plan_path=SCREEN, freeze_path=FREEZE, arm=ARM, case_label=CASE,
+            bind_owner=authorize, decide=hqr_decision, add_telemetry=None, extra_references=None,
+            diagnostic=native_diagnostic, candidate="HQR"):
     output.mkdir()
-    plan = read_json(SCREEN)
-    run, case = root/"run", root/"run/train"/CASE
+    plan = read_json(plan_path)
+    run, case = root/"run", root/"run/train"/case_label
     evidence = dict(next_execution="STOP",max_additional_attempts=0)
     try:
-        owner, progress, phases, runtime = close_out(root,plan,config_path=SCREEN,allow_truncated_tail=True)
+        owner, progress, phases, runtime = close_out(root,plan,config_path=plan_path,allow_truncated_tail=True)
         revision = owner["code_commit"]
-        authorize(owner,plan,file_sha(SCREEN),revision,git("rev-parse",f"{revision}^{{tree}}"),file_sha(FREEZE))
+        bind_owner(owner,plan,file_sha(plan_path),revision,git("rev-parse",f"{revision}^{{tree}}"),file_sha(freeze_path))
         evidence.update(execution=runtime|progress,phases=phases)
         done = progress["execution"] == "completed"
         audit = read_json(run/"preflight_cpu.json")
-        if audit["plan_sha256"] != file_sha(SCREEN) or progress["source_tree"] != owner["source_tree"]:
+        if audit["plan_sha256"] != file_sha(plan_path) or progress["source_tree"] != owner["source_tree"]:
             raise ValueError("HQR archive plan or source differs")
-        verified, training, metrics, images, _ = verify_case(case,42,ARM,plan,audit,audit["exposure"],done,revision,depth_calls=4)
+        verified, training, metrics, images, _ = verify_case(case,42,arm,plan,audit,audit["exposure"],done,revision,depth_calls=4)
         evidence["case"] = verified
         if training:
             assert_paired_exposure(audit["exposure"][:len(training)],training)
@@ -80,6 +82,8 @@ def archive(root, manifest, output):
                 write_csv(output/f"{name}.csv",table)
             history = read_json(case/"history.json")
             rank_evidence(history,training)
+            if add_telemetry is not None:
+                add_telemetry(history, training)
             write_csv(output/"training.csv",training)
         if not done or not training:
             raise ValueError("the only authorized HQR attempt ended incomplete")
@@ -87,18 +91,23 @@ def archive(root, manifest, output):
         evidence["e40_sealed_ledger"] = seal
         historical = historical_tables()
         historical["LCPR"] = {name: read_csv(lcpr_records(f"{name}.csv")) for name in ("training","metrics")}
+        oracles = (lcpr_records("e40_nested_oracle.csv"),)
+        if extra_references is not None:
+            extra_tables, extra_oracles = extra_references()
+            historical.update(extra_tables)
+            oracles += extra_oracles
         rules = plan["decision"]
-        outcome = hqr_decision(training,metrics,historical,rules)
+        outcome = decide(training,metrics,historical,rules)
         write_json(output/"decision.json",outcome)
-        tables = {ARM:metrics}|{model:table["metrics"] for model,table in historical.items()}
+        tables = {arm:metrics}|{model:table["metrics"] for model,table in historical.items()}
         write_csv(output/"endpoints.csv",[dict(arm=arm,window=window,policy="ema",stage=stage,density_group=group)
                   |endpoint(table,epochs,"ema",stage,group) for arm,table in tables.items()
                   for window,epochs in (("E36-40",rules["analysis_epochs"]),("E40",[40]))
                   for stage in STAGES for group in GROUPS])
         official = {name:{(row["stage"],row[key]):row for row in table if row["epoch"] == 40 and row["policy"] == "ema"}
                     for name,key,table in (("metrics","density_group",metrics),("images","image_id",images))}
-        evidence["unavailable_historical"] = native_diagnostic(path,files,history[-1],official,plan,manifest,output,
-                    candidate="HQR",pair_stages=("final",),extra_oracles=(lcpr_records("e40_nested_oracle.csv"),))
+        evidence["unavailable_historical"] = diagnostic(path,files,history[-1],official,plan,manifest,output,
+                    candidate=candidate,pair_stages=("final",),extra_oracles=oracles)
         evidence.update(status="COMPLETE / READY_FOR_REVIEW",scientific_stop="ONE_SEED_PASS" if outcome["decision"] == "pass" else "JOINT_GATE_FAIL")
     except (OSError, ValueError, KeyError, RuntimeError, TypeError, IndexError) as error:
         evidence.update(status="BLOCKED / PARTIAL_EVIDENCE_ARCHIVED",scientific_stop="INCOMPLETE",reason=f"{type(error).__name__}: {error}")
