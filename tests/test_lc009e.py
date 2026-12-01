@@ -1,5 +1,9 @@
 import json
+import os
 from pathlib import Path
+import shutil
+import subprocess
+import sys
 
 import numpy as np
 import pytest
@@ -20,7 +24,7 @@ from scripts.run_lc007d import read_json
 
 
 def fixture(points, spacing, *, left=0, top=0, size=16, valid=(16,16)):
-    record = Record("fixture","synthetic","train","unused",32,32,[list(p) for p in points])
+    record = Record("fixture","synthetic","train","unused",32,32,np.asarray(points,dtype=float).reshape(-1,2).tolist())
     scene, = build_scenes([record],[np.asarray(spacing,dtype=float)])
     cropped, ids = crop_points(np.asarray(points,dtype=float).reshape(-1,2),left,top,size,return_indices=True)
     target = point_targets(cropped,size,size,valid_width=valid[0],valid_height=valid[1],spacings=np.asarray(spacing)[ids],
@@ -188,3 +192,19 @@ def test_parent_review_cannot_launch_qp():
                  technical_review="https://github.com/xinnan369/looped-transform/pull/64#pullrequestreview-123")
     with pytest.raises(ValueError,match="parent review"):
         authorize(owner,plan,"plan","head","tree","freeze")
+
+
+@pytest.mark.skipif(sys.platform=="win32" or shutil.which("timeout") is None,reason="requires WSL GNU timeout")
+def test_qp_lf_wrapper_preserves_dummy_exit(tmp_path):
+    script=Path("scripts/run_lc009e.sh")
+    assert b"\r" not in script.read_bytes()
+    subprocess.run(["bash","-n",str(script)],check=True)
+    dummy=tmp_path/"python"
+    dummy.write_text("#!/bin/sh\nexit 23\n")
+    dummy.chmod(0o700)
+    auth=tmp_path/"auth.json"
+    auth.write_text("{}")
+    output=tmp_path/"result"
+    run=subprocess.run(["bash",str(script),str(auth),"unused",str(output)],timeout=5,
+                       env=os.environ|{"PATH":f"{tmp_path}:{os.environ['PATH']}"})
+    assert run.returncode==23 and (output/"exit_status.txt").read_text().strip()=="23"
