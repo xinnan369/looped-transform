@@ -18,7 +18,9 @@ from loopcrowd.manifest import Record, write_manifest
 from loopcrowd.targets import point_loss, point_targets
 from loopcrowd.training import fit, supervised_point_loss
 from scripts.archive_lc008f import coordinate_rows
-from scripts.archive_lc009a import archive, strict_checks
+from scripts.archive_lc009a import archive, hqr_decision, strict_checks
+from scripts.prepare_lc007l import SCREEN as LN_SCREEN, controls
+from scripts.run_lc007d import read_json
 from scripts.run_lc009a import CONFIG, SCREEN, authorize
 
 
@@ -220,6 +222,23 @@ def test_exact_authorization_and_partial_stop(tmp_path):
     (attempt/"runner.log").write_text("fixture")
     assert not archive(attempt,tmp_path/"no-manifest",tmp_path/"out")
     assert json.loads((tmp_path/"out/evidence.json").read_text())["next_execution"]=="STOP"
+
+
+def test_default_off_and_frozen_unshared_reference(tmp_path):
+    config = read_config(CONFIG)
+    path = tmp_path / "config.json"
+    path.write_text(json.dumps(config | {"hqr": False}), encoding="utf-8")
+    assert read_config(path) == {k: v for k, v in config.items() if k != "hqr"}
+    for variant in ("lcsr", "qacs", "dqs", "lcpr"):
+        path.write_text(json.dumps(config | {variant: True}), encoding="utf-8")
+        with pytest.raises(ValueError):
+            read_config(path)
+    _, (unshared, _) = controls(read_json(LN_SCREEN))
+    rules = read_json(SCREEN)["decision"]
+    training = [r | {"hqr_total_final_loss": r["final_loss"]} for r in unshared["training"]]
+    result = hqr_decision(training, unshared["metrics"], {"U768": unshared}, rules)
+    assert result["decision"] == "fail" and result["next_execution"] == "STOP"
+    assert all(not result["checks"][k] for k in ("rmse", "fp", "fn", "cv_below_u"))
 
 
 @pytest.mark.skipif(os.name=="nt",reason="POSIX wrapper")

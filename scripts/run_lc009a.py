@@ -94,7 +94,10 @@ def synthetic_profile(ln, hqr, base, resources):
                     samples.append((perf_counter()-start)*1000)
             timings[model] = median(samples)
         path = resources["paths"][name]
-        if any(counts[key] * (path["size"] // size)**2 != path[f"{key}_dense_flops"] for key in counts):
+        # At small grids the shifted-window padding fraction differs. Only the extra
+        # pointwise/fusion work scales exactly with stride-4 area.
+        if (counts["u"] != counts["ln"] or (counts["hqr"]-counts["ln"]) * (path["size"] // size)**2
+                != path["hqr_dense_flops"]-path["ln_dense_flops"]):
             raise ValueError(f"HQR native shape operation estimate differs for {name}")
         result[name] = dict(dense_flops=counts, median_ms=timings)
     target = {k: v.unsqueeze(0).repeat(2, *([1]*v.ndim)) for k,v in point_targets(
