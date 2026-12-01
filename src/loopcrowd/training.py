@@ -21,7 +21,10 @@ from .experiment import (
 from .hqr import HQR_LOSS_FIELDS, RANK_WEIGHT, rank_loss
 from .inference import autocast, predict_image, predict_image_stages
 from .grouped_validation import grouped_validation
-from .lcsr_diagnostic import EPOCH as LEDGER_EPOCH, DQSLedger, HQRLedger, LCPRLedger, LCSRLedger, QACSLedger, capture_due
+from .lcsr_diagnostic import (
+    EPOCH as LEDGER_EPOCH, DQSLedger, HQRLedger, LCPRLedger, LCSRLedger, PairedHQRLedger,
+    PairedNativeLedger, QACSLedger, capture_due,
+)
 from .manifest import read_manifest
 from .metrics import SCORE_THRESHOLDS, count_metrics, point_nap, score_threshold_sweep
 from .prs import PRS_LOSS_FIELDS, SORT_WEIGHT
@@ -293,7 +296,15 @@ def _phase(guard, name):
 
 
 def fit(config, manifest, output, device, resume=False, stop_after=None, *, guard=None, expected=None,
-        capture_lcsr=False, capture_qacs=False, capture_dqs=False, capture_lcpr=False, capture_hqr=False):
+        capture_lcsr=False, capture_qacs=False, capture_dqs=False, capture_lcpr=False, capture_hqr=False,
+        capture_paired=False):
+    if capture_paired and (any((capture_lcsr, capture_qacs, capture_dqs, capture_lcpr, capture_hqr))
+                           or resume or stop_after is not None or not config.get("depth_screen")
+                           or (config["seed"],config["batch_size"],config.get("ema_decay"),
+                               config.get("train_crop_size")) != (43,8,.99,768)
+                           or config["epochs"] not in (40,160)
+                           or not (config.get("qpr") or config["variant"] == "shifted_unshared_4")):
+        raise ValueError("paired capture requires the fresh LC-009G batch-8 recipe")
     config = DEFAULT_CONFIG | config
     if capture_lcsr and (not config.get("lcsr") or not config.get("depth_screen") or config.get("ema_decay") != .99
                          or config["epochs"] != LEDGER_EPOCH or resume or stop_after is not None):
@@ -336,8 +347,16 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         seed_all(config["seed"])
         model = make_model(config, initialize=not resume)
         initial_sha = state_sha(model) if audited and not resume else None
-        if expected is not None and initial_sha != expected["initial_sha256"]:
+        if expected is not None and "initial_sha256" in expected and initial_sha != expected["initial_sha256"]:
             raise ValueError("starting model differs from the frozen initialization")
+        if capture_paired:
+            backbone = state_sha(model,prefixes=("p2.","p3."))
+            expected_backbone = (expected or {}).get("initial_backbone_sha256")
+            if expected_backbone is not None and backbone != expected_backbone:
+                raise ValueError("paired seed-43 backbone initialization differs")
+            paired_initial = dict(backbone_sha256=backbone,state_sha256=initial_sha,
+                                  rng_sha256=hashlib.sha256(torch.get_rng_state().numpy().tobytes()).hexdigest(),
+                                  state_tensors=len(model.state_dict()),parameters=sum(p.numel() for p in model.parameters()))
         model.to(device)
         ema = ParameterEMA(model, config["ema_decay"]) if ema_enabled else None
     optimizer = optimizer_for(model, config)
@@ -419,6 +438,8 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
 
     if audited:
         run["initial_state_sha256"] = initial_sha
+    if capture_paired:
+        run["paired_initialization"] = paired_initial
     write_json(output / "run_manifest.json", run)
     def checkpoint_state():
         state = {
@@ -502,6 +523,15 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                                 candidate_ledger = HQRLedger(output / "hqr_e40_ema", val, run, ema.step)
                                 ledger_key = "hqr_ledger_index"
                                 options = options | {"hqr_ledger": candidate_ledger}
+                            if capture_paired and policy == "ema" and epoch in (40,end_epoch):
+                                ledger_key = "paired_ledger_index"
+                                directory = output / f"paired_e{epoch}_ema"
+                                if config.get("qpr"):
+                                    candidate_ledger = PairedHQRLedger(directory, val, run, ema.step,epoch=epoch)
+                                    options = options | {"hqr_ledger": candidate_ledger}
+                                else:
+                                    candidate_ledger = PairedNativeLedger(directory, val, run, ema.step,epoch=epoch)
+                                    options = options | {"paired_native_ledger": candidate_ledger}
                             metrics, rows = grouped_validation(
                                 model, val, manifest.parent, config, device, staged=staged, boundaries=boundaries,
                                 check=(lambda: guard.check("validation_image")) if guard is not None else (lambda: None),

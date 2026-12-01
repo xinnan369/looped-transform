@@ -52,10 +52,10 @@ def reference_tables(plan):
     return tables
 
 
-def exposure(records, directory, config):
+def exposure(records, directory, config, *, expected_steps=180, expected_warmup=360):
     steps = (len(records) + config["batch_size"] - 1) // config["batch_size"]
     schedule = UpdateSchedule(SimpleNamespace(param_groups=[{}]), config, steps * config["epochs"])
-    if steps != 180 or schedule.warmup_updates != 360:
+    if steps != expected_steps or schedule.warmup_updates != expected_warmup:
         raise ValueError("historical update schedule differs")
     points = [np.asarray(r.points, dtype=float).reshape(-1, 2) for r in records]
     size = config.get("train_crop_size", config["tile_size"])

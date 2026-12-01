@@ -1,0 +1,9 @@
+{
+  "execution": "completed",
+  "code_commit": "2b08db16d1860fccf23d2f3972b77d1059e55004",
+  "external_download_bytes": 0,
+  "charged_seconds": 2979.5548931539997,
+  "peak_allocated_bytes": 5367482880,
+  "peak_reserved_bytes": 6299844608,
+  "successful_updates": 7200
+}

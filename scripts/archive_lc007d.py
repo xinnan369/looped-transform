@@ -105,14 +105,15 @@ def verify_case(path, seed, arm, config, preflight, reference, complete, revisio
         raise ValueError(f"completed run horizon differs for {seed}/{arm}")
     gates = []
     arm_config = config["arms" if depth_calls > 2 else "variants"][arm]
+    updates = config["limits_if_approved"].get("updates_per_epoch", 180)
     branches = CHANNEL_GATES.get(arm_config["variant"], ())
     expected_gate_keys = {(stage, branch) for stage in range(1, depth_calls + 1) for branch in branches}
     for epoch, (row, ckpt, ref) in enumerate(zip(history, checkpoints, reference[:len(history)], strict=True), 1):
-        if (row["epoch"] != epoch or ckpt["epoch"] != epoch or row["optimizer_updates"] != 180
-                or row["global_step"] != 180 * epoch or row["ema_step"] != 180 * epoch or ckpt["step"] != 180 * epoch
+        if (row["epoch"] != epoch or ckpt["epoch"] != epoch or row["optimizer_updates"] != updates
+                or row["global_step"] != updates * epoch or row["ema_step"] != updates * epoch or ckpt["step"] != updates * epoch
                 or row["amp_skipped_updates"] or row["gradient_l2"]["nonfinite"]
                 or row["crop_order_sha256"] != ref["crop_order_sha256"]
-                or len(row["learning_rates"]) != 180 or json_digest(row["learning_rates"]) != ref["learning_rates_sha256"]):
+                or len(row["learning_rates"]) != updates or json_digest(row["learning_rates"]) != ref["learning_rates_sha256"]):
             raise ValueError(f"optimizer, EMA, crop or LR trajectory differs for {seed}/{arm}/{epoch}")
         stats = row.get("channel_gate_statistics", {})
         if set(stats) != (set(POLICIES) if branches else set()):

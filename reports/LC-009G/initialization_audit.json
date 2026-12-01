@@ -1,0 +1,21 @@
+{
+  "cpu_preflight": "SKIPPED_BY_OWNER",
+  "execution_commit": "2b08db16d1860fccf23d2f3972b77d1059e55004",
+  "source_tree": "34a159c93c22422cd6e4e4fae2bdf69651fe875f",
+  "observed_arms": {
+    "QPR": {
+      "backbone_sha256": "1b74296394bb52c73511c2eee323d49929544a6ce88c2d4ea3e3333975581202",
+      "state_sha256": "a9a97338b560420f961685cabd90011a46fb209113f4caabe9b6a9be30698c33",
+      "rng_sha256": "0a85fd5c2e5fbd8969e51b90afb9f5dd55f4dac707eeb7dfa90cb2644d1157b4",
+      "state_tensors": 95,
+      "parameters": 1599706
+    },
+    "Unshared": {
+      "backbone_sha256": "1b74296394bb52c73511c2eee323d49929544a6ce88c2d4ea3e3333975581202",
+      "state_sha256": "4c337826f111753f3b693151cfae1c9e86c206866dc7f4ba2c4cefbba173f912",
+      "rng_sha256": "0c2084bd36a735aa18dd002891049ff092b4f34d28fc3349a9ae11994b5b6a9e",
+      "state_tensors": 117,
+      "parameters": 2931206
+    }
+  }
+}

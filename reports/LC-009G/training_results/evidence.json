@@ -1,0 +1,80 @@
+{
+  "cpu_preflight": "SKIPPED_BY_OWNER",
+  "synthetic_tests": "SKIPPED_BY_OWNER",
+  "next_execution": "STOP",
+  "external_download_bytes": 0,
+  "planned_arms": [
+    "QPR",
+    "Unshared"
+  ],
+  "cases": {
+    "QPR": {
+      "seed": 43,
+      "arm": "QPR",
+      "status": "completed",
+      "epochs": 160,
+      "successful_updates": 7200,
+      "manifest": {
+        "path": "/home/xinnan/loopcrowd-lc009g-b8-s43.TTYBs8/results/QPR/run/train/run_manifest.json",
+        "sha256": "b34111c90f4da9c8b450264db6902452659a429867d7eed32715f9748f61e099",
+        "bytes": 4047
+      },
+      "retained_checkpoint": {
+        "path": "/home/xinnan/loopcrowd-lc009g-b8-s43.TTYBs8/results/QPR/run/train/last.pt",
+        "sha256": "90d9eda40a54e6407387ed9e11aed5e6241debb68636f4b4bd4d81846fc167bb",
+        "bytes": 28562039
+      },
+      "raw_history": {
+        "path": "/home/xinnan/loopcrowd-lc009g-b8-s43.TTYBs8/results/QPR/run/train/history.json",
+        "sha256": "c8cd8a9daa4423384527db6aaac06b00e3b3cbdca33727c5e2996e65175707b9",
+        "bytes": 9009962
+      }
+    },
+    "Unshared": {
+      "seed": 43,
+      "arm": "Unshared",
+      "status": "completed",
+      "epochs": 160,
+      "successful_updates": 7200,
+      "manifest": {
+        "path": "/home/xinnan/loopcrowd-lc009g-b8-s43.TTYBs8/results/Unshared/run/train/run_manifest.json",
+        "sha256": "500821b878ccbbc74c4da01b69faf57538edf2753a047d26082cb33b67832d85",
+        "bytes": 3988
+      },
+      "retained_checkpoint": {
+        "path": "/home/xinnan/loopcrowd-lc009g-b8-s43.TTYBs8/results/Unshared/run/train/last.pt",
+        "sha256": "13750d866be29bd7dde7991fef95c740a2375ccc574cfabb8a604480d1d249fe",
+        "bytes": 49397009
+      },
+      "raw_history": {
+        "path": "/home/xinnan/loopcrowd-lc009g-b8-s43.TTYBs8/results/Unshared/run/train/history.json",
+        "sha256": "47e03de0fd12db4c49219c5c8376376b0a1c36d6d461cf39301a82881e59b9b8",
+        "bytes": 7394883
+      }
+    }
+  },
+  "execution_commit": "2b08db16d1860fccf23d2f3972b77d1059e55004",
+  "source_tree": "34a159c93c22422cd6e4e4fae2bdf69651fe875f",
+  "status": "COMPLETE / READY_FOR_REVIEW",
+  "bootstrap": {
+    "seed": 2000,
+    "draws": 2000,
+    "unit": "paired image cluster"
+  },
+  "paired_initialization": {
+    "QPR": {
+      "backbone_sha256": "1b74296394bb52c73511c2eee323d49929544a6ce88c2d4ea3e3333975581202",
+      "state_sha256": "a9a97338b560420f961685cabd90011a46fb209113f4caabe9b6a9be30698c33",
+      "rng_sha256": "0a85fd5c2e5fbd8969e51b90afb9f5dd55f4dac707eeb7dfa90cb2644d1157b4",
+      "state_tensors": 95,
+      "parameters": 1599706
+    },
+    "Unshared": {
+      "backbone_sha256": "1b74296394bb52c73511c2eee323d49929544a6ce88c2d4ea3e3333975581202",
+      "state_sha256": "4c337826f111753f3b693151cfae1c9e86c206866dc7f4ba2c4cefbba173f912",
+      "rng_sha256": "0c2084bd36a735aa18dd002891049ff092b4f34d28fc3349a9ae11994b5b6a9e",
+      "state_tensors": 117,
+      "parameters": 2931206
+    }
+  }
+}

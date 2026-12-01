@@ -1,0 +1,20 @@
+{
+  "code_commit": "2b08db16d1860fccf23d2f3972b77d1059e55004",
+  "source_tree": "34a159c93c22422cd6e4e4fae2bdf69651fe875f",
+  "scope": "LC009G_two_fresh_seed43_batch8_QPR_U768_GPU_training",
+  "directive": "https://github.com/xinnan369/looped-transform/issues/69#issuecomment-7314244118",
+  "authorized_at": "2026-12-01T22:31:59.237886+08:00",
+  "chat_instruction": "Epoch修改为160; 不管Issue #69 仍规定每组最多 1,800 秒 ，就给我跑160",
+  "epochs": 160,
+  "updates_per_arm": 7200,
+  "arms": [
+    "QPR",
+    "Unshared"
+  ],
+  "legacy_wall_cap_waived": true,
+  "separate_cpu_preflight": "SKIPPED_BY_OWNER",
+  "recipe_sha256": {
+    "QPR": "62cea2b499014c936f677c09cf4920f460322323877ee953691504d7e6051d3b",
+    "Unshared": "5580e1f93bdff9626f73f3f34b9e2ea5255aae32b16ecd1fb8e68733943ad3aa"
+  }
+}

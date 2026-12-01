@@ -70,7 +70,7 @@ def summarize(rows, ranked):
 
 def grouped_validation(model, records, directory, config, device, *, staged, boundaries, check, depth_diagnostic=True,
                        lcsr_ledger=None, qacs_ledger=None, dqs_ledger=None, dqs_metrics=False, lcpr_ledger=None,
-                       hqr_ledger=None):
+                       hqr_ledger=None, paired_native_ledger=None):
     model.eval()
     stages = ("early", "final") if staged else ("final",)
     depth = config.get("depth_screen", False)
@@ -89,6 +89,10 @@ def grouped_validation(model, records, directory, config, device, *, staged, bou
                                        and not (lcsr_ledger or qacs_ledger or dqs_ledger or dqs_metrics or lcpr_ledger)):
         raise ValueError("HQR ledger requires the four-stage native-anchored coordinate diagnostic")
     ledger = lcsr_ledger or qacs_ledger or dqs_ledger or lcpr_ledger or hqr_ledger
+    if paired_native_ledger is not None:
+        if ledger is not None or not (depth and depth_diagnostic and config["variant"] == "shifted_unshared_4"):
+            raise ValueError("paired native ledger requires the original Unshared four-stage readout")
+        ledger = paired_native_ledger
     fused_ranked = [] if dqs_metrics or dqs_ledger is not None else None
     if depth:
         stages = tuple(model.depth_readout_stages(depth_diagnostic).values())
