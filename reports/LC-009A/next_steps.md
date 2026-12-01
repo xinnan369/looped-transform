@@ -1,8 +1,8 @@
 # LC-009A review handoff
 
-Review the CPU freeze and stronger U768 gates. Any later single run requires a real technical review referring to the exact execution head and a separate HQR owner record, together with the execution tree, plan, freeze, recipe and asset digests. The original review authorship and scope remain part of the record. [Protocol](protocol.md) · [Resource plan](resource_plan.md)
+The single HQR attempt completed, missed the joint gate and is ready for retrospective review. The result records gains in counting error with the remaining U768 gaps in localization and other gates. The frozen HQR stop decision and the previous results are retained independently. [Run report](training_results.md) · [Protocol](protocol.md)
 
-Reconcile any separately authorized attempt from its retained directory with CUDA visibility disabled.
+To reproduce the CPU reconciliation from the retained run and exact execution checkout, disable CUDA visibility.
 
 ```bash
 CUDA_VISIBLE_DEVICES=-1 python -m scripts.archive_lc009a \
@@ -10,4 +10,4 @@ CUDA_VISIBLE_DEVICES=-1 python -m scripts.archive_lc009a \
   --output /path/to/fresh-archive
 ```
 
-Publish the joint verdict, resource counters, original metrics and any partial evidence. `next_execution=STOP` applies to all outcomes. Preserve the old results and baseline independently of the new screen. [Diagnostic schema](diagnostic_schema.md)
+The archive index contains the original metrics, diagnostics and runner-log hashes. [Artifact index](training_results/index.json)
