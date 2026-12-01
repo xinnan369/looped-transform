@@ -18,7 +18,7 @@ SPECS = {
     "HQR-PRS": (
         "reports/LC-009B/training_results/e40_image_index.jsonl",
         "/home/xinnan/loopcrowd-lc009b-run.l1FhPe/result/run/train/42/S4-shift-768-LN-HQR-PRS/hqr_e40_ema/images.jsonl",
-        "5c5bdf4e07c4da31d9681f20298ae140e339db0c1c739edfa90081fc0",
+        "5c5bdf4e07c4da31d9681f20298ae140e339db0c1c739edfa84457ba90081fc0",
         "reports/LC-009B/training_results/e40_seal.json",
     ),
     "U768": (
