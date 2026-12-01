@@ -149,6 +149,7 @@ class DQSLedger(QACSLedger):
 class LCPRLedger(QACSLedger):
     schema = LCPR_SCHEMA
     pair_stages = {"stage3", "final"}
+    additional_fields = ()
 
     def append(self, record, group, stages, native, outside, pairs, config):
         self.require_native_views(stages, native, outside, None)
@@ -158,7 +159,7 @@ class LCPRLedger(QACSLedger):
         for stage, tiles in pairs.items():
             if len(tiles) != len(stages[stage].tiles):
                 raise ValueError("LCPR paired tiles have incomplete coverage")
-            xy, p, ids, visible, owned = map(np.concatenate, zip(*tiles, strict=True))
+            xy, p, ids, visible, owned, *extra_fields = map(np.concatenate, zip(*tiles, strict=True))
             inside = visible[:, 0]
             actual = stages[stage]
             if (not np.array_equal(actual.candidates, np.column_stack((xy[inside, 0], p[inside])))
@@ -167,9 +168,12 @@ class LCPRLedger(QACSLedger):
                     or not np.array_equal(np.concatenate(outside[stage]), ids[~inside])):
                 raise ValueError("LCPR coordinate union does not reconstruct the official view")
             extra.update({f"{stage}_pair_{k}": v for k, v in dict(xy=xy, p=p, ids=ids, visible=visible, owned=owned).items()})
+            extra.update({f"{stage}_pair_{key}": value for key, value in
+                          zip(self.additional_fields, extra_fields, strict=True)})
         self.write_image(record, group, stages, outside, extra)
 
 
 class HQRLedger(LCPRLedger):
     schema = HQR_SCHEMA
     pair_stages = {"final"}
+    additional_fields = ("native_logits", "residual_logits", "refined_offsets")

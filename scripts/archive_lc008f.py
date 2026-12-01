@@ -5,6 +5,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
+from scipy.special import expit
 
 from loopcrowd.experiment import file_sha, write_json
 from loopcrowd.lcsr_diagnostic import LCPR_SCHEMA, evidence_ref
@@ -37,6 +38,16 @@ def coordinate_rows(data, stage, points, label):
             or not np.isfinite(p).all() or ((p <= .05) | (p > 1)).any()):
         raise ValueError("LCPR paired coordinate ledger is malformed")
     tiles, bounds = data["tile_bounds"][ids[:, 0]], data["ownership_bounds"][ids[:, 0]]
+    if f"{stage}_pair_native_logits" in data:
+        native, residual, actual = (data[f"{stage}_pair_{key}"] for key in ("native_logits", "residual_logits", "refined_offsets"))
+        if (any(a.shape != (n, 2) or a.dtype != np.float32 or not np.isfinite(a).all()
+                for a in (native, residual, actual)) or (np.abs(residual) > .5).any()
+                or not np.allclose(actual, expit(native + residual), rtol=0, atol=2e-7)):
+            raise ValueError("HQR captured logit state or bounded refinement differs")
+        cell = ids[:, [2, 1]].astype(np.float32)
+        absolute = np.stack(((cell + actual) * 4, (cell + expit(native)) * 4), axis=1)
+        if not np.allclose(xy, absolute.astype(float) + tiles[:, None, :2], rtol=0, atol=1e-4):
+            raise ValueError("HQR captured coordinate states do not reconstruct the paired views")
     valid = ((xy >= tiles[:, None, :2]) & (xy < tiles[:, None, 2:])).all(axis=-1)
     correct_owned = valid & ((xy >= bounds[:, None, :2]) & (xy < bounds[:, None, 2:])).all(axis=-1)
     native_available = np.isfinite(xy[:, 1]).all(axis=-1)

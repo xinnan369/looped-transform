@@ -202,6 +202,8 @@ def test_same_forward_seal_and_gate_edges(tmp_path):
         data=dict(handle)
     assert "stage3_pair_xy" not in data
     np.testing.assert_array_equal(data["final_pair_xy"][:,0],data["final_pair_xy"][:,1])
+    assert not data["final_pair_residual_logits"].any()
+    assert data["final_pair_native_logits"].shape == data["final_pair_refined_offsets"].shape
     assert len(coordinate_rows(data,"final",data["points"],{})[0])==20
     rules=json.loads(SCREEN.read_text())["decision"]
     values={k:rules[f"u768_{k}"] for k in ("rmse","fp","fn")}

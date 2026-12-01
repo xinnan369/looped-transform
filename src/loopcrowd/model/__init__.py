@@ -348,6 +348,8 @@ class LoopCrowd(nn.Module):
                     prediction = dict(logits=self.point_logits(features), offsets=offsets)
                     if native_geometry:
                         prediction["native_offsets"] = native_fp32.sigmoid().unflatten(1, (self.slots, 2))
+                        prediction["hqr_native_logits"] = native_fp32.unflatten(1, (self.slots, 2))
+                        prediction["hqr_residual_logits"] = residual.unflatten(1, (self.slots, 2))
                     if hqr_stats:
                         prediction["hqr_residual"] = residual.detach()
                     if selected:

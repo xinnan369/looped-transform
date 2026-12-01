@@ -128,7 +128,12 @@ def coordinate_pair(decoded, cells, output, tile, floor, stride):
     xy += [left, top]
     owned = visible & ((xy >= [x0, y0]) & (xy < [x1, y1])).all(axis=2)
     ids = np.column_stack((np.full(len(cells), tile["tile_id"], dtype=int), cells))
-    return xy.transpose(1, 0, 2), decoded[:, 2], ids, visible.T, owned.T
+    pair = xy.transpose(1, 0, 2), decoded[:, 2], ids, visible.T, owned.T
+    if "hqr_native_logits" in output:
+        rows, cols, slots = torch.as_tensor(cells, device=output["logits"].device).T
+        pair += tuple(output[key][0, slots, :, rows, cols].float().cpu().numpy()
+                      for key in ("hqr_native_logits", "hqr_residual_logits", "offsets"))
+    return pair
 
 
 @torch.inference_mode()
