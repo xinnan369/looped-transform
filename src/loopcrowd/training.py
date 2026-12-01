@@ -26,6 +26,7 @@ from .manifest import read_manifest
 from .metrics import SCORE_THRESHOLDS, count_metrics, point_nap, score_threshold_sweep
 from .prs import PRS_LOSS_FIELDS, SORT_WEIGHT
 from .qp_lcu import QP_FIELDS, WEIGHT as QP_WEIGHT, build_scenes, qp_loss
+from .qpr import QPR_FIELDS, WEIGHT as QPR_WEIGHT, qpr_loss
 from .scheduling import UpdateSchedule
 from .targets import DQS_AUXILIARY_WEIGHT, DQS_LOSS_FIELDS, dqs_quality_loss, point_loss
 
@@ -47,6 +48,8 @@ def supervised_point_loss(model, images, target, config, diagnostics=None):
         options["quality"] = True
     if config.get("hqr") and diagnostics is not None:
         options["hqr_stats"] = True
+    if config.get("qpr"):
+        options["qpr_teacher"] = True
     predictions = (model.forward_depth_stages(images, **options) if config.get("depth_screen") else model.forward_stages(images))
     early_parts = {} if diagnostics is not None else None
     early = point_loss(predictions["early"], target, config["density_weight"], early_parts)
@@ -75,6 +78,10 @@ def supervised_point_loss(model, images, target, config, diagnostics=None):
             final = final + QP_WEIGHT * qp_loss(predictions["final"],target,diagnostics)
             if diagnostics is not None:
                 diagnostics["qp_total_final_loss"] = final.detach()
+        if config.get("qpr"):
+            final = final + QPR_WEIGHT * qpr_loss(predictions["qpr_teacher"],predictions["final"],target,diagnostics)
+            if diagnostics is not None:
+                diagnostics["qpr_total_final_loss"] = final.detach()
     return final + weight * early
 
 
@@ -195,6 +202,8 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
         stage_losses.update({key: torch.zeros_like(losses) for key in PRS_LOSS_FIELDS})
     if config.get("qp_lcu"):
         stage_losses.update({key: torch.zeros_like(losses) for key in QP_FIELDS})
+    if config.get("qpr"):
+        stage_losses.update({key: torch.zeros_like(losses) for key in QPR_FIELDS})
     order = hashlib.sha256() if staged or config.get("audit_training") else None
     image_order = hashlib.sha256() if order is not None and "train_crop_size" in config else None
     valid_pixels = 0
@@ -357,7 +366,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         state = load_checkpoint(last_path, device)
         saved_config = DEFAULT_CONFIG | state["config"]
         compatible_fields = config.keys() if schedule.fixed else config.keys() - {"epochs"}
-        compatible_fields = compatible_fields - {"lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu"}
+        compatible_fields = compatible_fields - {"lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr"}
         legacy_constant = "scheduler" not in state and not schedule.fixed
         if (
             any(saved_config.get(k) != config[k] for k in compatible_fields)
@@ -370,6 +379,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
             or saved_config.get("hqr", False) != config.get("hqr", False)
             or saved_config.get("prs", False) != config.get("prs", False)
             or saved_config.get("qp_lcu", False) != config.get("qp_lcu", False)
+            or saved_config.get("qpr", False) != config.get("qpr", False)
             or saved_config.get("ema_decay") != config.get("ema_decay")
             or state["data_sha256"] != data_sha
             or (state["git_commit"] != run["git_commit"] and not legacy_constant)

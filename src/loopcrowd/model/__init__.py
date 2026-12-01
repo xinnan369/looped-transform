@@ -1,5 +1,6 @@
 """Fixed-depth head-point models with a common CNN and point head."""
 
+from contextlib import contextmanager
 from copy import deepcopy
 from pathlib import Path
 from functools import partial
@@ -11,6 +12,17 @@ from torch.utils.checkpoint import checkpoint
 from torchvision.models import ResNet18_Weights, resnet18
 
 from .refinement import REFINEMENT_MODES, FinalScoreRefiner, refine_update, refinement_gain
+
+
+@contextmanager
+def uncached_autocast():
+    # A no-grad weight cast must not populate the surrounding AMP cache.
+    enabled = torch.is_autocast_cache_enabled()
+    torch.set_autocast_cache_enabled(False)
+    try:
+        yield
+    finally:
+        torch.set_autocast_cache_enabled(enabled)
 
 CHANNEL_GATES = {
     "shared_2_channel_residual": ("attention", "ffn"),
@@ -248,13 +260,15 @@ class LoopCrowd(nn.Module):
         return {index: names.get(index, f"stage{index + 1}") for index in range(self.loops)}
 
     def forward_depth_stages(self, images, *, diagnostic=False, state_trace=None, channel_trace=None, point_valid=None,
-                             refinement_trace=None, score_trace=None, quality=False, native_geometry=False, hqr_stats=False):
+                             refinement_trace=None, score_trace=None, quality=False, native_geometry=False, hqr_stats=False,
+                             qpr_teacher=False):
         """Read the midpoint and final state, or every state in one diagnostic forward."""
         stages = self.depth_readout_stages(diagnostic)
         return self(images, depth_stages=stages, state_trace=state_trace, channel_trace=channel_trace,
                     point_valid=point_valid, refinement_trace=refinement_trace, score_trace=score_trace,
                     **({"quality": True} if quality else {}),
-                    **({"native_geometry": True} if native_geometry else {}), **({"hqr_stats": True} if hqr_stats else {}))
+                    **({"native_geometry": True} if native_geometry else {}), **({"hqr_stats": True} if hqr_stats else {}),
+                    **({"qpr_teacher": True} if qpr_teacher else {}))
 
     @torch.no_grad()
     def channel_gate_statistics(self):
@@ -272,7 +286,7 @@ class LoopCrowd(nn.Module):
 
     def forward(self, images, *, loop_count=None, trace=None, return_stages=False, channel_trace=None,
                 depth_stages=None, state_trace=None, point_valid=None, refinement_trace=None, score_trace=None,
-                quality=False, native_geometry=False, hqr_stats=False):
+                quality=False, native_geometry=False, hqr_stats=False, qpr_teacher=False):
         calls = self.loops if loop_count is None else loop_count
         if type(calls) is not int or not 0 <= calls <= self.loops:
             raise ValueError("loop_count must be an integer inside the model's fixed depth")
@@ -297,6 +311,8 @@ class LoopCrowd(nn.Module):
             raise ValueError("native geometry requires a four-stage coordinate diagnostic")
         if hqr_stats and not self.hqr:
             raise ValueError("HQR residual statistics require the HQR head")
+        if qpr_teacher and (not self.training or not self.hqr or depth_stages != self.depth_readout_stages()):
+            raise ValueError("QPR teacher requires the HQR midpoint/final training path")
         readouts = {}
         coordinate_state = None
         p2 = self.p2(images)
@@ -335,6 +351,8 @@ class LoopCrowd(nn.Module):
             if state_trace is not None:
                 state_trace(index, before, tokens)
             selected = depth_stages is not None and index in depth_stages
+            if qpr_teacher and index == 2:
+                readouts["qpr_teacher"] = self._detached_points(p2, tokens)
             if self.hqr and (index == 1 or index == 3):
                 features = self._decode_features(p2, tokens)
                 native = self.point_offsets(features)
@@ -399,14 +417,13 @@ class LoopCrowd(nn.Module):
 
     @torch.no_grad()
     def _detached_score(self, p2, tokens):
-        # Casting weights under no_grad must not populate the surrounding AMP
-        # cache with detached casts that the differentiable decoder can reuse.
-        cache = torch.is_autocast_cache_enabled()
-        torch.set_autocast_cache_enabled(False)
-        try:
+        with uncached_autocast():
             return self.point_logits(self._decode_features(p2, tokens))
-        finally:
-            torch.set_autocast_cache_enabled(cache)
+
+    @torch.no_grad()
+    def _detached_points(self, p2, tokens):
+        with uncached_autocast():
+            return self._decode(p2, tokens)
 
     def _decode_features(self, p2, tokens):
         p3 = F.interpolate(tokens.permute(0, 3, 1, 2), size=p2.shape[-2:], mode="nearest")
