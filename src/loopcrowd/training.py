@@ -25,6 +25,7 @@ from .lcsr_diagnostic import EPOCH as LEDGER_EPOCH, DQSLedger, HQRLedger, LCPRLe
 from .manifest import read_manifest
 from .metrics import SCORE_THRESHOLDS, count_metrics, point_nap, score_threshold_sweep
 from .prs import PRS_LOSS_FIELDS, SORT_WEIGHT
+from .qp_lcu import QP_FIELDS, WEIGHT as QP_WEIGHT, build_scenes, qp_loss
 from .scheduling import UpdateSchedule
 from .targets import DQS_AUXILIARY_WEIGHT, DQS_LOSS_FIELDS, dqs_quality_loss, point_loss
 
@@ -70,6 +71,10 @@ def supervised_point_loss(model, images, target, config, diagnostics=None):
             final = final + SORT_WEIGHT * sorting
             if diagnostics is not None:
                 diagnostics["prs_total_final_loss"] = final.detach()
+        if config.get("qp_lcu"):
+            final = final + QP_WEIGHT * qp_loss(predictions["final"],target,diagnostics)
+            if diagnostics is not None:
+                diagnostics["qp_total_final_loss"] = final.detach()
     return final + weight * early
 
 
@@ -188,6 +193,8 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
         stage_losses.update({key: torch.zeros_like(losses) for key in HQR_LOSS_FIELDS})
     if config.get("prs"):
         stage_losses.update({key: torch.zeros_like(losses) for key in PRS_LOSS_FIELDS})
+    if config.get("qp_lcu"):
+        stage_losses.update({key: torch.zeros_like(losses) for key in QP_FIELDS})
     order = hashlib.sha256() if staged or config.get("audit_training") else None
     image_order = hashlib.sha256() if order is not None and "train_crop_size" in config else None
     valid_pixels = 0
@@ -316,6 +323,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
     audited = staged or config["audit_training"] or ema_enabled
     with _phase(guard, "initialization"):
         spacings = training_spacings(train) if config.get("dqs") or config.get("hqr") else None
+        qp_scenes = build_scenes(train,spacings) if config.get("qp_lcu") else None
         seed_all(config["seed"])
         model = make_model(config, initialize=not resume)
         initial_sha = state_sha(model) if audited and not resume else None
@@ -349,7 +357,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         state = load_checkpoint(last_path, device)
         saved_config = DEFAULT_CONFIG | state["config"]
         compatible_fields = config.keys() if schedule.fixed else config.keys() - {"epochs"}
-        compatible_fields = compatible_fields - {"lcsr", "qacs", "dqs", "lcpr", "hqr", "prs"}
+        compatible_fields = compatible_fields - {"lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu"}
         legacy_constant = "scheduler" not in state and not schedule.fixed
         if (
             any(saved_config.get(k) != config[k] for k in compatible_fields)
@@ -361,6 +369,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
             or saved_config.get("lcpr", False) != config.get("lcpr", False)
             or saved_config.get("hqr", False) != config.get("hqr", False)
             or saved_config.get("prs", False) != config.get("prs", False)
+            or saved_config.get("qp_lcu", False) != config.get("qp_lcu", False)
             or saved_config.get("ema_decay") != config.get("ema_decay")
             or state["data_sha256"] != data_sha
             or (state["git_commit"] != run["git_commit"] and not legacy_constant)
@@ -420,7 +429,8 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         epoch_seed = config["seed"] + epoch
         seed_all(epoch_seed)
         loader = DataLoader(
-            TrainingCrops(train, manifest.parent, config, epoch, spacings=spacings), batch_size=config["batch_size"],
+            TrainingCrops(train, manifest.parent, config, epoch, spacings=spacings, qp_scenes=qp_scenes),
+            batch_size=config["batch_size"],
             shuffle=True, num_workers=config["workers"], pin_memory=device.type == "cuda",
             generator=torch.Generator().manual_seed(epoch_seed),
         )
