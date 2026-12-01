@@ -124,7 +124,7 @@ class LoopCrowd(nn.Module):
     def __init__(
         self, variant, slots=2, pretrained=False, density=False,
         loop_embedding=False, gradient_checkpointing=False, freeze_backbone_bn=False, depth_screen=False,
-        refinement=None, loop_norm=False, lcsr=False, dqs=False, lcpr=False,
+        refinement=None, loop_norm=False, lcsr=False, dqs=False, lcpr=False, hqr=False,
     ):
         super().__init__()
         self.loops, self.shared = VARIANTS[variant]
@@ -144,6 +144,8 @@ class LoopCrowd(nn.Module):
             raise ValueError("DQS requires the two-slot loop-normalized depth screen without LCSR")
         if type(lcpr) is not bool or (lcpr and (not loop_norm or lcsr or dqs or slots != 2)):
             raise ValueError("LCPR requires the original two-slot loop-normalized depth screen")
+        if type(hqr) is not bool or (hqr and (not loop_norm or lcsr or dqs or lcpr or slots != 2)):
+            raise ValueError("HQR requires the original two-slot loop-normalized depth screen")
         self.shifted = variant.startswith("shifted_")
         self.slots = slots
         if type(slots) is not int or slots < 1:
@@ -195,9 +197,10 @@ class LoopCrowd(nn.Module):
             nn.init.zeros_(self.quality_head.weight)
             nn.init.zeros_(self.quality_head.bias)
         self.coordinate_update = None
-        if lcpr:
+        self.hqr = hqr
+        if lcpr or hqr:
             if self.fuse[0].out_channels != 192 or self.point_offsets.out_channels != 4 or self.stride != 4:
-                raise ValueError("LCPR requires a stride-4, 192-channel decoder with four coordinate channels")
+                raise ValueError("coordinate refinement requires a stride-4, 192-channel decoder with four coordinate channels")
             with torch.random.fork_rng(devices=[]):
                 self.coordinate_update = nn.Conv2d(196, 4, 1)
             nn.init.zeros_(self.coordinate_update.weight)
@@ -245,13 +248,13 @@ class LoopCrowd(nn.Module):
         return {index: names.get(index, f"stage{index + 1}") for index in range(self.loops)}
 
     def forward_depth_stages(self, images, *, diagnostic=False, state_trace=None, channel_trace=None, point_valid=None,
-                             refinement_trace=None, score_trace=None, quality=False, native_geometry=False):
+                             refinement_trace=None, score_trace=None, quality=False, native_geometry=False, hqr_stats=False):
         """Read the midpoint and final state, or every state in one diagnostic forward."""
         stages = self.depth_readout_stages(diagnostic)
         return self(images, depth_stages=stages, state_trace=state_trace, channel_trace=channel_trace,
                     point_valid=point_valid, refinement_trace=refinement_trace, score_trace=score_trace,
                     **({"quality": True} if quality else {}),
-                    **({"native_geometry": True} if native_geometry else {}))
+                    **({"native_geometry": True} if native_geometry else {}), **({"hqr_stats": True} if hqr_stats else {}))
 
     @torch.no_grad()
     def channel_gate_statistics(self):
@@ -269,7 +272,7 @@ class LoopCrowd(nn.Module):
 
     def forward(self, images, *, loop_count=None, trace=None, return_stages=False, channel_trace=None,
                 depth_stages=None, state_trace=None, point_valid=None, refinement_trace=None, score_trace=None,
-                quality=False, native_geometry=False):
+                quality=False, native_geometry=False, hqr_stats=False):
         calls = self.loops if loop_count is None else loop_count
         if type(calls) is not int or not 0 <= calls <= self.loops:
             raise ValueError("loop_count must be an integer inside the model's fixed depth")
@@ -291,7 +294,9 @@ class LoopCrowd(nn.Module):
         if quality and (self.quality_head is None or (depth_stages is not None and self.loops - 1 not in depth_stages)):
             raise ValueError("quality requires a DQS final readout")
         if native_geometry and (self.coordinate_update is None or depth_stages != self.depth_readout_stages(True)):
-            raise ValueError("native geometry requires the four-stage LCPR diagnostic")
+            raise ValueError("native geometry requires a four-stage coordinate diagnostic")
+        if hqr_stats and not self.hqr:
+            raise ValueError("HQR residual statistics require the HQR head")
         readouts = {}
         coordinate_state = None
         p2 = self.p2(images)
@@ -330,7 +335,27 @@ class LoopCrowd(nn.Module):
             if state_trace is not None:
                 state_trace(index, before, tokens)
             selected = depth_stages is not None and index in depth_stages
-            if self.coordinate_update is not None and index >= 1:
+            if self.hqr and (index == 1 or index == 3):
+                features = self._decode_features(p2, tokens)
+                native = self.point_offsets(features)
+                if index == 1:
+                    coordinate_state = native.float().sigmoid()
+                    if selected:
+                        readouts[depth_stages[index]] = dict(logits=self.point_logits(features),
+                                                           offsets=native.sigmoid().unflatten(1, (self.slots, 2)))
+                elif selected or depth_stages is None:
+                    native_fp32, residual, offsets = self._hqr_offsets(features, coordinate_state, native)
+                    prediction = dict(logits=self.point_logits(features), offsets=offsets)
+                    if native_geometry:
+                        prediction["native_offsets"] = native_fp32.sigmoid().unflatten(1, (self.slots, 2))
+                    if hqr_stats:
+                        prediction["hqr_residual"] = residual.detach()
+                    if selected:
+                        readouts[depth_stages[index]] = prediction
+                    else:
+                        return prediction
+                continue
+            if self.coordinate_update is not None and not self.hqr and index >= 1:
                 features = self._decode_features(p2, tokens)
                 coordinate_state, offsets = self._coordinate_step(features, coordinate_state)
                 if selected or (depth_stages is None and index == 3):
@@ -398,6 +423,14 @@ class LoopCrowd(nn.Module):
     def _native_offsets(self, features):
         logits = self.point_offsets(features).unflatten(1, (self.slots, 2))
         return torch.where(torch.isfinite(logits), logits.sigmoid(), float("nan"))
+
+    def _hqr_offsets(self, features, midpoint, native):
+        logits = self.coordinate_update(torch.cat((features, midpoint.to(features.dtype)), dim=1)).float()
+        native = native.float()
+        if not (torch.isfinite(logits).all() & torch.isfinite(native).all() & torch.isfinite(midpoint).all()):
+            raise ValueError("nonfinite HQR coordinate state")
+        residual = .5 * logits.tanh()
+        return native, residual, (native + residual).sigmoid().unflatten(1, (self.slots, 2))
 
     def _decode(self, p2, tokens, *, quality=False):
         features = self._decode_features(p2, tokens)

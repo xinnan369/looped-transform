@@ -69,7 +69,8 @@ def summarize(rows, ranked):
 
 
 def grouped_validation(model, records, directory, config, device, *, staged, boundaries, check, depth_diagnostic=True,
-                       lcsr_ledger=None, qacs_ledger=None, dqs_ledger=None, dqs_metrics=False, lcpr_ledger=None):
+                       lcsr_ledger=None, qacs_ledger=None, dqs_ledger=None, dqs_metrics=False, lcpr_ledger=None,
+                       hqr_ledger=None):
     model.eval()
     stages = ("early", "final") if staged else ("final",)
     depth = config.get("depth_screen", False)
@@ -84,7 +85,10 @@ def grouped_validation(model, records, directory, config, device, *, staged, bou
     if lcpr_ledger is not None and not (config.get("lcpr") and depth and depth_diagnostic
                                         and not (lcsr_ledger or qacs_ledger or dqs_ledger or dqs_metrics)):
         raise ValueError("LCPR ledger requires the four-stage coordinate diagnostic")
-    ledger = lcsr_ledger or qacs_ledger or dqs_ledger or lcpr_ledger
+    if hqr_ledger is not None and not (config.get("hqr") and depth and depth_diagnostic
+                                       and not (lcsr_ledger or qacs_ledger or dqs_ledger or dqs_metrics or lcpr_ledger)):
+        raise ValueError("HQR ledger requires the four-stage native-anchored coordinate diagnostic")
+    ledger = lcsr_ledger or qacs_ledger or dqs_ledger or lcpr_ledger or hqr_ledger
     fused_ranked = [] if dqs_metrics or dqs_ledger is not None else None
     if depth:
         stages = tuple(model.depth_readout_stages(depth_diagnostic).values())
@@ -105,7 +109,7 @@ def grouped_validation(model, records, directory, config, device, *, staged, bou
                     capture = dict(export_identity=True, out_of_frame={})
                     if lcsr_ledger is not None:
                         capture.update(native_final=[], paired_final=[])
-                    if lcpr_ledger is not None:
+                    if lcpr_ledger is not None or hqr_ledger is not None:
                         capture["coordinate_pairs"] = {}
                 if fused_ranked is not None:
                     capture["quality"] = True

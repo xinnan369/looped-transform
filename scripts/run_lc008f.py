@@ -36,7 +36,7 @@ LEDGER = "lcpr_e40_ema"
 DIRECT_FIELDS = {"owner_direct_launch", "owner_review_waiver", "direct_launch_commit"}
 
 
-def authorize(owner, plan, digest, revision, tree, freeze_digest):
+def authorize(owner, plan, digest, revision, tree, freeze_digest, *, label="LCPR"):
     review = owner.get("technical_review")
     if (DIRECT_FIELDS & owner.keys() or owner.get("reviewed_commit") != revision
             or not isinstance(review, str)
@@ -45,7 +45,7 @@ def authorize(owner, plan, digest, revision, tree, freeze_digest):
             or owner.get("freeze_manifest_sha256") != freeze_digest
             or any(owner.get(key) != plan[key] for key in ("recipe_file_sha256", "recipe_sha256", "manifest_sha256",
                                                           "weight_sha256", "initial_sha256"))):
-        raise ValueError("LCPR requires a separate owner record and exact-head technical acceptance")
+        raise ValueError(f"{label} requires a separate owner record and exact-head technical acceptance")
     require_training_authorization(owner, plan, digest, revision, tree)
 
 

@@ -255,7 +255,7 @@ def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None,
                     decoded, cells, q = decoded
                 elif export_identity:
                     decoded, cells = decoded
-                if coordinate_pairs is not None and stage in ("stage3", "final"):
+                if coordinate_pairs is not None and "native_offsets" in output:
                     paired = coordinate_pair(decoded, cells, output, tiles[-1], config["localization_min_score"], model.stride)
                     coordinate_pairs.setdefault(stage, []).append(paired)
                 decoded = decoded.astype(float)
