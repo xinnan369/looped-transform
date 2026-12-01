@@ -1,0 +1,66 @@
+{
+  "base": "366d559c5d33299b52266d2b053ba6c4b11e1d37",
+  "source_commit": "0ac79a76d30c2c9d33df8a05071ede4c45691874",
+  "source_tree": "f70a633351f96c8a60cf04fc93d4cf54bc99d12f",
+  "technical_parent_review": "https://github.com/xinnan369/looped-transform/pull/62#pullrequestreview-6126399744",
+  "status": "COMPLETE",
+  "inputs": {
+    "HQR": "91fa3fd51974681215bf63e523b736c0ef1e08adb9ebd133e21009d35c98c1bf",
+    "HQR-PRS": "5c5bdf4e07c4da31d9681f20298ae140e339db0c1c739edfa84457ba90081fc0",
+    "U768": "3664eec7495f55300b71710bc34d5f0936b645fe2f064fd4c2396c1429be5056"
+  },
+  "files": {
+    "reports/LC-009D/decision.json": "b41d527dcaf7150273a06e8b060377c12474c388ae5894281261a237e771fcf0",
+    "reports/LC-009D/duplicate_groups.csv": "99e62fa1283e959e8300c8c8e40569b06e20b0068c06cb17ae2d133e72ca0a8c",
+    "reports/LC-009D/duplicate_per_image.csv": "06c988236c0ef7c2688d0ec5114fdd65a532ae24d1e1f9bc31d867ef71b14570",
+    "reports/LC-009D/findings.md": "c878a9afdd06887be462b95fe03dd4a4a2ded4a093f57035c5be703ad1f00a2b",
+    "reports/LC-009D/input_audit.json": "c1e92f554700d80b9b22c173bc56c47761a25a48cc0949263c319b0086f9ede0",
+    "reports/LC-009D/next_steps.md": "dfdeaab4b795e2d1de3fdb93d8a57ee51f8684de58a1747511a12882d8d61f34",
+    "reports/LC-009D/oracle_ap.csv": "a0bf2d891901f7a188bb4c3cda467e1fe885036d535ec208e8fb7b4c9d9de032",
+    "reports/LC-009D/oracle_counts.csv": "d86a6f4446c7b8cb382cfef24a2b9c8beda7e49c40a6637dfef6bb0f4aa4dd25",
+    "reports/LC-009D/oracle_per_image.csv": "1c4bd0c2ca3ae2450bb15ef3eda65b5bbee96e6aad9c30b542cf8f8bb177def1",
+    "reports/LC-009D/paired_bootstrap.csv": "9f3ea772ad04a2424656a57853b9f8bcaa5f062d800a4a20b3a2c48e294007de",
+    "reports/LC-009D/protocol.md": "7388700027acb7c2d1e642a6864885690242a8795b8585832986f0b1aae8f803",
+    "reports/LC-009D/retention_groups.csv": "f0b870f199e8d892fc4272204e9dd5f8c4bd72117007436080840fcaa09a38d9",
+    "reports/LC-009D/retention_per_image.csv": "ce6b4a860f0f9661aca1011a22067aa3289afa77f9f4787c7862f10165905eb6",
+    "reports/LC-009D/status.md": "6b016807e5ba6270355cf20d87629df41a5e0e193bf389dfe42bf7ffc635a6f0",
+    "reports/LC-009D/test_results.md": "c598511f018b9e548fd251e62d48363216d6c29d169dd9123d129e2200480b92",
+    "scripts/lc009d_candidate_uniqueness.py": "d9ea681a9a5e865dacb316cf4b34debcdeb3a36c77766c1a8a5a956a91dc1c5d",
+    "tests/test_lc009d_candidate_uniqueness.py": "d0755875ff8b495177b2a921c8a7557967c084361eb4747d809fa4b8de074fde"
+  },
+  "tests": {
+    "py310": {
+      "environment": "WSL Python",
+      "python": "3.10.16",
+      "passed": 7,
+      "skipped": 0,
+      "seconds": 5.39,
+      "log_sha256": "beb75f5af388150238750216a651cd09f27f5d1cb2785e1c159feb74d2ddc31b"
+    },
+    "py311": {
+      "environment": "WSL Python",
+      "python": "3.11.11",
+      "passed": 7,
+      "skipped": 0,
+      "seconds": 5.75,
+      "log_sha256": "e75bcc710c0a70a71622f1273248ccbbdf5429d9d5c02138a499313d97ebe9ea"
+    },
+    "py313": {
+      "environment": "Windows Python",
+      "python": "3.13.2",
+      "passed": 7,
+      "skipped": 0,
+      "seconds": 4.28,
+      "log_sha256": "ebd73923d5b688257d82507b559902c8e194d111a7872932757628f26744ff48"
+    }
+  },
+  "resources": {
+    "gpu_seconds": 0,
+    "device_probes": 0,
+    "real_model_forwards": 0,
+    "checkpoint_replays": 0,
+    "optimizer_updates": 0,
+    "external_download_bytes": 0,
+    "new_dependencies": 0
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "status": "COMPLETE / READY_FOR_REVIEW",
+  "checks": {
+    "nap": true,
+    "paired_lower": true,
+    "mae": true,
+    "rmse": true,
+    "fp": true,
+    "fn": false,
+    "high_fn": false
+  },
+  "thresholds": {
+    "nap": 0.353256598881246,
+    "lower": 0.0,
+    "mae": 18.75,
+    "rmse": 23.720244518132606,
+    "fp": 1804,
+    "fn": 1196,
+    "high_fn": 712
+  },
+  "scientific_decision": "UNIQUENESS_OPPORTUNITY_INSUFFICIENT / STOP_LCU_PROPOSAL",
+  "observed": {
+    "nap": 0.3608615704475592,
+    "paired_lower": 0.012060873487893427,
+    "overall": {
+      "model": "HQR_GT_FILTERED_ORACLE_A",
+      "density_group": "all",
+      "images": 40,
+      "mae": 13.65,
+      "rmse": 20.068632240389476,
+      "predicted": 4103,
+      "gt": 4295,
+      "signed_count_error": -192,
+      "tp": 3098,
+      "fp": 1005,
+      "fn": 1197,
+      "background": 326,
+      "same_tile_fp": 673,
+      "cross_tile_fp": 6
+    },
+    "high_fn": 713
+  },
+  "late_window_oracle_nap": "NOT_COMPUTABLE",
+  "next_execution": "STOP",
+  "oracle_b": {
+    "all": {
+      "lost": 143,
+      "same_id_geometric_owned_cutoff": 138,
+      "overlaps_nearby_raw_duplicate": 138,
+      "lost_with_final_owned_candidate": 20
+    },
+    "low": {
+      "lost": 15,
+      "same_id_geometric_owned_cutoff": 15,
+      "overlaps_nearby_raw_duplicate": 15,
+      "lost_with_final_owned_candidate": 1
+    },
+    "mid": {
+      "lost": 46,
+      "same_id_geometric_owned_cutoff": 45,
+      "overlaps_nearby_raw_duplicate": 45,
+      "lost_with_final_owned_candidate": 8
+    },
+    "high": {
+      "lost": 82,
+      "same_id_geometric_owned_cutoff": 78,
+      "overlaps_nearby_raw_duplicate": 78,
+      "lost_with_final_owned_candidate": 11
+    }
+  }
+}
