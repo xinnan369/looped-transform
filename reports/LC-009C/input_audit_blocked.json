@@ -1,0 +1,73 @@
+{
+  "status": "BLOCKED",
+  "blocked_arms": [
+    "HQR-PRS"
+  ],
+  "inputs": {
+    "HQR": {
+      "issue_sha256": "91fa3fd51974681215bf63e523b736c0ef1e08adb9ebd133e21009d35c98c1bf",
+      "issue_digest_characters": 64,
+      "repository": {
+        "sha256": "91fa3fd51974681215bf63e523b736c0ef1e08adb9ebd133e21009d35c98c1bf",
+        "bytes": 7577
+      },
+      "native": {
+        "sha256": "91fa3fd51974681215bf63e523b736c0ef1e08adb9ebd133e21009d35c98c1bf",
+        "bytes": 7577
+      },
+      "archive_seal": {
+        "sha256": "91fa3fd51974681215bf63e523b736c0ef1e08adb9ebd133e21009d35c98c1bf",
+        "bytes": 7577
+      },
+      "status": "INDEX_BOUND",
+      "reasons": []
+    },
+    "HQR-PRS": {
+      "issue_sha256": "5c5bdf4e07c4da31d9681f20298ae140e339db0c1c739edfa90081fc0",
+      "issue_digest_characters": 57,
+      "repository": {
+        "sha256": "5c5bdf4e07c4da31d9681f20298ae140e339db0c1c739edfa84457ba90081fc0",
+        "bytes": 7578
+      },
+      "native": {
+        "sha256": "5c5bdf4e07c4da31d9681f20298ae140e339db0c1c739edfa84457ba90081fc0",
+        "bytes": 7578
+      },
+      "archive_seal": {
+        "sha256": "5c5bdf4e07c4da31d9681f20298ae140e339db0c1c739edfa84457ba90081fc0",
+        "bytes": 7578
+      },
+      "status": "BLOCKED",
+      "reasons": [
+        "INVALID_ISSUE_SHA256",
+        "REPOSITORY_SHA256_MISMATCH",
+        "NATIVE_SHA256_MISMATCH"
+      ]
+    },
+    "U768": {
+      "issue_sha256": "3664eec7495f55300b71710bc34d5f0936b645fe2f064fd4c2396c1429be5056",
+      "issue_digest_characters": 64,
+      "repository": {
+        "sha256": "3664eec7495f55300b71710bc34d5f0936b645fe2f064fd4c2396c1429be5056",
+        "bytes": 20032
+      },
+      "native": {
+        "sha256": "3664eec7495f55300b71710bc34d5f0936b645fe2f064fd4c2396c1429be5056",
+        "bytes": 20032
+      },
+      "status": "INDEX_BOUND",
+      "reasons": []
+    }
+  },
+  "candidate_arrays_loaded": 0,
+  "elapsed_seconds": 0.03269836200000498,
+  "resources": {
+    "gpu_seconds": 0,
+    "device_probes": 0,
+    "real_model_forwards": 0,
+    "checkpoint_replays": 0,
+    "optimizer_updates": 0,
+    "external_download_bytes": 0,
+    "new_dependencies": 0
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "base": "c524bbe62e3b07e946d1c3b375cb37567fb6f18f",
+  "source_commit": "53dca4dcff117177af2d3cc91585267b21f0e097",
+  "source_tree": "eaba34745f5df62bc820f3fbd9328e8e91b08819",
+  "status": "COMPLETE",
+  "original_block": "951e5f074cb743865d4a262724dd3996301249ce",
+  "binding_review": "https://github.com/xinnan369/looped-transform/pull/62#pullrequestreview-6125857848",
+  "inputs": {
+    "HQR": "91fa3fd51974681215bf63e523b736c0ef1e08adb9ebd133e21009d35c98c1bf",
+    "HQR-PRS": "5c5bdf4e07c4da31d9681f20298ae140e339db0c1c739edfa84457ba90081fc0",
+    "U768": "3664eec7495f55300b71710bc34d5f0936b645fe2f064fd4c2396c1429be5056"
+  },
+  "files": {
+    "reports/LC-009C/decision.json": "8048b7b1978dab8d96e6c4d4069f6e812ec16976624a9aaa0d408753bf437d1c",
+    "reports/LC-009C/e40_ap.csv": "8b9d87c15f6a205b09fd1b52175cda060abd7643e0147551eff924fea70179aa",
+    "reports/LC-009C/e40_counts.csv": "5de1bd6475faab26254262f713eac16f8bbf461fd211c4ac061d17db33df60fb",
+    "reports/LC-009C/e40_deficits.csv": "2e097110d8d9f58fe08957cf01da39d5588eea507baed9961426e2795ccad8b6",
+    "reports/LC-009C/e40_score_profiles.csv": "6f3c026717c02e39538374552bf32b8efea1b7fa83b50f35152719caeef11862",
+    "reports/LC-009C/findings.md": "1610f6fcdc14fea121ff63bdf841bccecdef537148c49a06b2db8e1214c4a085",
+    "reports/LC-009C/input_audit.json": "c3f5d28c912ca0bf674f80ae7a4f794683f788d48dfd0be930f233254887c2ff",
+    "reports/LC-009C/input_audit_blocked.json": "715421dc12740e0e6ed532083037becc934dd107582c4dd7853bc18e71695939",
+    "reports/LC-009C/late_count_window.csv": "464dd67d3cd2390e28193626fc6303cd22af60a5bf2259743115961ffec6d44c",
+    "reports/LC-009C/next_steps.md": "2d0b16155accc54e9367f301083033f7a966a83a4c3f21c260605000b2257c66",
+    "reports/LC-009C/paired_bootstrap.csv": "1fbf46fa9df16ed394cff56b2282bc375ff7a2b0a6a3fe291ae8025223e1f173",
+    "reports/LC-009C/per_image.csv": "dc94fb23fa8723ca1e492afc5967d7b5e7baef443c32b611c71e52731868ea81",
+    "reports/LC-009C/protocol.md": "bd221dbc1bc503e9ab1ae4c3ed72f85dbf486076cd28ffc2ad7434e7711928a4",
+    "reports/LC-009C/status.md": "6bd33884f4ede7b68cbcdd3c651a8549fbcf2e07170511a3b4b334325d8d8da8",
+    "reports/LC-009C/test_results.md": "7f9ab813cd17c243818311726f7de0d1399ce9845ec3921b9e801c79ffc7521e",
+    "scripts/lc009c_density_complementarity.py": "335f5e0967929f5ea5037b5436c9d354af10250f970247543e4517839729f9f2",
+    "scripts/lc009c_input_audit.py": "969b7769d589ffb8f957ecd33582e754d0794aefb7e2dc1553418810f4cc63a7",
+    "tests/test_lc009c_density_complementarity.py": "8db5e4cbd079a350e93cd8402fb06878161d8099615b79c8df64fce354966927",
+    "tests/test_lc009c_input_audit.py": "7e5db73e37fd893ba22efa2e792a46d4a5c8c88450cce8ee4065b4af23a0b579"
+  },
+  "tests": {
+    "py310": {
+      "environment": "WSL Python",
+      "python": "3.10.16",
+      "passed": 9,
+      "skipped": 0,
+      "seconds": 4.88,
+      "log_sha256": "d1e468dc9f7a0772b015f1bdcfe65992bb9ae422a2163759ed858bd15133a9a3"
+    },
+    "py311": {
+      "environment": "WSL Python",
+      "python": "3.11.11",
+      "passed": 9,
+      "skipped": 0,
+      "seconds": 5.16,
+      "log_sha256": "5007d714fd190bf275fcab20bfbba6a00f78b6111f03da596c0efd86864a479e"
+    },
+    "py313": {
+      "environment": "Windows Python",
+      "python": "3.13.2",
+      "passed": 9,
+      "skipped": 0,
+      "seconds": 4.66,
+      "log_sha256": "3bd1743f445ddd148325f0040e9988eb4f99f74d35e18ce3a3333111a746f565"
+    }
+  },
+  "resources": {
+    "gpu_seconds": 0,
+    "device_probes": 0,
+    "real_model_forwards": 0,
+    "checkpoint_replays": 0,
+    "optimizer_updates": 0,
+    "external_download_bytes": 0,
+    "new_dependencies": 0
+  }
+}
