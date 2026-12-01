@@ -1,0 +1,109 @@
+{
+  "issue": 59,
+  "parent": "a28cbd8d37fdaae22939ae49f9a92f82003eae3a",
+  "parent_review": 6123652282,
+  "scope": "LC009B_one_fresh_seed42_HQR_PRS_GPU_training",
+  "order": {
+    "42": [
+      "S4-shift-768-LN-HQR-PRS"
+    ]
+  },
+  "arms": {
+    "S4-shift-768-LN-HQR-PRS": {
+      "variant": "shifted_shared_4"
+    }
+  },
+  "recipe_file_sha256": "23eaeb7dff04e82644e902310ceae1a07b80045276287ba15887d247c4ebb586",
+  "recipe_sha256": "084f3d81fb5a499d54a3f0717545daa1f35039b4cd64feff0e3a47249873deeb",
+  "initial_sha256": "081beff655543a9eb96ad9a55139262d7bf7dc35ff58e22a85d59eafca7eeb6e",
+  "manifest_sha256": "de60892266c08bce96a3ea07e884c86eec8d05e0a9d31c0949bcff9e925fe482",
+  "weight_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+  "accepted_audit_sha256": "d97d6b2f91cee932235b1ca17da9cb4586c90ae942dee45d67aec72f7937259d",
+  "headroom_bytes": 4294967296,
+  "limits_if_approved": {
+    "runs": 1,
+    "epochs_per_run": 40,
+    "updates_per_epoch": 180,
+    "total_updates": 7200,
+    "gpu_seconds": 1800,
+    "retries": 0,
+    "external_download_bytes": 0,
+    "disposable_gpu_updates": 0
+  },
+  "decision": {
+    "analysis_epochs": [
+      36,
+      37,
+      38,
+      39,
+      40
+    ],
+    "loss_reference_epochs": [
+      31,
+      32,
+      33,
+      34,
+      35
+    ],
+    "u768_mae_max": 18.5852,
+    "s768_mae_max": 19.109,
+    "u768_nap": 0.3512938785239617,
+    "late_mae_sample_cv_max": 0.1,
+    "absolute_relative_final_loss_change_max": 0.03,
+    "rmse_ratio": 1,
+    "fp_ratio": 1,
+    "fn_ratio": 1,
+    "u768_rmse": 25.973794355869085,
+    "u768_fp": 1730.0,
+    "u768_fn": 1224.8,
+    "raw_mae_strict_max": 18.915,
+    "raw_nap_strict_min": 0.3512938785239617,
+    "u768_mae_cv": 0.04555234370687862,
+    "u768_absolute_loss_drift": 0.0497346253097393,
+    "hqr_mae_max": 18.155,
+    "hqr_rmse_max": 23.222588272729265
+  },
+  "references": {
+    "S768-LN": {
+      "directory": "/home/xinnan/loopcrowd-lc008a-run.LADCzY/replay/S768-LN",
+      "index": "reports/LC-008A/results/replay/S768-LN/parity.json",
+      "sha256": "3277ca3b6db15f6f9f5065b56a6dea57155c9a9bd00910a1c98db4eba9bcfd5c"
+    },
+    "U768": {
+      "directory": "/home/xinnan/loopcrowd-lc008a-run.LADCzY/replay/U768",
+      "index": "reports/LC-008A/results/replay/U768/parity.json",
+      "sha256": "3664eec7495f55300b71710bc34d5f0936b645fe2f064fd4c2396c1429be5056"
+    },
+    "LCSR": {
+      "directory": "/home/xinnan/loopcrowd-lc008b2-run.FYqlLo/result/run/train/42/S4-shift-768-LN-LCSR/lcsr_e40_ema",
+      "index": "reports/LC-008B2/training_results/e40_image_index.jsonl",
+      "sha256": "d03ec7ddcfcc7510a93d175d8a367ba7df065a62fde06f69ed7c271c0d3fc59d"
+    },
+    "S768": {
+      "directory": "/home/xinnan/loopcrowd-lc008a-run.LADCzY/replay/S768",
+      "index": "reports/LC-008A/results/replay/S768/parity.json",
+      "sha256": "994f03c253765919701e2a3a36b88adcbce2a59cb6f7bd392a1c8d05bc5af116"
+    },
+    "QACS": {
+      "directory": "/home/xinnan/loopcrowd-lc008c-run.PpEhw2/result/run/train/42/S4-shift-768-LN-QACS/qacs_e40_ema",
+      "index": "reports/LC-008C/training_results/e40_image_index.jsonl",
+      "sha256": "06e5cde9f04ccb79df5f71481a28a167442a2a8136cc9f58c5a8f702896a5520"
+    },
+    "DQS": {
+      "sha256": "81d4191f6e18a39dfc922a949e2f1fda8c427cfb3e00e834ed299d721a42e145",
+      "directory": "/home/xinnan/loopcrowd-lc008e-run.iN4qzE/result/run/train/42/S4-shift-768-LN-DQS/dqs_e40_ema",
+      "index": "reports/LC-008E/training_results/e40_image_index.jsonl"
+    },
+    "LCPR": {
+      "directory": "/home/xinnan/loopcrowd-lc008f-run.qZWWV1/result/run/train/42/S4-shift-768-LN-LCPR/lcpr_e40_ema",
+      "sha256": "487fc7791edd8aea3a84f38f7ef11e86c48ff4e1686c73cc2e0ced10a7e8ae68",
+      "index": "reports/LC-008F/training_results/e40_image_index.jsonl"
+    },
+    "HQR": {
+      "directory": "/home/xinnan/loopcrowd-lc009a-run.50ibIf/result/run/train/42/S4-shift-768-LN-HQR/hqr_e40_ema",
+      "index": "reports/LC-009A/training_results/e40_image_index.jsonl",
+      "sha256": "91fa3fd51974681215bf63e523b736c0ef1e08adb9ebd133e21009d35c98c1bf"
+    }
+  },
+  "spacing_sha256": "29471dec54f6f9936927e3e5364ef3a5ba5af85e9812d59be31c4d6b3c389ba0"
+}

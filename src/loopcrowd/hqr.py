@@ -3,6 +3,7 @@
 import torch
 from torch.nn import functional as F
 
+from .prs import sort_loss
 from .targets import dqs_targets
 
 
@@ -27,7 +28,7 @@ def ranking_masks(early, final, target):
     return positive, eligible, selected, k
 
 
-def rank_loss(early, final, target, diagnostics=None):
+def rank_loss(early, final, target, diagnostics=None, *, prs=False):
     z = final["logits"].float().flatten(1)
     positive, eligible, selected, k = ranking_masks(early["logits"], final["logits"], target)
     q = dqs_targets(final["offsets"], target, positive.reshape_as(target["labels"])).flatten(1)
@@ -48,4 +49,8 @@ def rank_loss(early, final, target, diagnostics=None):
                                hqr_weighted_positive_logit=((torch.where(positive, z, 0.) * w).sum(1) / norm).mean(),
                                hqr_background_logit=center.mean(),
                                hqr_residual_abs_mean=final["hqr_residual"].abs().mean())
+    if prs:
+        positive_indices = positive.flatten().nonzero().flatten()
+        return loss, sort_loss(z.flatten().index_select(0, positive_indices),
+                               q.flatten().index_select(0, positive_indices), diagnostics)
     return loss

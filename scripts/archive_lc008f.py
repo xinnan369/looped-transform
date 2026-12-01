@@ -102,7 +102,7 @@ def compare_geometry(images, stages=("stage3", "final")):
 
 
 def native_diagnostic(path, files, history, official, plan, manifest, output, *, candidate="LCPR",
-                      pair_stages=("stage3", "final"), extra_oracles=()):
+                      pair_stages=("stage3", "final"), extra_oracles=(), per_image_metrics=False):
     records, tertiles = data_inputs(manifest, read_json(REPLAY_SCREEN))
     cohort = cohort_geometry(records, tertiles)
     rows, images, pairs, pair_rows = defaultdict(list), [], [], []
@@ -135,6 +135,8 @@ def native_diagnostic(path, files, history, official, plan, manifest, output, *,
                         ("e40_early_retention", rows["early_retention"]), ("e40_geometry_per_image", pair_rows),
                         ("e40_geometry_bootstrap", list(compare_geometry(pairs, pair_stages)))):
         write_csv(output / f"{name}.csv", table)
+    if per_image_metrics:
+        write_csv(output / "e40_candidate_image_metrics.csv", rows["image_metrics"])
     models, missing = historical_models(plan, cohort, images, candidate=candidate)
     prior = Path("reports/LC-008D/oracle_decomposition.csv")
     dqs = Path("reports/LC-008E/training_results/e40_nested_oracle.csv")
