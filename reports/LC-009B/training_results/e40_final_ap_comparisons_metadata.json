@@ -1,0 +1,7 @@
+{
+  "seed": 2000,
+  "draws": 2000,
+  "unit": "paired validation image cluster",
+  "prs_index_sha256": "5c5bdf4e07c4da31d9681f20298ae140e339db0c1c739edfa84457ba90081fc0",
+  "unavailable": {}
+}

@@ -1,7 +1,5 @@
 # LC-009B status
 
-**CPU_READY_FOR_REVIEW / GPU_NOT_RUN**
+**TRAINING_COMPLETE / JOINT_GATE_FAIL / READY_FOR_REVIEW / STOP.** The RTX 3090 run completed 40 epochs and 7,200 updates in 16m02s. E36–40 EMA final MAE was 18.495 and raw p-only nAP was 0.346429.
 
-LC-009B adds positive-positive sorting to HQR as an opt-in training term. CPU tests and clean WSL preflight passed. The exact model initialization is `081beff655543a9eb96ad9a55139262d7bf7dc35ff58e22a85d59eafca7eeb6e`. The 95 model state tensors, 65 AdamW and FP32 EMA parameter tensors, and 30 live BN buffers match the HQR initialization. The eight retained comparison cohorts have verified 40-file ledgers. The projected resource use is 1,669 s in the proposed 1,800 s envelope.
-
-The next stage is technical review of the exact draft head. Before any GPU operation, verify the GitHub review and its reviewed SHA against that head and use the project owner's exact-scope record for Issue #59. The record binds that review URL, commit and tree, recipe, manifest, weight, initialization, limits and freeze manifest. The parent HQR result already ended at STOP. [Issue #59](https://github.com/xinnan369/looped-transform/issues/59) · [Frozen protocol](protocol.md)
+Execution commit `de9246a763a72dc928eb0feaafac67c2026d0507`. The attempt is closed according to the frozen protocol. [Training report](training_results.md) · [Evidence](training_results/evidence.json)
