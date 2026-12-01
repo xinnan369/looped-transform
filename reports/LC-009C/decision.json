@@ -1,0 +1,15 @@
+{
+  "status": "BLOCKED",
+  "reason": "HQR-PRS E40 index digest supplied in Issue #61 has 57 characters and differs from the retained and published index SHA-256.",
+  "scientific_decision": "NOT_EVALUATED",
+  "diagnostic_checks": {
+    "A": null,
+    "B": null,
+    "C": null,
+    "D": null
+  },
+  "e40_splice": "NOT_RUN",
+  "late_count_splice": "NOT_RUN",
+  "late_window_mixed_ap_nap": "NOT_COMPUTABLE",
+  "next_execution": "AWAIT_CORRECTED_FROZEN_INPUT"
+}

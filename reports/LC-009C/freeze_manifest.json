@@ -1,0 +1,33 @@
+{
+  "base": "c524bbe62e3b07e946d1c3b375cb37567fb6f18f",
+  "source_commit": "56000df8266c4d00261e7a3a5035128c50ed2095",
+  "source_tree": "41dd73e39ec7b4d91527e8ebe7dfe7427322b32a",
+  "technical_parent_review": 6124875261,
+  "status": "BLOCKED",
+  "scope": "input audit only",
+  "files": {
+    "reports/LC-009C/decision.json": "aea6220bb9c7b960cdc20261176418b5770c109ed42609c27f3dc0c2bb76cb22",
+    "reports/LC-009C/findings.md": "423c8e8483b3b51366c14faff8588061d1a8b9ba6dc43cb52ee296c6e6d7395c",
+    "reports/LC-009C/input_audit.json": "715421dc12740e0e6ed532083037becc934dd107582c4dd7853bc18e71695939",
+    "reports/LC-009C/next_steps.md": "4978d74527e69846b28f61f1d56e60cc3f7220145bacffd390b5f8f9079be1c3",
+    "reports/LC-009C/protocol.md": "fea67db1458bea8e5425d8d609b160fe3ba976fc6701fbc56f8029e1479a032b",
+    "reports/LC-009C/status.md": "065fd7f4d2584e3d392858e83d879e47e56e5ae724d0aa1d95c6280474781535",
+    "reports/LC-009C/test_results.md": "0006a4d474ed3143b65a3e9d87e0befe0aa90764bd28e20d5d17233e1bcddabc",
+    "scripts/lc009c_input_audit.py": "e1977c744b4f821aec6a7217ef259978a8577fef194d068a2611ccbb66a56182",
+    "tests/test_lc009c_input_audit.py": "7e5db73e37fd893ba22efa2e792a46d4a5c8c88450cce8ee4065b4af23a0b579"
+  },
+  "inputs": {
+    "HQR": "91fa3fd51974681215bf63e523b736c0ef1e08adb9ebd133e21009d35c98c1bf",
+    "HQR-PRS": "5c5bdf4e07c4da31d9681f20298ae140e339db0c1c739edfa90081fc0",
+    "U768": "3664eec7495f55300b71710bc34d5f0936b645fe2f064fd4c2396c1429be5056"
+  },
+  "resources": {
+    "gpu_seconds": 0,
+    "device_probes": 0,
+    "real_model_forwards": 0,
+    "checkpoint_replays": 0,
+    "optimizer_updates": 0,
+    "external_download_bytes": 0,
+    "new_dependencies": 0
+  }
+}
