@@ -32,15 +32,17 @@ def views_from_union(pair, ids, valid, owned, floor, cutoff):
 
 class LCSRLedger:
     schema = SCHEMA
+    ema_step = EMA_STEP
+    epoch = EPOCH
 
     def __init__(self, directory, records, run, step):
-        if step != EMA_STEP:
-            raise ValueError("LCSR diagnostic requires EMA step 7200")
+        if step != self.ema_step:
+            raise ValueError(f"diagnostic requires EMA step {self.ema_step}")
         directory.mkdir()
         self.directory = directory
         self.expected = [row.image_id for row in records]
         self.items = []
-        self.metadata = {"schema": self.schema, "epoch": EPOCH, "policy": "ema", "ema_step": step,
+        self.metadata = {"schema": self.schema, "epoch": self.epoch, "policy": "ema", "ema_step": step,
                          "code_commit": run["git_commit"], "config_sha256": run["config_sha256"],
                          "manifest_sha256": run["data"]["sha256"], "ordered_image_ids": self.expected}
         self.status("collecting")
@@ -104,7 +106,7 @@ class LCSRLedger:
         return evidence_ref(path)
 
     def seal(self, checkpoint_path, epoch, step, history_ref):
-        if epoch != EPOCH or step != EMA_STEP:
+        if epoch != self.epoch or step != self.ema_step:
             raise ValueError("LCSR ledger checkpoint epoch or EMA step differs")
         index = self.directory / "images.jsonl"
         if (len(self.items) != len(self.expected) or evidence_ref(index) != history_ref
@@ -177,3 +179,19 @@ class HQRLedger(LCPRLedger):
     schema = HQR_SCHEMA
     pair_stages = {"final"}
     additional_fields = ("native_logits", "residual_logits", "refined_offsets")
+
+
+class PairedLedger:
+    def __init__(self, directory, records, run, step, *, epoch):
+        if epoch not in (40, 160):
+            raise ValueError("LC-009G capture is restricted to E40 and E160")
+        self.epoch, self.ema_step = epoch, epoch * 45
+        super().__init__(directory, records, run, step)
+
+
+class PairedHQRLedger(PairedLedger, HQRLedger):
+    pass
+
+
+class PairedNativeLedger(PairedLedger, QACSLedger):
+    pass
