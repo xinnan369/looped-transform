@@ -1,0 +1,9 @@
+# LC-009F QPR objective
+
+QPR adds one training-only positive floor loss to the original QP-LCU objective. At loop three, the existing fusion and point heads read native stage-3 logits and offsets from the same backbone and loop state. The read operates with gradients disabled and the ambient autocast weight cache disabled temporarily. A finally block restores the original cache state. Normal stage-2 and final readouts, HQR coordinate refinement, parameters and inference remain on their original paths.
+
+Use the existing packed assigned positive identities, DQS training GT spacing and conservative full-image QP-LCU index. Stage-3 native and final refined offsets decode in FP32 and evaluate strict normalized distance in FP64. The final candidate must be in-frame and under .50 with exactly one feasible GT, its original assigned GT. Original overflow, coincident and outside-crop heads participate in ambiguity checks.
+
+The retained case uses a geometrically usable, uniquely assigned stage-3 candidate above p=.30 with all of its strict distance-tier hits preserved at final. Its floor is the detached stage-3 logit. The recovery case uses an in-frame stage-3 candidate at or below p=.30 and both strictly improved normalized distance and additional strict tier hits at final. Its floor is log(.30/.70). QPR averages half the squared positive part of the floor minus final logit over eligible anchors in each crop, then averages over all crops. Empty crops contribute a connected zero. The 0.02 term acts directly on violating final positive logits. Shared features can affect other predictions.
+
+The training stage-3 decoder adds compute. It reuses the same model weights and adds zero inference reads or parameters. The archived QP-LCU outcome and earlier STOP decisions remain in force. [Issue #67](https://github.com/xinnan369/looped-transform/issues/67)

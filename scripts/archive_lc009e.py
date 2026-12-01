@@ -81,7 +81,7 @@ def references():
             (hqr_record("e40_nested_oracle.csv"),prs_record("e40_nested_oracle.csv")))
 
 
-def qp_reduction(path,files,cohort,*, taxonomy):
+def qp_reduction(path,files,cohort,*, taxonomy,name=NAME):
     buffers=defaultdict(list)
     ranks=defaultdict(list)
     image_taxa, transitions = [], []
@@ -95,7 +95,7 @@ def qp_reduction(path,files,cohort,*, taxonomy):
         spacing=point_spacing(points)
         stages={s:stage_view(points,data,s,spacing) for s in STAGES}
         pools={s:{p:pool_view(points,stages[s],p) for p in POOLS} for s in STAGES}
-        label=dict(model=NAME,image_id=image,density_group=group)
+        label=dict(model=name,image_id=image,density_group=group)
         raw={s:pools[s]["raw"] for s in STAGES}
         for pool in POOLS:
             views={s:pools[s][pool] for s in STAGES}
@@ -109,27 +109,28 @@ def qp_reduction(path,files,cohort,*, taxonomy):
                 for tier,delta in enumerate(TIERS[:-1]):
                     row=retention_row(points,spacing,stages,views,tier,pool,raw)
                     transitions.append(label|dict(pool=pool,delta=delta)|row)
-    return ranks,image_taxa,taxonomy_groups(NAME,buffers),transitions
+    return ranks,image_taxa,taxonomy_groups(name,buffers),transitions
 
 
-def paired_final(arms):
+def paired_final(arms,candidate=NAME):
     for group in GROUPS:
         ranks={name:[r for g,r in ranks["final","raw"] if group in ("all",g)] for name,ranks in arms.items()}
-        samples=draw_indices(len(ranks[NAME]))
+        samples=draw_indices(len(ranks[candidate]))
         values={name:bootstrap_ap(rows,samples) for name,rows in ranks.items()}
         for name,rows in ranks.items():
             np.testing.assert_allclose(values[name][0],pooled(rows),rtol=0,atol=1e-12)
         for name,array in values.items():
-            if name != NAME:
-                for delta,outcome in zip(TIERS,intervals(values[NAME]-array),strict=True):
-                    yield dict(model=NAME,reference=name,density_group=group,delta=delta)|outcome
+            if name != candidate:
+                for delta,outcome in zip(TIERS,intervals(values[candidate]-array),strict=True):
+                    yield dict(model=candidate,reference=name,density_group=group,delta=delta)|outcome
 
 
-def diagnostic(path,files,history,official,plan,manifest,output,**options):
+def diagnostic(path,files,history,official,plan,manifest,output,*,extra_groups=None,**options):
     missing=native_profiles(path,files,history,official,plan,manifest,output,**options)
     records,tertiles=data_inputs(manifest,read_json(REPLAY_SCREEN))
     cohort=cohort_geometry(records,tertiles)
-    candidate,taxa,groups,transitions=qp_reduction(path,files,cohort,taxonomy=True)
+    label=options["candidate"]
+    candidate,taxa,groups,transitions=qp_reduction(path,files,cohort,taxonomy=True,name=label)
     retention=summarize_retention(transitions)
     previous=Path("reports/LC-009D")
     frozen=read_json(previous/"freeze_manifest.json")["files"]
@@ -137,15 +138,17 @@ def diagnostic(path,files,history,official,plan,manifest,output,**options):
         source=previous/f"{name}.csv"
         require_file(source,frozen[source.as_posix()])
         known=[r for r in read_csv(source) if r["model"] not in missing]
+        if extra_groups is not None:
+            known += extra_groups(name,missing)
         write_csv(output/f"e40_qp_{name}.csv",new+known)
     write_csv(output/"e40_qp_duplicate_per_image.csv",taxa)
     write_csv(output/"e40_qp_retention_per_image.csv",transitions)
-    arms={NAME:candidate}
-    for name in ("HQR","U768","HQR-PRS"):
-        if name not in missing:
+    arms={label:candidate}
+    for name in ("HQR","U768","HQR-PRS","QP-LCU"):
+        if name in plan["references"] and name not in missing:
             directory,specs=historical_candidate_files(plan["references"][name],list(cohort))
             arms[name]=qp_reduction(directory,specs,cohort,taxonomy=False)[0]
-    write_csv(output/"e40_qp_paired_final_raw_ap.csv",list(paired_final(arms)))
+    write_csv(output/"e40_qp_paired_final_raw_ap.csv",list(paired_final(arms,label)))
     return missing
 
 
