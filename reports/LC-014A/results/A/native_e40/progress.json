@@ -1,0 +1,51 @@
+{
+  "schema": "lc014a-sha-e40-native-v1",
+  "epoch": 40,
+  "policy": "ema",
+  "ema_step": 5400,
+  "code_commit": "0cf30124a485f0ae2067511c7b34b97080aeded9",
+  "config_sha256": "93447e507e5d56774325582919aea1fdb1e5760bdbd6510daa0ed98dbd9a81b2",
+  "manifest_sha256": "e026bb299a54f28b85c245e707f952361684b5bb0db9e50f031679950f641316",
+  "ordered_image_ids": [
+    "train/IMG_115",
+    "train/IMG_121",
+    "train/IMG_134",
+    "train/IMG_139",
+    "train/IMG_148",
+    "train/IMG_152",
+    "train/IMG_161",
+    "train/IMG_170",
+    "train/IMG_180",
+    "train/IMG_183",
+    "train/IMG_186",
+    "train/IMG_187",
+    "train/IMG_189",
+    "train/IMG_19",
+    "train/IMG_205",
+    "train/IMG_207",
+    "train/IMG_208",
+    "train/IMG_219",
+    "train/IMG_220",
+    "train/IMG_229",
+    "train/IMG_24",
+    "train/IMG_256",
+    "train/IMG_28",
+    "train/IMG_283",
+    "train/IMG_288",
+    "train/IMG_36",
+    "train/IMG_70",
+    "train/IMG_85",
+    "train/IMG_9",
+    "train/IMG_97"
+  ],
+  "status": "complete",
+  "collected_images": 30,
+  "image_index": {
+    "sha256": "b619157e3c84561c5763517b7f91bbc5b6887fcc6dc523bbae45c41dd84b7eda",
+    "bytes": 5716
+  },
+  "checkpoint": {
+    "sha256": "7a41497bd16904d2cc2703f1f1f18d0d9c66f445a910adfbffd2c76e29095026",
+    "bytes": 26401015
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "commit": "0cf30124a485f0ae2067511c7b34b97080aeded9",
+  "freeze_sha256": "f6aac5918f6b59d357e67a806956705684f31dd0c1bd1aa1a60960a6a1c4f69a",
+  "directive": "https://github.com/xinnan369/looped-transform/issues/78#issuecomment-7350942233",
+  "review_after_training": true,
+  "downloads": 0,
+  "gpu_free_at_start": 24436015104,
+  "gpu_total": 25769279488
+}
