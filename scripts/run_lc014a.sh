@@ -16,5 +16,15 @@ if [[ -n "$apps" ]]; then
     printf 'GPU already has compute processes: %s\n' "$apps"
     exit 1
 fi
-"$HOME/.venvs/sigma-r1-cu121/bin/python" -u -m scripts.run_lc014a \
-    --manifest "$HOME/loopcrowd-lc002/shanghaitech_a.jsonl" --output "$run/results" --revision "$revision"
+python="$HOME/.venvs/sigma-r1-cu121/bin/python"
+status=0
+"$python" -u -m scripts.run_lc014a --manifest "$HOME/loopcrowd-lc002/shanghaitech_a.jsonl" \
+    --output "$run/results" --revision "$revision" || status=$?
+date --iso-8601=seconds > "$run/ended_at.txt"
+printf '%s\n' "$status" > "$run/exit.status"
+trap - EXIT
+archive_status=0
+CUDA_VISIBLE_DEVICES=-1 "$python" -u -m scripts.archive_lc014a --run "$run" --output "$run/archive" \
+    > "$run/archive.log" 2>&1 || archive_status=$?
+printf '%s\n' "$archive_status" > "$run/archive-exit.status"
+exit "$status"
