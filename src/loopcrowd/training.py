@@ -11,7 +11,7 @@ from torch.utils.data import DataLoader
 
 from .accuracy_diagnosis import density
 from .calibration import count_match_metrics, json_digest, summarize_counts
-from .data import TrainingCrops, load_rgb, training_spacings
+from .data import TrainingCrops, load_rgb, photometric_enabled, training_spacings
 from .diagnostics import LoopStatistics
 from .ema import ParameterEMA, preserve_training_context
 from .experiment import (
@@ -23,7 +23,7 @@ from .inference import autocast, predict_image, predict_image_stages
 from .grouped_validation import grouped_validation
 from .lcsr_diagnostic import (
     EPOCH as LEDGER_EPOCH, DQSLedger, HQRLedger, LCPRLedger, LCSRLedger, PairedHQRLedger,
-    PairedNativeLedger, QACSLedger, capture_due,
+    PairedNativeLedger, QACSLedger, SHADevelopmentLedger, capture_due,
 )
 from .manifest import read_manifest
 from .metrics import SCORE_THRESHOLDS, count_metrics, point_nap, score_threshold_sweep
@@ -209,6 +209,8 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
         stage_losses.update({key: torch.zeros_like(losses) for key in QPR_FIELDS})
     order = hashlib.sha256() if staged or config.get("audit_training") else None
     image_order = hashlib.sha256() if order is not None and "train_crop_size" in config else None
+    augmentation_order = hashlib.sha256() if config.get("photometric") else None
+    augmented = 0
     valid_pixels = 0
     heads = overflow = images_seen = valid_slots = skipped = 0
     rates, gradient_norms = [], []
@@ -223,6 +225,10 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
             if image_order is not None:
                 image_order.update(crop_identity[:, 0].numpy().astype("<i8", copy=False).tobytes())
                 valid_pixels += int(target.pop("valid_pixels").sum())
+        if augmentation_order is not None:
+            draws = target.pop("photometric_draw").numpy().astype("<i8", copy=False)
+            augmentation_order.update(draws.tobytes())
+            augmented += sum(map(photometric_enabled, draws))
         images_seen += len(images)
         heads += int(target["heads"].sum())
         overflow += int(target["overflow"].sum())
@@ -270,6 +276,8 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
             staged_metrics["final_loss"] = mean_loss
     if image_order is not None:
         staged_metrics.update(image_order_sha256=image_order.hexdigest(), valid_crop_pixels=valid_pixels)
+    if augmentation_order is not None:
+        staged_metrics.update(photometric_draw_sha256=augmentation_order.hexdigest(), photometric_applied=augmented)
     if norm_gradients is not None:
         staged_metrics["loop_norm_gradient_l2_mean"] = (norm_gradients / len(loader)).tolist()
     return {
@@ -297,7 +305,12 @@ def _phase(guard, name):
 
 def fit(config, manifest, output, device, resume=False, stop_after=None, *, guard=None, expected=None,
         capture_lcsr=False, capture_qacs=False, capture_dqs=False, capture_lcpr=False, capture_hqr=False,
-        capture_paired=False):
+        capture_paired=False, capture_sha_development=False):
+    if capture_sha_development and (any((capture_lcsr, capture_qacs, capture_dqs, capture_lcpr, capture_hqr, capture_paired))
+                                    or resume or stop_after is not None or not config.get("depth_screen")
+                                    or (config["seed"], config["batch_size"], config["epochs"], config.get("ema_decay"),
+                                        config.get("train_crop_size")) != (43, 2, 40, .99, 768)):
+        raise ValueError("SHA development capture requires the fresh frozen LC-014A recipe")
     if capture_paired and (any((capture_lcsr, capture_qacs, capture_dqs, capture_lcpr, capture_hqr))
                            or resume or stop_after is not None or not config.get("depth_screen")
                            or (config["seed"],config["batch_size"],config.get("ema_decay"),
@@ -330,6 +343,8 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
     val = [record for record in records if record.split == "val"]
     if not train or not val or len({record.dataset for record in train + val}) != 1:
         raise ValueError("fit requires one dataset with nonempty train and validation splits")
+    if capture_sha_development and (len(train), len(val), train[0].dataset) != (270, 30, "shanghaitech_a"):
+        raise ValueError("SHA development capture requires the 270/30 development split")
     end_epoch = config["epochs"] if stop_after is None else stop_after
     if not 1 <= end_epoch <= config["epochs"]:
         raise ValueError("stop-after must be inside the training horizon")
@@ -385,10 +400,11 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         state = load_checkpoint(last_path, device)
         saved_config = DEFAULT_CONFIG | state["config"]
         compatible_fields = config.keys() if schedule.fixed else config.keys() - {"epochs"}
-        compatible_fields = compatible_fields - {"lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr"}
+        compatible_fields = compatible_fields - {"lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr", "photometric"}
         legacy_constant = "scheduler" not in state and not schedule.fixed
         if (
             any(saved_config.get(k) != config[k] for k in compatible_fields)
+            or saved_config.get("photometric") != config.get("photometric")
             or saved_config.get("train_crop_size") != config.get("train_crop_size")
             or saved_config.get("loop_norm", False) != config.get("loop_norm", False)
             or saved_config.get("lcsr", False) != config.get("lcsr", False)
@@ -532,6 +548,10 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                                 else:
                                     candidate_ledger = PairedNativeLedger(directory, val, run, ema.step,epoch=epoch)
                                     options = options | {"paired_native_ledger": candidate_ledger}
+                            if capture_sha_development and policy == "ema" and epoch == 40:
+                                ledger_key = "sha_native_ledger_index"
+                                candidate_ledger = SHADevelopmentLedger(output / "sha_e40_ema", val, run, ema.step)
+                                options = options | {"sha_development_ledger": candidate_ledger}
                             metrics, rows = grouped_validation(
                                 model, val, manifest.parent, config, device, staged=staged, boundaries=boundaries,
                                 check=(lambda: guard.check("validation_image")) if guard is not None else (lambda: None),
