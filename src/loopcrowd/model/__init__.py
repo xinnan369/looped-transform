@@ -1,5 +1,7 @@
 """Fixed-depth head-point models with a common CNN and point head."""
 
+import hashlib
+import io
 from contextlib import contextmanager
 from copy import deepcopy
 from pathlib import Path
@@ -130,16 +132,38 @@ class WindowBlock(nn.Module):
         return tokens
 
 
+RESNET18_FPN_SHA256 = "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec"
+
+
+class ResNet18FPN(nn.Module):
+    """Fuse C2–C5 into the single stride-4 pyramid output used by LoopCrowd."""
+
+    def __init__(self):
+        super().__init__()
+        self.laterals = nn.ModuleList(nn.Conv2d(channels, 192, 1) for channels in (64, 128, 256, 512))
+        self.smooth = nn.Conv2d(192, 192, 3, padding=1)
+
+    def forward(self, features):
+        c2, c3, c4, c5 = (layer(value) for layer, value in zip(self.laterals, features, strict=True))
+        pyramid = c5
+        for lateral in (c4, c3, c2):
+            pyramid = lateral + F.interpolate(pyramid, size=lateral.shape[-2:], mode="nearest")
+        return self.smooth(pyramid)
+
+
 class LoopCrowd(nn.Module):
     stride = 4
 
     def __init__(
         self, variant, slots=2, pretrained=False, density=False,
         loop_embedding=False, gradient_checkpointing=False, freeze_backbone_bn=False, depth_screen=False,
-        refinement=None, loop_norm=False, lcsr=False, dqs=False, lcpr=False, hqr=False,
+        refinement=None, loop_norm=False, lcsr=False, dqs=False, lcpr=False, hqr=False, backbone_variant=None,
     ):
         super().__init__()
         self.loops, self.shared = VARIANTS[variant]
+        if backbone_variant not in (None, "resnet18_fpn"):
+            raise ValueError("unknown backbone_variant")
+        full_backbone = backbone_variant == "resnet18_fpn"
         self.depth_screen = variant in DEPTH_VARIANTS or (depth_screen and variant in SHIFTED_DEPTH4_VARIANTS)
         if refinement is not None and (refinement not in REFINEMENT_MODES or variant not in SHIFTED_DEPTH4_VARIANTS
                                        or not depth_screen or density or loop_embedding or gradient_checkpointing):
@@ -156,8 +180,11 @@ class LoopCrowd(nn.Module):
             raise ValueError("DQS requires the two-slot loop-normalized depth screen without LCSR")
         if type(lcpr) is not bool or (lcpr and (not loop_norm or lcsr or dqs or slots != 2)):
             raise ValueError("LCPR requires the original two-slot loop-normalized depth screen")
-        if type(hqr) is not bool or (hqr and (not loop_norm or lcsr or dqs or lcpr or slots != 2)):
-            raise ValueError("HQR requires the original two-slot loop-normalized depth screen")
+        matched_unshared = (full_backbone and variant == "shifted_unshared_4" and depth_screen and refinement is None
+                            and not (density or loop_embedding or gradient_checkpointing))
+        if type(hqr) is not bool or (hqr and (not (loop_norm or matched_unshared)
+                                             or lcsr or dqs or lcpr or slots != 2)):
+            raise ValueError("HQR requires the two-slot loop-normalized or FPN unshared depth screen")
         self.shifted = variant.startswith("shifted_")
         self.slots = slots
         if type(slots) is not int or slots < 1:
@@ -171,10 +198,21 @@ class LoopCrowd(nn.Module):
             path = pretrained_path()
             if not path.is_file():
                 raise FileNotFoundError(f"pretrained ResNet18 checkpoint must exist locally: {path}")
-            cnn.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
+            if full_backbone:
+                weights = path.read_bytes()
+                if hashlib.sha256(weights).hexdigest() != RESNET18_FPN_SHA256:
+                    raise ValueError(f"cached ResNet18 SHA-256 mismatch: {path}")
+                cnn.load_state_dict(torch.load(io.BytesIO(weights), map_location="cpu", weights_only=True))
+            else:
+                cnn.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
         self.p2 = nn.Sequential(cnn.conv1, cnn.bn1, cnn.relu, cnn.maxpool, cnn.layer1)
         self.p3 = cnn.layer2
-        self.project = nn.Conv2d(128, 192, 1)
+        if full_backbone:
+            self.p4, self.p5 = cnn.layer3, cnn.layer4
+            self.fpn = ResNet18FPN()
+        else:
+            self.project = nn.Conv2d(128, 192, 1)
+            self.fpn = None
         self.fuse = nn.Sequential(
             nn.Conv2d(64 + 192, 192, 3, padding=1, bias=False),
             nn.GroupNorm(24, 192), nn.ReLU(),
@@ -184,7 +222,11 @@ class LoopCrowd(nn.Module):
         self.point_offsets = nn.Conv2d(192, slots * 2, 1)
         self.density = nn.Conv2d(192, 1, 1) if density else None
         self.embedding = nn.Parameter(torch.zeros(192)) if loop_embedding else None
-        self.blocks = nn.ModuleList(WindowBlock() for _ in range(1 if self.shared else self.loops))
+        if matched_unshared:
+            initial = WindowBlock()
+            self.blocks = nn.ModuleList([initial, *(deepcopy(initial) for _ in range(self.loops - 1))])
+        else:
+            self.blocks = nn.ModuleList(WindowBlock() for _ in range(1 if self.shared else self.loops))
         self.loop_norms = (nn.ModuleList(nn.ModuleList(deepcopy(norm) for norm in
                             (self.blocks[0].norm1, self.blocks[0].norm2)) for _ in range(self.loops - 1))
                            if loop_norm else None)
@@ -223,9 +265,11 @@ class LoopCrowd(nn.Module):
     def train(self, mode=True):
         super().train(mode)
         if mode and self.freeze_backbone_bn:
-            for layer in (*self.p2.modules(), *self.p3.modules()):
-                if isinstance(layer, nn.BatchNorm2d):
-                    layer.eval()
+            stages = (self.p2, self.p3) if self.fpn is None else (self.p2, self.p3, self.p4, self.p5)
+            for stage in stages:
+                for layer in stage.modules():
+                    if isinstance(layer, nn.BatchNorm2d):
+                        layer.eval()
         return self
 
     def loop_gains(self):
@@ -316,7 +360,13 @@ class LoopCrowd(nn.Module):
         readouts = {}
         coordinate_state = None
         p2 = self.p2(images)
-        tokens = self.project(self.p3(p2)).permute(0, 2, 3, 1)
+        c3 = self.p3(p2)
+        if self.fpn is None:
+            loop_features = self.project(c3)
+        else:
+            c4 = self.p4(c3)
+            loop_features = self.fpn((p2, c3, c4, self.p5(c4)))
+        tokens = loop_features.permute(0, 2, 3, 1)
         gains = self.loop_gains()
         for index in range(calls):
             block = self.blocks[0 if self.shared else index]

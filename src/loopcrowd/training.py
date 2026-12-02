@@ -385,10 +385,13 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         state = load_checkpoint(last_path, device)
         saved_config = DEFAULT_CONFIG | state["config"]
         compatible_fields = config.keys() if schedule.fixed else config.keys() - {"epochs"}
-        compatible_fields = compatible_fields - {"lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr"}
+        compatible_fields = compatible_fields - {
+            "backbone_variant", "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr",
+        }
         legacy_constant = "scheduler" not in state and not schedule.fixed
         if (
             any(saved_config.get(k) != config[k] for k in compatible_fields)
+            or saved_config.get("backbone_variant") != config.get("backbone_variant")
             or saved_config.get("train_crop_size") != config.get("train_crop_size")
             or saved_config.get("loop_norm", False) != config.get("loop_norm", False)
             or saved_config.get("lcsr", False) != config.get("lcsr", False)
