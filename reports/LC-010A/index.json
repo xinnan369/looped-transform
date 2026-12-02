@@ -1,0 +1,28 @@
+{
+  "status": "COMPLETE / STOP",
+  "base_commit": "f9a3d66ac06be70203f1cbd1318abc16b06120bd",
+  "execution_commit": "2b08db16d1860fccf23d2f3972b77d1059e55004",
+  "ordered_validation_images": 40,
+  "image_rows": 160,
+  "metric_rows": 32,
+  "bootstrap_rows": 32,
+  "source_npz_hash_manifest": "evidence.json",
+  "files": {
+    "game_per_image.csv": {
+      "bytes": 8927,
+      "sha256": "34c23288b67129f72c549844e4e127a9663041cb0ca585174ba0ea9b4f5496cf"
+    },
+    "game_metrics.csv": {
+      "bytes": 1649,
+      "sha256": "b17ea575edcb3b6e9801dc75c6b93bbf50f10663dd70899e90e7f54d405f97ad"
+    },
+    "paired_bootstrap.csv": {
+      "bytes": 3598,
+      "sha256": "8e9a7befe48196b80afcd7d67af9c37919ba41e4f9f6439137ba664e6fe174ae"
+    },
+    "evidence.json": {
+      "bytes": 49167,
+      "sha256": "fe6d7ae39b4b39218be06da51d1741bc43f8204a5fe9bc220f902c2176f2c285"
+    }
+  }
+}
