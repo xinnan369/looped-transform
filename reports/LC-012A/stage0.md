@@ -49,3 +49,23 @@ LoopCrowd 的计数路径为先筛 tile 归属，再用严格的 0.30 阈值，�
 按项目上游指南运行 P2PNet 的 3,500 epoch、seed 42、batch 8、Adam、学习率 0.0001（backbone 0.00001）及 LR drop 3500。内部验证以原版严格 0.50 计数规则选择 checkpoint，并在该 checkpoint 的同一 40 张验证图像上选择统一原图计数阈值。阈值固定搜索 0.30–0.70，步长 0.05，先按 MAE，再按 RMSE、与 0.50 的距离、阈值本身排序。冻结后测试集才进入模型前向。测试导出两套标签结果，保留每张图的坐标预测 SHA-256 和资源指标。
 
 本地适配器和 GAME 回归测试共 11 项通过。P2PNet 前向在 CPU 环境 Python 3.11.11、PyTorch 2.2.2+cu121、torchvision 0.17.2+cu121、NumPy 1.26.4、OpenCV 4.9.0、tensorboardX 2.6.5 通过。完整环境锁、源码兼容修正、命令、运行日志与检查点保存在独立 WSL 运行目录。
+
+## 启动条件与待测结果
+
+Stage 0 已完成。Stage 1 暂缓启动。启动前单次 Windows GPU 计数器采样显示 `GameViewerServer.exe` 正在使用 RTX 3090 的 3D 引擎（28.79%）和视频编码引擎（3.83%）。按 Issue #74 的 GPU 不争用要求，本次没有启动训练或测试。
+
+CPU 预检运行根目录为 `/home/xinnan/loopcrowd-lc012a-p2pnet.nuH6Ij`。其中 `preflight.log`、`environment.txt`、`upstream_compat.diff` 的 SHA-256 分别如下。后续运行使用冻结的 benchmark 源码、该目录的已验证准备结果和同一 WSL Python 环境。
+
+- `573811490f551369d7571221e095ed61c09f7225f6091cf4dd8847db5bf4b743`
+- `0ee877dea0d62bd97684700a117886a941c7e3fc379a3c88afc839017c24a61b`
+- `85ac565d7187845638c4954b583a1afeb3def103b3e8ca97e01d8a49f32aa14d`
+
+官方 checkpoint 复现和 360/40 受控训练的测试结果均待运行。当前可保留以下 Issue #74 列出的文献参考，MAE 和 RMSE 与本项目内部验证数值分开。
+
+| 论文参考 | 文献 MAE | 文献 RMSE |
+|---|---:|---:|
+| ZIP Base | 5.51 | 8.63 |
+| ZIP Small | 5.83 | 9.21 |
+| HIRNet | 5.6 | 9.4 |
+
+现阶段还没有同一官方测试协议下的 QP-LCU、U768 和 P2PNet 成绩可用于模型排序。[Issue #74](https://github.com/xinnan369/looped-transform/issues/74)
