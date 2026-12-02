@@ -15,6 +15,7 @@ import torchvision
 from torchvision.models import ResNet18_Weights
 
 from .ema import validate_decay
+from .data import PHOTOMETRIC
 from .model import (
     CHANNEL_GATES, DEPTH8_VARIANTS, DEPTH_VARIANTS, SHIFTED_DEPTH4_VARIANTS, LoopCrowd, VARIANTS, WEIGHTS, pretrained_path,
 )
@@ -38,11 +39,15 @@ DEFAULT_CONFIG = {
 def read_config(path, variant=None):
     overrides = json.loads(path.read_text(encoding="utf-8"))
     optional = {"ema_decay", "depth_screen", "depth_readout_start_epoch", "refinement", "loop_norm", "train_crop_size",
-                "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr"}
+                "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr", "photometric"}
     unknown = overrides.keys() - DEFAULT_CONFIG.keys() - optional
     if unknown:
         raise ValueError(f"unknown config keys: {sorted(unknown)}")
     config = DEFAULT_CONFIG | overrides
+    if config.get("photometric") not in (None, PHOTOMETRIC):
+        raise ValueError("unknown photometric policy")
+    if config.get("photometric") is None:
+        config.pop("photometric", None)
     if variant is not None:
         config["variant"] = variant
     if config["variant"] not in VARIANTS:

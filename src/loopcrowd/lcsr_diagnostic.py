@@ -195,3 +195,8 @@ class PairedHQRLedger(PairedLedger, HQRLedger):
 
 class PairedNativeLedger(PairedLedger, QACSLedger):
     pass
+
+
+class SHADevelopmentLedger(QACSLedger):
+    schema = "lc014a-sha-e40-native-v1"
+    epoch, ema_step = 40, 5400
