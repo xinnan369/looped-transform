@@ -1,0 +1,167 @@
+{
+  "QP-LCU": {
+    "checkpoint": "/home/xinnan/loopcrowd-lc009e-run.eGtire/result/run/train/42/S4-shift-768-LN-HQR-QP-LCU/last.pt",
+    "checkpoint_sha256": "236a6f71a920f3076e8ebaf49a18eb8b434cf9172cc49277df82f57e2e0f45a6",
+    "run_manifest_sha256": "f1dc67f1cb0be46333116e8172f658da78a5e5934cca2196848707eb16ffba15",
+    "training_commit": "203d095309d4a8410617c84568f3855598557251",
+    "config_sha256": "fd9e17af5cb625dcd31c65a8d4ab6ee3c517e7d2605b78a6aad777bcdbccedec",
+    "config": {
+      "variant": "shifted_shared_4",
+      "seed": 42,
+      "slots": 2,
+      "pretrained": true,
+      "density_weight": 0,
+      "loop_embedding": false,
+      "gradient_checkpointing": false,
+      "tile_size": 512,
+      "tile_overlap": 128,
+      "crop_mode": "random",
+      "batch_size": 2,
+      "workers": 4,
+      "precision": "bf16",
+      "epochs": 40,
+      "patience": 0,
+      "lr": 0.0002,
+      "weight_decay": 0.01,
+      "count_threshold": 0.3,
+      "localization_min_score": 0.05,
+      "stage": "pilot",
+      "label_policy": "shanghaitech_lc001_drop_only_logged_out_of_bounds",
+      "lr_schedule": "warmup_cosine",
+      "min_lr": 2e-05,
+      "warmup_fraction": 0.05,
+      "fixed_training_horizon": true,
+      "backbone_bn": "train",
+      "early_loss_weight": 0.25,
+      "audit_training": true,
+      "depth_screen": true,
+      "ema_decay": 0.99,
+      "train_crop_size": 768,
+      "loop_norm": true,
+      "hqr": true,
+      "qp_lcu": true
+    },
+    "ema_model_state_sha256": "1f6d76e386a133305133bda37063a639b2ca931f1c2619645968bfae5e4f16ab",
+    "parameters": {
+      "resnet18_through_layer2": {
+        "total": 683072,
+        "trainable": 683072
+      },
+      "projection_and_fusion": {
+        "total": 467520,
+        "trainable": 467520
+      },
+      "readout_heads_and_coordinate_update": {
+        "total": 1946,
+        "trainable": 1946
+      },
+      "layer_norm": {
+        "total": 3072,
+        "trainable": 3072
+      },
+      "loop_blocks_excluding_layer_norm": {
+        "total": 444096,
+        "trainable": 444096
+      },
+      "all": {
+        "total": 1599706,
+        "trainable": 1599706
+      }
+    },
+    "manifest_sha256": "de60892266c08bce96a3ea07e884c86eec8d05e0a9d31c0949bcff9e925fe482",
+    "policy": "EMA parameters with live buffers",
+    "epoch": 40,
+    "ema_step": 7200,
+    "nominal_512_final_only": {
+      "dense_flops": 55690395648,
+      "gate_adds": 0,
+      "gate_multiplies": 0
+    },
+    "nominal_512_four_readouts": {
+      "dense_flops": 84769505280,
+      "gate_adds": 0,
+      "gate_multiplies": 0
+    }
+  },
+  "U768": {
+    "checkpoint": "/home/xinnan/loopcrowd-lc007k-run-20261128/result/run/train/42/U4-shift-768/last.pt",
+    "checkpoint_sha256": "aeb8771f1de6b8178e9217c3e427c968d698e583780db9aee7bee8f6292575f8",
+    "run_manifest_sha256": "69b1b8d8e226778d89bca9f68f617eb018c41393d2969582180514965e78a7c0",
+    "training_commit": "06205f38d847f725e9a621aa276d0a0d11186d90",
+    "config_sha256": "9e34fc900c3c4ef3bda07be8a40cf3a9c078de77ee6111961347b2700a4b9fec",
+    "config": {
+      "variant": "shifted_unshared_4",
+      "seed": 42,
+      "slots": 2,
+      "pretrained": true,
+      "density_weight": 0,
+      "loop_embedding": false,
+      "gradient_checkpointing": false,
+      "tile_size": 512,
+      "tile_overlap": 128,
+      "crop_mode": "random",
+      "batch_size": 2,
+      "workers": 4,
+      "precision": "bf16",
+      "epochs": 40,
+      "patience": 0,
+      "lr": 0.0002,
+      "weight_decay": 0.01,
+      "count_threshold": 0.3,
+      "localization_min_score": 0.05,
+      "stage": "pilot",
+      "label_policy": "shanghaitech_lc001_drop_only_logged_out_of_bounds",
+      "lr_schedule": "warmup_cosine",
+      "min_lr": 2e-05,
+      "warmup_fraction": 0.05,
+      "fixed_training_horizon": true,
+      "backbone_bn": "train",
+      "early_loss_weight": 0.25,
+      "audit_training": true,
+      "depth_screen": true,
+      "ema_decay": 0.99,
+      "train_crop_size": 768
+    },
+    "ema_model_state_sha256": "c121222a3e315a41561ce49e0b0a079f194c08fe36f4de3ee63eae46fd29e03c",
+    "parameters": {
+      "resnet18_through_layer2": {
+        "total": 683072,
+        "trainable": 683072
+      },
+      "projection_and_fusion": {
+        "total": 467520,
+        "trainable": 467520
+      },
+      "readout_heads_and_coordinate_update": {
+        "total": 1158,
+        "trainable": 1158
+      },
+      "layer_norm": {
+        "total": 3072,
+        "trainable": 3072
+      },
+      "loop_blocks_excluding_layer_norm": {
+        "total": 1776384,
+        "trainable": 1776384
+      },
+      "all": {
+        "total": 2931206,
+        "trainable": 2931206
+      }
+    },
+    "manifest_sha256": "de60892266c08bce96a3ea07e884c86eec8d05e0a9d31c0949bcff9e925fe482",
+    "policy": "EMA parameters with live buffers",
+    "epoch": 40,
+    "ema_step": 7200,
+    "nominal_512_final_only": {
+      "dense_flops": 41144025088,
+      "gate_adds": 0,
+      "gate_multiplies": 0
+    },
+    "nominal_512_four_readouts": {
+      "dense_flops": 84743815168,
+      "gate_adds": 0,
+      "gate_multiplies": 0
+    }
+  }
+}

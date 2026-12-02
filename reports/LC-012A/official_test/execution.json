@@ -1,0 +1,12 @@
+{
+  "commit": "b6d7dce22ed4088d853a0992595df1f28bd6d263",
+  "torch": "2.2.2+cu121",
+  "cuda": "12.1",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "ordered_models": [
+    "QP-LCU",
+    "U768"
+  ],
+  "downloads": 0,
+  "training_updates": 0
+}
