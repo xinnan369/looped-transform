@@ -38,7 +38,7 @@ DEFAULT_CONFIG = {
 def read_config(path, variant=None):
     overrides = json.loads(path.read_text(encoding="utf-8"))
     optional = {"ema_decay", "depth_screen", "depth_readout_start_epoch", "refinement", "loop_norm", "train_crop_size",
-                "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr"}
+                "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr", "backbone_variant"}
     unknown = overrides.keys() - DEFAULT_CONFIG.keys() - optional
     if unknown:
         raise ValueError(f"unknown config keys: {sorted(unknown)}")
@@ -49,6 +49,11 @@ def read_config(path, variant=None):
         raise ValueError("unknown model variant")
     early = config["early_loss_weight"]
     depth = config.get("depth_screen", False)
+    backbone = config.get("backbone_variant")
+    if backbone not in (None, "resnet18_fpn"):
+        raise ValueError("unknown backbone_variant")
+    if backbone is None:
+        config.pop("backbone_variant", None)
     refinement = config.get("refinement")
     if refinement is not None and (refinement not in REFINEMENT_MODES or config["variant"] not in SHIFTED_DEPTH4_VARIANTS
                                    or not depth):
@@ -78,8 +83,11 @@ def read_config(path, variant=None):
     if not lcpr:
         config.pop("lcpr", None)
     hqr = config.get("hqr", False)
-    if type(hqr) is not bool or (hqr and (not loop_norm or lcsr or qacs or dqs or lcpr or config["slots"] != 2)):
-        raise ValueError("HQR requires the original two-slot loop-normalized depth screen")
+    matched_unshared = (backbone == "resnet18_fpn" and config["variant"] == "shifted_unshared_4"
+                        and depth and refinement is None)
+    if type(hqr) is not bool or (hqr and (not (loop_norm or matched_unshared)
+                                         or lcsr or qacs or dqs or lcpr or config["slots"] != 2)):
+        raise ValueError("HQR requires the two-slot loop-normalized or FPN unshared depth screen")
     if not hqr:
         config.pop("hqr", None)
     prs = config.get("prs", False)
@@ -175,6 +183,7 @@ def make_model(config, initialize):
         depth_screen=config.get("depth_screen", False),
         refinement=config.get("refinement"), loop_norm=config.get("loop_norm", False), lcsr=config.get("lcsr", False),
         dqs=config.get("dqs", False), lcpr=config.get("lcpr", False), hqr=config.get("hqr", False),
+        backbone_variant=config.get("backbone_variant"),
     )
 
 

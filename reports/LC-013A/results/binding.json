@@ -1,0 +1,13 @@
+{
+  "git_commit": "a0ca4a3c2e942714b59c877100282805ecd62f68",
+  "freeze_sha256": "439fa0119c39a95fdfa9c3cd6fe71d92d8aee3c45113f37db88cc61fb35b3da3",
+  "launcher_sha256": "413584308f41b2a36ba0753060931fca780bcea42ba17eb3065e9a63e74391c8",
+  "order": [
+    "shared",
+    "unshared"
+  ],
+  "updates_per_arm": 7200,
+  "external_download_bytes": 0,
+  "authorization": "Owner repeated the start command after the review hold was explained",
+  "independent_review_recorded_at_launch": false
+}
