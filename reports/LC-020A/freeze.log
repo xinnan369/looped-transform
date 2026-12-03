@@ -1,0 +1,2 @@
+Thresholds frozen using only the original 40 paired internal images
+{'F4': 0.31, 'S3+U1': 0.31, 'U4': 0.31}
