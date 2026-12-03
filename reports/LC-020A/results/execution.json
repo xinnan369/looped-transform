@@ -1,0 +1,29 @@
+{
+  "commit": "f99523086f06eb48253ba0e0107550d4196f3248",
+  "freeze": {
+    "sha256": "3a3e59f84caff089f0e18d3c4b24701ca43b74bb1f378307bd368e86b1b16c8e",
+    "bytes": 18014
+  },
+  "official_policies": {
+    "F4": [
+      0.3,
+      0.31
+    ],
+    "S3+U1": [
+      0.3,
+      0.31
+    ],
+    "U4": [
+      0.3,
+      0.31
+    ]
+  },
+  "model_forwards": 0,
+  "optimizer_updates": 0,
+  "gpu": false,
+  "downloads": 0,
+  "images": {
+    "internal": 40,
+    "official": 316
+  }
+}

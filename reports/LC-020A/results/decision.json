@@ -1,0 +1,17 @@
+{
+  "both_count_metrics_improve": {
+    "F4": true,
+    "S3+U1": true,
+    "U4": false
+  },
+  "joint_wins_vs_calibrated_u4": {
+    "F4": false,
+    "S3+U1": false
+  },
+  "thresholds": {
+    "F4": 0.31,
+    "S3+U1": 0.31,
+    "U4": 0.31
+  },
+  "raw_ap_unchanged": true
+}
