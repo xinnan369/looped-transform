@@ -151,26 +151,28 @@ def predict_image_stages(model, image, config, device, *, require_finite=False):
 @torch.inference_mode()
 def predict_image_depth(model, image, config, device, *, diagnostic=True, export_identity=False,
                         midpoint_maps=None, refinement_gains=None, out_of_frame=None, native_final=None,
-                        paired_final=None, quality=False, coordinate_pairs=None, loop_count=None):
+                        paired_final=None, quality=False, coordinate_pairs=None, loop_count=None, tile_observer=None):
     norms = []
     predictions = _predict_tiles(model, image, config, device, depth_norms=norms, require_finite=True, loop_count=loop_count,
                                  depth_diagnostic=diagnostic, export_identity=export_identity, midpoint_maps=midpoint_maps,
                                  refinement_gains=refinement_gains, out_of_frame=out_of_frame,
                                  native_final=native_final, paired_final=paired_final, quality=quality,
-                                 coordinate_pairs=coordinate_pairs)
+                                 coordinate_pairs=coordinate_pairs, tile_observer=tile_observer)
     return predictions, np.stack(norms)
 
 
 def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None, staged=False, require_finite=False,
                    depth_norms=None, depth_diagnostic=True, export_identity=False, midpoint_maps=None,
                    refinement_gains=None, out_of_frame=None, native_final=None, paired_final=None, quality=False,
-                   coordinate_pairs=None):
+                   coordinate_pairs=None, tile_observer=None):
     if out_of_frame is not None and not export_identity:
         raise ValueError("out-of-frame identities require export_identity")
     if paired_final is not None and (native_final is None or not export_identity):
         raise ValueError("paired_final requires native_final and identities")
     if coordinate_pairs is not None and (depth_norms is None or not depth_diagnostic or not export_identity):
         raise ValueError("paired coordinates require four-stage diagnostic identities")
+    if tile_observer is not None and (depth_norms is None or not depth_diagnostic or not export_identity):
+        raise ValueError("tile observer requires diagnostic readouts and candidate identities")
     size, overlap = config["tile_size"], config["tile_overlap"]
     stages = ("early", "final") if staged else ("final",)
     if depth_norms is not None:
@@ -197,6 +199,7 @@ def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None,
                 "tile_id": tile_id, "image_xyxy": [left, top, left + width, top + height],
                 "ownership_xyxy": [x_min, y_min, x_max, y_max],
             })
+            observer = tile_observer(tiles[-1]) if tile_observer is not None else None
             with autocast(device, config["precision"]):
                 batch = tile[None].to(device)
                 refined = getattr(model, "refinement", None) is not None
@@ -216,6 +219,8 @@ def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None,
                     native = {}
 
                     def trace_state(index, before, after):
+                        if observer is not None:
+                            observer.state(index, before, after)
                         if index in selected:
                             previous, current = before.float(), after.float()
                             sums.append(torch.stack((previous.square().mean(), (current - previous).square().mean())))
@@ -229,6 +234,9 @@ def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None,
                         refinement_args["score_trace"] = trace_score
                     outputs = model.forward_depth_stages(batch, diagnostic=depth_diagnostic, state_trace=trace_state,
                                                          **({"loop_count": loop_count} if loop_count is not None else {}),
+                                                         **({"block_trace": observer.block, "channel_trace": observer.channel,
+                                                             "ordinary_final": getattr(model, "hqr", False)}
+                                                            if observer is not None else {}),
                                                          **refinement_args)
                     if native_final is not None:
                         if not native or native["offsets"] is not outputs["final"]["offsets"]:
@@ -249,6 +257,8 @@ def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None,
                     finite.append(torch.isfinite(outputs["final"]["quality_logits"]).all())
                 if not torch.stack(finite).all():
                     raise ValueError("nonfinite tiled logits or offsets")
+            if observer is not None:
+                observer.finish(outputs, config["localization_min_score"], model.stride)
             if paired_final is not None:
                 paired_final.append(score_union(native, outputs["final"], tiles[-1],
                                                 config["localization_min_score"], model.stride))
