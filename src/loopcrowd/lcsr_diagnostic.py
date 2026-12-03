@@ -200,3 +200,8 @@ class PairedNativeLedger(PairedLedger, QACSLedger):
 class SHADevelopmentLedger(QACSLedger):
     schema = "lc014a-sha-e40-native-v1"
     epoch, ema_step = 40, 5400
+
+
+class SHBAblationLedger(QACSLedger):
+    schema = "lc015b-shb-m0-e40-native-v1"
+    epoch, ema_step = 40, 7200

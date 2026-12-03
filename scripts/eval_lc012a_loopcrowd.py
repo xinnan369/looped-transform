@@ -134,18 +134,21 @@ def test_records(manifest):
 def evaluate(output, manifest, commit):
     frozen = json.loads((output / "cpu_preflight.json").read_text())
     cohort = test_records(manifest)
-    device = torch.device("cuda:0")
     models = {}
     for name in ARMS:
         model, config, evidence = load_arm(name)
         require(all(frozen[name][key] == value for key, value in evidence.items())
                 and evidence["manifest_sha256"] == file_sha(manifest), f"{name}: CPU freeze differs")
         models[name] = model, config
+    evaluate_models(output, manifest, commit, models, cohort)
+
+
+def evaluate_models(output, manifest, commit, models, cohort):
+    device = torch.device("cuda:0")
     write_json(output / "execution.json", {"commit": commit, "torch": torch.__version__,
                                            "cuda": torch.version.cuda, "gpu": torch.cuda.get_device_name(device),
-                                           "ordered_models": list(ARMS), "downloads": 0, "training_updates": 0})
-    for name in ARMS:
-        model, config = models[name]
+                                           "ordered_models": list(models), "downloads": 0, "training_updates": 0})
+    for name, (model, config) in models.items():
         directory = output / name
         directory.mkdir()
         model.to(device)
