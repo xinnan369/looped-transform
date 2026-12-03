@@ -1,0 +1,20 @@
+{
+  "commit": "ef3f70a34f1a8216e2c7cb0916e2c85433390e60",
+  "torch": "2.2.2+cu121",
+  "cuda": "12.1",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "ordered_models": [
+    "F4",
+    "V4",
+    "V2",
+    "V3"
+  ],
+  "downloads": 0,
+  "training_updates": 0,
+  "loop_counts": {
+    "F4": 4,
+    "V4": 4,
+    "V2": 2,
+    "V3": 3
+  }
+}
