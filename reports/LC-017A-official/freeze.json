@@ -1,0 +1,3591 @@
+{
+  "task": "LC-017A SHB official evaluation only",
+  "issue": 88,
+  "training_archive_head": "38c39a0411f0646d0e63a14ba1a589beb72a7887",
+  "reviewed_base": "4b62141ba5d4f52bb8b59178be15c4b95d962e29",
+  "train_run": "/home/xinnan/loopcrowd-lc017a.P5mmKD",
+  "training_freeze_sha256": "d9533feefc250c1fd31e0785d8d57b171606f56feae6aefde04d0ef1240f4609",
+  "torch": "2.2.2+cu121",
+  "manifest": {
+    "sha256": "de60892266c08bce96a3ea07e884c86eec8d05e0a9d31c0949bcff9e925fe482",
+    "bytes": 3740682
+  },
+  "image_sha256": {
+    "test/IMG_1": "b9f7a1b20dd0a7414d2f0e9557ea8b30f1d0cb1b1863caac0c1dc98f303ee790",
+    "test/IMG_10": "5821afc2990ad05b2c098c122a098a32f3d43da414afb56b6e7bba38b761ae51",
+    "test/IMG_100": "03c9b0ae20b5000b083e8211e2c119176b88db0ea4f48e29b86dcf2f901e382b",
+    "test/IMG_101": "d83b7cd672ce410c5aba0f17772914285ebbdb4bbb4a18b394b422b8994741ec",
+    "test/IMG_102": "79a61145f4a6060425a6cc013bd40c21bc4701105c5c59b16bf21875dd7c8273",
+    "test/IMG_103": "385fa3ebfdab024282a3fa18d37f7e1d277144120207a1e9adeff7e94ee7ee5e",
+    "test/IMG_104": "18207e321d797fea768b355ff8932d882f00032d9e189427c870e4d34400e685",
+    "test/IMG_105": "c2254841752a77462fda8b53ec8c4377892950b60478f273ed58995e71392db0",
+    "test/IMG_106": "2c155cb496c2118ff0a13b7938bba2a6460bc2f66d47ac74eeeffcf847c6d0e3",
+    "test/IMG_107": "ab4a4b01702a08cf0fe3581dd8a8432c982a1267f5e01302e28624c9ba75b37e",
+    "test/IMG_108": "8b2d737ae7dd73b888f32e2a247c040d161416f3183e98774208963365837a0a",
+    "test/IMG_109": "3f44db0c25f1cc529d0cf7574983baebbbb73a09442fd411fe5048fb875c9be5",
+    "test/IMG_11": "60f374c82fd2913fa6d3236094e9e046d3e7c81d243519d845e6826d113a0803",
+    "test/IMG_110": "109b25fd7756fd249cacb33f272e97ad7b51206befa4a8ea53a8ffdd659856f1",
+    "test/IMG_111": "f395deea7307348dce37622bfd8c31a18b82638e1e3892ab394ea72fdc9f7b06",
+    "test/IMG_112": "9b1719a52ad82f4b41eae098f95afdad95c590f30691c95e39537891758bc29a",
+    "test/IMG_113": "90b05f774157aed9d72a53ed99269bcb81c967acbd06f18ab45520da91df6495",
+    "test/IMG_114": "7c3a3c6dec75a4911212c67550219c103638d995a23b301fa3df1f945ea7a0c6",
+    "test/IMG_115": "94e3600eb1580b312dbe4124974e2fea83007a04debff6b9b5cfaee447d1be76",
+    "test/IMG_116": "94b2e8ec2969fb2d39f4158ea5df2a654e191113ed92b96aea59f970ae748c93",
+    "test/IMG_117": "4d91fd8e656e7099b0690971156c5951354bbe8c22f553df8d71a6baaf709855",
+    "test/IMG_118": "1647cdb8ebac7279d293a69b942e0f4c7164b74c0614419c86717ae47eaa4714",
+    "test/IMG_119": "21206c34809f915da49213a7d202164dafa858ec13259c9faa397d04a84d66b4",
+    "test/IMG_12": "d95c7d1897b4d6c69c55bc7e59c81d73dd13760f16c2c3f334d6789ba32aef53",
+    "test/IMG_120": "0aa28cc537234caf7749003443558c7884d744b9230e6585561f06a13ec938b3",
+    "test/IMG_121": "64df19c0706be4ba12274220d05d944fc0cf5ad7e8de09135709a60cf8d9acde",
+    "test/IMG_122": "d0f53961922ac4192c83b7fce5fe6344c3be8dc727803818d00745b75d3bde38",
+    "test/IMG_123": "54dbe955053922702afb1c7e4a8e9dcfb6aa4aadcf6c489a1f846138269a7098",
+    "test/IMG_124": "07e15863b147de7a23dcc1d79cc1c94d6220b2a7b3b8c5fb85877938f026abb5",
+    "test/IMG_125": "c9d2024e5ed12135257b8492469d9a32ac022b9105db205ccb291af81c717b10",
+    "test/IMG_126": "7513b74e1eaed049d4684b8835bd781b8e012a6540607846849be58a436da173",
+    "test/IMG_127": "cf40127d8b5db12a5ce3273ba6deffeed279cb7950de02c1890862efb5d84aee",
+    "test/IMG_128": "de0158b55fda5b90fdd9c06f5be580df8d80c5533dc747b619591eda3af6ae61",
+    "test/IMG_129": "0c68e79689c7b4d7aa468d69893d37ff4c299d3d1e2b611062826b96776988f3",
+    "test/IMG_13": "2a975e9efc265a45c76a461999b9aee044eda4c5b980bbc7a98127aff34157d3",
+    "test/IMG_130": "25da19bb5d6ab9585540741d522ed5097ebe68a0c293f2e2e7000028bcb9564c",
+    "test/IMG_131": "82ff587bb4469e3a3cf949a4b945ea99a1045f8a02c782ef21f63460a581e7c5",
+    "test/IMG_132": "cb9dd5008f071059ed7a3bdc6d1ed5bc76ce5da5c2558af9e81d86acc3650656",
+    "test/IMG_133": "e3101af0999a6136cfb577a0a9df372458bce9f7979206666a911ba22b7ce7c8",
+    "test/IMG_134": "6e83d577c7fe9e8ef05986ce1bafe90b89b2b12c55e8a186c4734c1426d64e07",
+    "test/IMG_135": "577e76d438fe85065f6991034c8a1c24a6658fb418da8f8c29341743acc27375",
+    "test/IMG_136": "4e7c21b3d3f7ecf72c8af3681aa49ba4db7a719f312dfa5a4eacf016b21e87fe",
+    "test/IMG_137": "404835cf4fcd128e856b6881f95b12c8326467d07cae7a8f3b94911721b572ed",
+    "test/IMG_138": "dc396d5d3f3c3dacbc163d0124db969e71c8468d54df2025fa3f080ce5b6b83e",
+    "test/IMG_139": "7d7414cd6de06acf267dd7375302965e3a28c864dfedcb7741673637cd8d2bc9",
+    "test/IMG_14": "62ecc377f87dec9417791770fd9f335017cbd4a2ea8b8c939613976ae5fde070",
+    "test/IMG_140": "a88184b5690d33964f0ce1e4233d72335d5f8691f2b9701ce55e7e2af3abf00a",
+    "test/IMG_141": "6615a08dc0cf8e32831ae0385499636b88b1398ccb946b77ccf02ed351389349",
+    "test/IMG_142": "a89f35a6927682dbc37b891af873936d5512367f2b84bac10aa2fd7caa584459",
+    "test/IMG_143": "4a19ffb6926e45359683f96b5f7215e183e393b0f4d0532fd6f708e1205aa8c1",
+    "test/IMG_144": "5c9d4e5b7ae058817173f8e12da2e0dd6ddb89deef845593dd3627ebdbf8e752",
+    "test/IMG_145": "47d757827ef00f89a215e0c407aa60eb7e4cdbc14d51f8cf66686e779895816d",
+    "test/IMG_146": "1e4d22b5444c6cfb651a1fb5948824e23a5d2fade038abe0387d61738d4d2d0b",
+    "test/IMG_147": "cb66ead8d0cc326f8a54af8c98ab9a149bdb778d34379e235b8ad7ef151ef366",
+    "test/IMG_148": "662f2a66f542fdfc70434299a3fdefbc38eebedcbbef4f17b0a7652142d1d020",
+    "test/IMG_149": "e87559b4dfd12f1cdf3cdfeba8b53cbc60faf496f896125f31ac1d76bcfc374f",
+    "test/IMG_15": "a862dd624c7cff2d4b9ec484240905b7a7de7f07a9ca21342191a870d271a722",
+    "test/IMG_150": "f5925cbfec38069540e6473b69154e7f2faeba7bd885d3ebc206c9229cf47f55",
+    "test/IMG_151": "9f834750ba1bc4d969913ddfb41d0b73404180e00db48f0dd1989a845ff2f3d3",
+    "test/IMG_152": "669ee0b3754688a4d5dce260feed4bafa6fbe1719a5880b64fb057b2375184ef",
+    "test/IMG_153": "a344796de5141b8afb6986b3ddf3ae9aceb94ae826dd9db7320a50d9ee0a9f49",
+    "test/IMG_154": "0820f5a9a16a7b6a439baab9c7c7b751289875e3dbde94d312596486738eaa4a",
+    "test/IMG_155": "13c930dfe7fca44e7477ec3e21ef6596625f5b2f9dc7aa50c6312ec275758c73",
+    "test/IMG_156": "dee502d3269ad766218eabeb8ef0be162ed284fdd44d5cb891361ee6620f22e9",
+    "test/IMG_157": "b37e4ffc69caedf4b9d4dcf2d8a4a61bcb47279344da6bbce9dc13bf898357bd",
+    "test/IMG_158": "e6f0fad3308162cafce0b28f0df7e48c155cc6671fba3aaa8e22533b29487a20",
+    "test/IMG_159": "bd9d0763b4a5df77033906820ab547bac08491431ecfece9ee27d20f186efe7f",
+    "test/IMG_16": "d23bfd337857d33e7ca4293b7fa878aa3e2defae91d79ddae59b73a10df990bd",
+    "test/IMG_160": "5729c35bf0fac5b10b80b7977147c34c70b849eb789f9b679442ae5ee13a6ceb",
+    "test/IMG_161": "f231e59c8be8af3b19e79831d9327a5bf083ea66d1ba58125db33de3a485f1bd",
+    "test/IMG_162": "0f393f9a93a94c635eb59ce2509def899123a9037ac54236d4a236b7edf8350d",
+    "test/IMG_163": "63a172def9be3eb3e4022a41cd07f614a78d22c52a39f8acb100599c23db3f9c",
+    "test/IMG_164": "7d8f740125bd8b2f7b3ed9fceccdf8f61b042535c193d296377e56cb52892534",
+    "test/IMG_165": "1db3d0f0e752731da477244d0b7c48c77164c674c40b17e2a537283392445583",
+    "test/IMG_166": "137ad0772836cf78266a07c5f86aa14a7701245d7ea1e1455c744a64b4fdd38c",
+    "test/IMG_167": "a4ec4f8aa175b58a9e7564cf66b35d7682c494d511c89de90da2bcb115da59b1",
+    "test/IMG_168": "13a1e0966255746f53dc8e0fd08d4d5fccd74a37f761945419b1dd9be80f2a72",
+    "test/IMG_169": "9f43120ec319cea73962011e1a61c59c5ca5fed576ddab9a5ebc9eb18bcd65f7",
+    "test/IMG_17": "86f2cb5c8119207d88f6ddd05aa21a9fd03cd9b77caa9d5482da57fbfdb32fab",
+    "test/IMG_170": "59d7176ef0b103c8517990ee1efbac233e3f09873aca891a69476341c907ba0c",
+    "test/IMG_171": "5510dfd476f5b220bb7f97aaf13540bf65be81ff3e30ec84ad0da199b0470f64",
+    "test/IMG_172": "4e9c321085cd37b475f12c54144f41dbb56cd0d8c974caf9a9feaf83ec5be1dd",
+    "test/IMG_173": "302a2e2fef1b4fba1767bd89edd1491c64c4c9d6c0ee09d8094cf5d7de546c47",
+    "test/IMG_174": "4baebacc1e12ece58498b813f43f9c3d3335eb694acdd15d31d4a1e010044d6f",
+    "test/IMG_175": "b023d0c351af59d011b2a8208646c734d4090adfa440802615273397044a3695",
+    "test/IMG_176": "9e19f71882f325260234aa0356ef1eda1ba57111bead1d60cf4275d6c26192af",
+    "test/IMG_177": "f406391a60bb0cfa7220f93a1a83795bf00781401eacad0e156b49412a16c93b",
+    "test/IMG_178": "4269e75f6c3e78c8c885db4b7875e9cfbd4e64c26751f2a9023553f552b0e1de",
+    "test/IMG_179": "f6fd6cbfc22925a4c6534b1b5a494ae3464583a71490ae6dae2f5ed8813e5ef1",
+    "test/IMG_18": "df121e2723704b4715c5d0e3ccb81720c200212c812233d5d4c8805cdeed2c6a",
+    "test/IMG_180": "ebd4d149abcb9f04cbe8ee6e0e71bae470b33f58e61b774d192abd888145e743",
+    "test/IMG_181": "45621b726996a89c304cc7dabcc34517825c5bfcee3b26d7911de316e39f0d4b",
+    "test/IMG_182": "566f26e052bfd778ed6ef32d56ea3a104cae710307e163db1afcdafa9a8a86af",
+    "test/IMG_183": "4a103a542b8b89f4432533d1b1446b09cd110efae5e8062a7c49d3543a193b8b",
+    "test/IMG_184": "d867dcb661dc6f189e65651307e1d1aa9c3e8968afd6cd31abef79bbf6aa071f",
+    "test/IMG_185": "2757c7b771309d8f5fc6b0ccc3acbd4bb33e8a54e85e13ba089c932faf3a8b76",
+    "test/IMG_186": "72578985efd6de1cd9bf7769125fd6a87e8f28e6c76c966a1bbd985eb7db84f8",
+    "test/IMG_187": "ee6dc2064f024f3698dac14c8dcf8f74bfe5619ed9178a915c41afe9b4d86cb1",
+    "test/IMG_188": "5a2631657639a9fc91ca48bc81bb02fb7edae19ba52513b97e7613bdcdfdaf38",
+    "test/IMG_189": "2433b57b38b7fff4ef6f8d5a03660dc6cf8d1a3502abbcdb2a3df39300e272a3",
+    "test/IMG_19": "42f5cd360958f8078c093f89b3262b22dc3788356f243d15340d056caf4f3433",
+    "test/IMG_190": "8f56b60419d7c18ac8bfcb02855b0ce1755f6c395555463c0572366237d4c614",
+    "test/IMG_191": "d086e9a4b9af89e22ed2cd8a71b974a73041b4256e142acdb1b3759062ce41d3",
+    "test/IMG_192": "fcedca31c6ee83b4979333be08cc00dda4a79c8a3b56c29ffb8fef14069a1e78",
+    "test/IMG_193": "2866e41c14e8a2bbbcc822e1c8246ec3935b5ab77507e0fdd672bda49fbe047d",
+    "test/IMG_194": "b32c67e8b19edf5e5e82be71d93869c20ca21a2dcc503807757dfcefd77c1fd2",
+    "test/IMG_195": "565c5a3c361d9e69ae34271c5bf0202b05fa90fcbfa26505e490086fab3d9463",
+    "test/IMG_196": "b0918445d6b187f79de2cfebc35cd979abe233b5322f2f0eae76301256619d00",
+    "test/IMG_197": "640c6491f4a2614c68492aabbc3475e99ee5205ab98c8af2507abdf027d63b6e",
+    "test/IMG_198": "58129026cd39584fe459ebb7fbad5dd3aa1e53c01a83e2af9c1d001d9a039197",
+    "test/IMG_199": "8b62de466a3fcb1f5d3986c9bad89cf0ff8260e7bc827af63b743cf0fc9fe3c0",
+    "test/IMG_2": "eb81d5538c750159a681824e7660ce75de73e19cd7dd98a2ab778df0706e6f1f",
+    "test/IMG_20": "9be4cc907ad4f1c8e6268db9146d339f7224aef4213fefa484a01cc0035632f0",
+    "test/IMG_200": "206c1a536bb4a9f3106362a277515ff4e30b91e768e2cfab4297e4f075607559",
+    "test/IMG_201": "808136f12645e7e8728047102e4a99729f82388b8ec320b41374c271d359eb95",
+    "test/IMG_202": "9ad6342837e0d9315a81b8130bbdb665c8e3fed05a113582ed3348e739b26074",
+    "test/IMG_203": "7bb3c275fd03686f8da4e600543e176d2d95c70d814584d30b470b0beff682ce",
+    "test/IMG_204": "a4f4bb770cc6a73786bd708764ea544f6e9c1794aecffaa2b8893a839f448641",
+    "test/IMG_205": "7f81d818a47102e1e1ad3559d0880726432db659fa02090dfe7bb12c66dac3b6",
+    "test/IMG_206": "439c8bde669728b62a5cb755c6c209e3bad1c4f06d3e41bd697218e0dd1effeb",
+    "test/IMG_207": "e7b8f52d316f28fb20894ce5218bac126ca74241990720347867964be8f08b42",
+    "test/IMG_208": "bfee771c3436600ceb2a9bd5e5563e7e10aa0505d73adcd9b51fd88ad7ea760a",
+    "test/IMG_209": "a0a852e264368e019978ba238d8f24d4bc0317cf662cf2baec28e7853640ca01",
+    "test/IMG_21": "e3772c116ea2e09d5da5a6c743b8d85b76ab5530591b1102de9434887f34e5ab",
+    "test/IMG_210": "5fb75630aaab463084209de3bbbcd4daa8b7f830b85cf23391ed064ea2d147f6",
+    "test/IMG_211": "dfe64513340ef22c871c1f4a35d5a06f6fffa51d075b46fd5dad34fd516b4901",
+    "test/IMG_212": "72ee88bddcb88e02bf04dfd334c894892fd0ddf0d2cfe65dee50039f6dc822f9",
+    "test/IMG_213": "b472500105e9bc464393adbad2fe86dca3163890c4627371b0b74df37382470f",
+    "test/IMG_214": "fabebcc3548e5c6ffbe1c3d0f3cb80579be141cc619cd224f4746581696876ff",
+    "test/IMG_215": "1761620c9938a1111102dff528fc2672d322dec11faa87e528602df44078b03c",
+    "test/IMG_216": "b51ceb6a5289bb2579cbf3575b3c3b922222e07cbd568fc5d3272a3697c7bfbc",
+    "test/IMG_217": "28810929fde1775e1405352fe2dc6463b9caaa94949b7d60f33414bef90cf353",
+    "test/IMG_218": "b3e78bff91f389f1bd1f775a672a081dd9581e57fb51469724431565b146fa2c",
+    "test/IMG_219": "e924be5323407656ea3adff7332df2d12cc77afd9ac979a193f0542927707714",
+    "test/IMG_22": "81ff577efee7532a5f24798aa2ed982b7d292fe57ffff4ab6a755316d97d5547",
+    "test/IMG_220": "226e1e0ac59dba3e2ac53a4f339653a314c136650ebea5db94906e0db36c5de5",
+    "test/IMG_221": "bb8d2d960b3dc9bdf4f2d37b27928240a7541b948273795f452c2b2eb6c8c3b8",
+    "test/IMG_222": "785c595450c51a0f64a82ebcc18684118c5069964f5fb54dd613c0f12086c039",
+    "test/IMG_223": "5c4ed8a8c03fe58fdaf2659a54c7e3af4847b1a0d04e9c48b115e3b02ba52702",
+    "test/IMG_224": "f04ce876ddb5e14f6292e16b84f678689aa7dd2176ae4b6d25b198ee3ef8d4a3",
+    "test/IMG_225": "9ef39c8ee22b764069b3a0eec5230746ad6c1477da5a46fc81000ae070b2b252",
+    "test/IMG_226": "2ce190d501861bd38c235addcfc7a406c405892c532c2f5e70b78ea2ee12dd4e",
+    "test/IMG_227": "4aeedb6bec015d70b4de2f8587278b8482411092e90e36a1e5dcd702e4712cee",
+    "test/IMG_228": "c7cd171227c1bbf6afdf398a55b2f1ac77ed8f7ee0f82275e08b52d3ef2d73bb",
+    "test/IMG_229": "8309806814e812009e1230097585e6a5a604951c3b4ba5b3313a1944ca6df911",
+    "test/IMG_23": "b000998125d012d6e765148d425de601cc493e5d80d90b59ed2f217e315f8b0f",
+    "test/IMG_230": "846923de2de1b78293dff7568ef61ec435a62a1bda878efbf350311ce24f2d23",
+    "test/IMG_231": "1443150aaa50dfe036e770dd74f0bc96ba13468df3c7f355a3a1d78a1417e30a",
+    "test/IMG_232": "c3e6f6839c747d39d2d75487ac8152f56397ec4eebfd041b0c0fd80af985ea2e",
+    "test/IMG_233": "a7273492a47891321d5a2323bd512459e199fb1b40d7233ba674ae8a25b4280d",
+    "test/IMG_234": "c9b8e6fc535d6d5396f4bd52bf36dab6ee4c95897f71bf19c01c80659adee779",
+    "test/IMG_235": "1a44cfe0c234c0ee4f6a7f8e36fb506f74e3f5389e802fc31b7f1e2db4a94a0e",
+    "test/IMG_236": "f97dc9a004cbaf559bde30664cf33e94c76543a923ec375f91968f06d159c3fc",
+    "test/IMG_237": "d983c966208259c76ae3b205d1dd006f47d3cf171108f4a008c0453c39d05a98",
+    "test/IMG_238": "1a4c7fd04ddd1a6c004fb4aa78744cc0c1fbb1ddbd89a12894071c088cf2ab71",
+    "test/IMG_239": "73cdd0b648d49806576586b0d6cc4e2606806dce9d33d628dba2e9dd5cd45a41",
+    "test/IMG_24": "a97477be6173e59f7b8ca283084efd6bc1bd54a8afd663454c7ca21f3b9ab8d7",
+    "test/IMG_240": "1d4cf97a364fd7b37041acbff6fd31f458cbaa2f44cb947e5178ca69aff4b601",
+    "test/IMG_241": "ec40cd2bb7887499119b2071fa3c8eab00f6b4fe8788de3fd777f8435dda9675",
+    "test/IMG_242": "ca3af54088cb363ed2af99b16c2907ac590c19097d5211da08a9016b01e341fc",
+    "test/IMG_243": "bfa59e5f2ccc650d6f49e65eeb4c29e2731a723b4d88a5862aa8216dd9f03450",
+    "test/IMG_244": "5b30d5d37b98ec5edad9aace93cfc162164bab2a38c964628c1efa2b68e3c8ff",
+    "test/IMG_245": "ea81832b2c7824f8c0f37ed209349794e5ee10408fffebc4a416cb3bb89b1641",
+    "test/IMG_246": "a550911a395f273e4fba29425164a88823a9bc4fb653730d0e37614a7e559ccf",
+    "test/IMG_247": "fa5995aef0377a78e79eee07cf6313a803e4662c2773d533764a3af67a31ab8c",
+    "test/IMG_248": "07d45bda8cec624442f2313fa9374f50cc39f87ddbce9b5a909635f9aab1e147",
+    "test/IMG_249": "f9c32e39f73372397e4b9f26ebd79145ea2236b3148b8d47ae95b44a53b4a1b6",
+    "test/IMG_25": "50bdb010ea3f97d26a0c946ef9218daf116f60aa1bbcacb18588324b0170b445",
+    "test/IMG_250": "29032ae3273f2aa190d0cae1ebd39dfb4585a4667f3251c6be3b1649beeb162d",
+    "test/IMG_251": "33bf9ae7057a0c2c4ac5dbf5759dfd435157241daaa851768d0230cca85d7393",
+    "test/IMG_252": "07b175dc549ef5fe45a5fcb63d9fb220b0d37c9ccddc57e6b2b7cdae4b1d2a62",
+    "test/IMG_253": "f2f5f1a883401792d659cc30ecc351fb7c269d8396194aa8dd2786cf3ddb3fd8",
+    "test/IMG_254": "15998c1c2f5893a80f2b48c93b865e8119b3f4e726360a9e02eca6181424ac07",
+    "test/IMG_255": "e5e38fe490ec578f04917fcaf1db51270530c92f1dd26ebe5b770c1b75d3fe73",
+    "test/IMG_256": "9517b4d927c17dd82d1ae5c5fab701dfc30f76fb8bda05f5bfdc2505425f0fb0",
+    "test/IMG_257": "387f46a94dded5af346b5f95da9ed30fd3d624b4498695f20a18b828acdfed82",
+    "test/IMG_258": "6bd102f3666209fc43bb3ddf1abfebc2f1cd31b8141a8deebb03025d0500e229",
+    "test/IMG_259": "310548be9d31c89a5085c903dc02a9e349389cda515a90b51306931001a53c87",
+    "test/IMG_26": "77cf6d20ce4c050c10c4f344d6f750232ecbef1cbba692230b41e57d00660642",
+    "test/IMG_260": "7b3c48cc364a51888ec6d10d77c92c14cf95f68c25e6c43d0a52ab7d44b03631",
+    "test/IMG_261": "059d37f7349e43fc0d92a75a2e5692c7888800203b635f44bfd7861a483ef48c",
+    "test/IMG_262": "0cac9a82be8d8fbe1d02d549ca2345a07e998c9feccc0c90d3eaaf0ec07ee4b2",
+    "test/IMG_263": "f45236bc105c7d5edf3e5cd2ff6fcdbab19c9ac8c8250c19736d49fd88817a08",
+    "test/IMG_264": "d695a663ba0d3d795c61b0fd06f88a7e3da910d4a30164aea46a738f5cee7c3a",
+    "test/IMG_265": "3f22cf55f5a9ad3ce4832877d36614a11241610ef59df5583675a3134566b6af",
+    "test/IMG_266": "502368b4bf5accc4e215909c7a1c051576bc32a87c08a9286faf6183cdeddef8",
+    "test/IMG_267": "53fa1107fda0d529093f79139f96070a83ed2c19d0995cc424f29bf79b992b1f",
+    "test/IMG_268": "32fa96ae1e865c140f8c665c4cc1585882a4ff262c27d1cbd29a82d0881288a1",
+    "test/IMG_269": "0b68605a3c5f670f3cdea492bb0b9040f51522746f220c73db7da59f0abe4bad",
+    "test/IMG_27": "ab2ab6480556dd38a4a0115cc72caa2341e4f70d0a554be9aa772e28dd022754",
+    "test/IMG_270": "e4a9f17269d1a4168ca92e81ea03f2f08cd236d3fb2aa82af94ea2630be59afc",
+    "test/IMG_271": "8d003edb61f997d6787a19911f555398625848caa4ec8f166e973949b70bf0b9",
+    "test/IMG_272": "b823b7c5ce46cee4584d31b652fa8e8059c2b338f781149414b60bf7e4472582",
+    "test/IMG_273": "34285b6a4098cbac79bdb8f8f7c88d4f46f051db574fb55d2a1d4d5282298263",
+    "test/IMG_274": "03783ed47bac9183b7cc360ba478cd3188338ba1da0693ee37713b761bf9c4cd",
+    "test/IMG_275": "d1d930d1e2b3df59787ea8315ff6505f9fcf6e0a0fc904cb26fabec167ea181c",
+    "test/IMG_276": "11e0dffac71c7b7c682f1ea1de10f9e2d209cb903cb2a353632d3b36c9b447f3",
+    "test/IMG_277": "ffdde434d6cd6200c261e8523a0063ab6b4214de50514d31814a1ac792608f7e",
+    "test/IMG_278": "7a61cb8e24329aeee4b7540afae986013b4b77cc25da8a0f184a03e435954a4d",
+    "test/IMG_279": "31976226d08ec033d00324bb9c7551f007fbb4d09fd01061543b7f222c23485b",
+    "test/IMG_28": "12c438a1436898227208b591a69e89954a8c0d19bd3293977f9cbd07cd61b6c5",
+    "test/IMG_280": "d7979b327f17c6bf3ca6306a19c08facec09a9bc31838a4455888efbe749da32",
+    "test/IMG_281": "bd2a466fbef50eb558eddb966e06e1d484ba9b6e366e9284083cb14d44989c9d",
+    "test/IMG_282": "d6a1596ca5b31e620947101f1bb2c9fc15bd6438c224908d01583248ba31da30",
+    "test/IMG_283": "4d21afa1ec7f5d49e2db79738403b54d60c46e7e110b7bed7c7fecb6de25a4f4",
+    "test/IMG_284": "f5b2d085d8346d0ab2cfb9fa6e3e7193886593832dfb9f8cd4218e1973bf4224",
+    "test/IMG_285": "176568c393d030005540099fb73df46f234c7b28f67fbd9f8613ea2f50773f37",
+    "test/IMG_286": "37db09c24316d10e9be96bcae0d52e498720008e7e89837953a0ab5c67b7e16e",
+    "test/IMG_287": "85a4526af4c8a2c41c2b7cb7ce281d688b8c971a5b4fb45246706dbaff6c7cbc",
+    "test/IMG_288": "bfd4cc657bd39e926e94dd851f891b540ba288ed85eaae247be26dbbda0a63eb",
+    "test/IMG_289": "2bb54589bd83817eb382a6007b767f9ce06d9d49c128ad492799054ae110db3b",
+    "test/IMG_29": "a4d40ba865c5fdfe963d9a6efea349d4ff3ad83186ff9f2ab40c2d7e2d55005f",
+    "test/IMG_290": "9ce319637f5c3da61158fa9c2f01139881a65debe76e1099328bda2863b8751c",
+    "test/IMG_291": "7e1bb440d85ba7216f8f2973b1f601cae2b78d34ec7dadd9f07bed3a62defe25",
+    "test/IMG_292": "e399b4664d0e0c7fa0841a79754b980f9fe2610b6c2c3bb4bbe1809ec75a4f34",
+    "test/IMG_293": "5500d9d34ae08273a74f0df89f9e2f54efbff8eb4f79bb6ece66092566f9616a",
+    "test/IMG_294": "574f1709f0922f378f7b73a9dc81d1e5c9bddc3836739a0410e752c536400d86",
+    "test/IMG_295": "7477f55a54c0556755a476c7ad0ad76b1a0498159cbe8121ed1ce549d7071a01",
+    "test/IMG_296": "919724dda8fdd85cbc08232568a6cb172a6cda2e73a110b0f694ad95bf30b084",
+    "test/IMG_297": "ae70687dabc42d3b5c572f97ab0dacd08aba184b5ad62e3ef3929c22bbd63327",
+    "test/IMG_298": "d8631da665728f3f55d0896f6d4dbf2c81278a169e9ab3a8e30f964b70ead5d3",
+    "test/IMG_299": "599544b0246a54f26ac3840829cbddd6aef5d376bf09beb1cfe9186e8ca7931b",
+    "test/IMG_3": "d2e4a89744d2ce4aea1c5fb349fc3444e0cb1182acc9a1575662c6c9db7203e8",
+    "test/IMG_30": "3d376122564294bb33dc83d850c5173683247ed8c0422ebb4b24034d1f7dc34f",
+    "test/IMG_300": "a379ebe8f62a6060f1044b100c5a69909daba0111404edcf48cc87cbbef18d30",
+    "test/IMG_301": "e53e1b67ac7a3bb7d6203f8c1fd646df04fc22d9b12cbf6bb7cf58054ee1b710",
+    "test/IMG_302": "9da3aaf941d7101d3acc3c012de7a4be3afeef51042e0461c807ad9454c587a0",
+    "test/IMG_303": "7308846262a38ebb88e87e3f599ac432110290c56bb2da4e9ecb7d15856f8f09",
+    "test/IMG_304": "b3b8e09119441c1d7d0ea4ce64f0b54d3daf0d047e219b90065023bcac7b2439",
+    "test/IMG_305": "6cf3cc1e8e5fa427e3368f8695d17cf32acf345c18a3705592849d4713d8ad90",
+    "test/IMG_306": "91308bc225e39d0a1fa4ad3af42be4941c62382826bf4731eec08cfbb80ee187",
+    "test/IMG_307": "b4fe282a65868b286b5caf4b43a9238b5a7a67df2c211037308eccb4d4681736",
+    "test/IMG_308": "510d9a53ba209761b1db712160b8927120654d416e0f209d6f7c3ffe532bc3df",
+    "test/IMG_309": "411d667942126f1c44cba20857eb7eb8934e320447f495d187d14b4ead7046d1",
+    "test/IMG_31": "038600928f66a5c37d58cb175393d25bce3707d4404e38259185b8cc9a52da77",
+    "test/IMG_310": "879e87283252b87d4ca60b0b45e6f89a61174e480f363937ddb09cdb8c21d97c",
+    "test/IMG_311": "65f6bee86dbe6327ee98979393d3639feb20a77dc7c7a43ec0d178fd89c6cedb",
+    "test/IMG_312": "ee2c5e8dcde6e99d13b48394cdc901afa750f3a62324b060455cc1779a313fe0",
+    "test/IMG_313": "830f4b92b3feaede95449aeed7bd155810faf7084376c9f94b1e9f67227fed78",
+    "test/IMG_314": "cd8c8154ce56a5ea746fdfa9698adee749126ee0482349a225b99e1c51754503",
+    "test/IMG_315": "88ed0fb56d6d3488b22948c5b0e7c4de4d1ce64d8bdd864de096e19503430748",
+    "test/IMG_316": "e588aa35356945e558ac799cb8e2d8b4a856a654ebb850e6d5ec0a9342dbf928",
+    "test/IMG_32": "528e47d6a2ffa59f325c89501ea1539dcc1a9f0134ea9b3f2d2343bf9fa9075d",
+    "test/IMG_33": "297a06199f9e6d6485792183b2cb35484bf48eb1bf9f67876f688445f0ed1037",
+    "test/IMG_34": "f8e181f4f8d091109ebdd95bb27cf9c161c89a2cd3b69ae0b8874bac63e0b9cd",
+    "test/IMG_35": "f4964aa7c5ab162811f9069fa9fdd2e9377339189b4874e31e15003c9f74efa0",
+    "test/IMG_36": "bf6d2761f1fe17e0abc82cf13d0ccd80dc60d062dc3b0df16466fb955597d392",
+    "test/IMG_37": "284cf3cf736b828dbe511ce723ccd59f8a217875b1e405070ab9b232c736b3bf",
+    "test/IMG_38": "a686d01e251a041aa73b443c46188f789185777bd923870f520ddf1c6a40197c",
+    "test/IMG_39": "ff57d21d1ca74782cae2bab2bc115a2dd75daec0af6c5d7790d54c2ef273b577",
+    "test/IMG_4": "58468b325c2fe911c5b906f744d1858d0b20ae85ad1ec4dec442b7eda6317a96",
+    "test/IMG_40": "27cc9423cab7610cf42b1707ab2198db335986fc3599b0d578af15eeafe8baf9",
+    "test/IMG_41": "31c897c1f71f94af85289aaff15191818e8f61392e9217ee9771c11e64323e6d",
+    "test/IMG_42": "9ac3389192bbf83f13e7516a54ac11c1ae6ed496ef9ea2d30436f9d22d5dbc2f",
+    "test/IMG_43": "b79d48a623a98a9c2febd68f04bc8d0a787d51cac2e9b9f8bdcc7cf1b4ec59b3",
+    "test/IMG_44": "1d3c112de10917043b3e97f7c2f370c3d7e513b456820c6087fdb8dc84cc78e3",
+    "test/IMG_45": "8a9e5bdf312edbf3ad83263ace23f044f02d5f3e8b5b2fa4f33a90b6521e90d4",
+    "test/IMG_46": "7847dffbcef26a702d77fc70dc854c227f762d7df28f2a86b3f863b9ee705ffe",
+    "test/IMG_47": "a164a68d4a9fe4b04449a0e31e8d121d7c856931ada7a5e02622f81054577d8f",
+    "test/IMG_48": "2c98e26251685454097b2c40ffaa7381b4a28c824f08777e0bf61569b622afcd",
+    "test/IMG_49": "3eeffc6c7b554a2b4cfa1d03de7c374327e6cfcaef3e7a61dbf045d7defb6101",
+    "test/IMG_5": "1df899de1848821eaf5f0fdfb58a5652bf350ec9a574ae4261b5fe2db43955ec",
+    "test/IMG_50": "0210cdd551604d78346280abbaf652b832177cecbf264920a7a8952de1000866",
+    "test/IMG_51": "9040bad66eff309a68154605f280459b8c08ffd27663109f8605ddfbc11a95b9",
+    "test/IMG_52": "4463bc55d467e82f711ff3e19344cdfd9f7caf69abc754d0c90de139d07eca42",
+    "test/IMG_53": "322ea5473fb7a4b2a82ebf261f6fb48c39cdf7573fe53638fb68b81bb0921db8",
+    "test/IMG_54": "9852751a6ae25dd55be566afd6f5079deaabe450aea6ea63081edfa9b7ae0a08",
+    "test/IMG_55": "f9ce2b46ce0b509ea90730708ab9aff27519f3c30611b3bfade955ed01a04692",
+    "test/IMG_56": "e18c851ae70c470450dfe3620f8d3687abc4ff4607505c3aac60bf2cd1a0b617",
+    "test/IMG_57": "ee9c5b7f72ec80d4fc4842e09ca94471c0eebe8fbabfca5cfcd5a5cbf9356972",
+    "test/IMG_58": "dd43ec9f4bac760c719d66cc51f4f05cdba6d411d437ddd70dd7f1abef08ffd3",
+    "test/IMG_59": "6aa42a0b05b66c6c6f31a16353ea900d4975ad5e70b303bcf1a41c9cc05d751a",
+    "test/IMG_6": "3710649a890710f9feb7e840e4ecbfbe4a3798ada41eec9f14c279f1d5e10569",
+    "test/IMG_60": "211398949757dfd31838103530aa39dcba2f008f15876ba402f25260c56ef7e4",
+    "test/IMG_61": "7cf2807e8c38791f2fdfdef09ace0255a7a7883c7d81a992bfe0cdf2bba523ca",
+    "test/IMG_62": "c19bbd5cdc83a22bc33cc75e25152245763c60607cf1291e2aa99d36346303a6",
+    "test/IMG_63": "39e56a47bd3679b013cf7f491ea7400cb75078aa3a8363609b22b61acb20a345",
+    "test/IMG_64": "d0c2d6bfddd6edeae2f9a6418e4e7febd6034a964c38f8545ccecc89d7738b89",
+    "test/IMG_65": "9554cccf94110f61430fca557e86177bdcd0bd3f2a1f2f106d6e87d85011801d",
+    "test/IMG_66": "af3780dfe0195ca2f6af9a64eff6da00e7abd452412efbe59fc735ab31048435",
+    "test/IMG_67": "841b56c0d34d2fefde114cbba0f6286bedc3fd3d1a1830de12b2718830914bc6",
+    "test/IMG_68": "2e4ffefd8561aa413026f969e0cc0d80b062347ae78a0aaf8f6a76e87b512629",
+    "test/IMG_69": "d01a60e079b714eb8b26d1d0b1768c45c3cf59dbf8c5c6d4996e4b77eb0c17fe",
+    "test/IMG_7": "456db61422abcd8cb9bf9e291807b1813dc065170fa5130b4693a971cf1d2dd2",
+    "test/IMG_70": "aa060d2e161d902276e75b0be4d48f476811f9baaab496e796f823cfeb317a85",
+    "test/IMG_71": "c94187eae5d760a152dd62d62c0b1ff372cfa0ddf8048cb982ee16bca5acb6ed",
+    "test/IMG_72": "9ed7a8360eccacdf083eb7fbb63d637f331939daad0a2cebcddbda60675adfd4",
+    "test/IMG_73": "7c0d5f5bc6db531e8760b9070f963979078362d9cf628dba2a11372dd448c721",
+    "test/IMG_74": "0ff29dce65cef78468b73d559288f0d5279f662fe70db27b542ae497e8e40c7c",
+    "test/IMG_75": "4bee9fd1f14f8bb8e20ee527fe45456a062c62139623e732aa2d7968ff0756a3",
+    "test/IMG_76": "0db3951009fc6f2ce8c6a7537e22402074979039519019710f7e3b45bf523a06",
+    "test/IMG_77": "f7e1453e37b7daea99caa02a64a8381a0c3381a1f3ca5186e39908254725a7f8",
+    "test/IMG_78": "236027481f3a427bfa325616df49cc769bd6240ce859ce9c415cef422a76bafc",
+    "test/IMG_79": "69291ebcee23fd0ec5bb2964242fd9f961fa8ec4ede61754f5571f2a003fd97f",
+    "test/IMG_8": "71f9dc8a82dff830ca17635bd8868ed5d9cf25f8cd951e8c7f173a56646016eb",
+    "test/IMG_80": "5d76ec01c4e42456cdfca5717635a8ec603b1883b3a238c82ad4078e909e37c4",
+    "test/IMG_81": "94afc04953473512e29ff9665c46ee5aca9049b22db762fd9e4153a673e261de",
+    "test/IMG_82": "39021b8e92fd65c4511f3a1c2ddd13e4a06a0b7355e037ea542cdbf1e01778ef",
+    "test/IMG_83": "e6401d76e3e97825c2b5b2ca1f4ad91fe35482c716837ed3f233f12bd2c979a9",
+    "test/IMG_84": "c956e767810aefb6bd05ff5bf6fde9767275eb9225335a326e771da36b3a95c8",
+    "test/IMG_85": "510eab06b34c601e9a454807f6c81288ccd4c4979f8da6abb87b25c74e18368a",
+    "test/IMG_86": "b5d5d78b0b5f698f9379021d2b2ebf3a631034096667fa7d5c1fe433f734b6ca",
+    "test/IMG_87": "c1e46a9f1029445cf283118abc006eacdb6a840a57ff00833cfc54b69854ca27",
+    "test/IMG_88": "2850bbb7ec97b632ea8cdb80f0679b9ddd9650f38bffca1e0a901712168a7117",
+    "test/IMG_89": "738895f59cf4e88326b215b2907e97b41792bc183c17c9ff01e9913ee75381df",
+    "test/IMG_9": "8c473ac8ef7327c236f7cb2dc93518cad0ae666afd8b8335185083a419ab35c7",
+    "test/IMG_90": "ddad53543663383d6b212bb1fedaceecd7265694ea5b014cdf2a96d471efd2f3",
+    "test/IMG_91": "579825b6d1fe59b3fb0fb1b0410872a2ba98ac9ec9ac46f97e8c24072225241c",
+    "test/IMG_92": "8a393d628a73125a33901e64d82e6453cda93e44d10f4078896527261f370b53",
+    "test/IMG_93": "a7ee13ae005450feea93a8ca660a0b8206ec1e68909f82d66ad0ca365639c221",
+    "test/IMG_94": "1e6223404f90fc557f57344f34e7143a3274c4057974b361b39b7223dff6fe07",
+    "test/IMG_95": "d4a2c97100315d82abe319013284151cdabed29cbe9e7d23137fc77836b2a516",
+    "test/IMG_96": "067a51448f748c8df5de59585b589364d277cd943021de855a6fe4dad8590683",
+    "test/IMG_97": "8a68744d84d5c36eca2820dfbd20bf179ade97ba13b9f3d1d641733899138c3b",
+    "test/IMG_98": "69ae00d5a5f7607b637b28715e45509e44e8593c26b912cb62ce14caa5c2dd50",
+    "test/IMG_99": "f7f9550814bbc27833f5a8110616af48a4ee4c9e2d8751147822fab55646089b"
+  },
+  "images": [
+    {
+      "id": "test/IMG_1",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 23,
+      "cleaned_gt": 23
+    },
+    {
+      "id": "test/IMG_10",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 181,
+      "cleaned_gt": 181
+    },
+    {
+      "id": "test/IMG_100",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 158,
+      "cleaned_gt": 157
+    },
+    {
+      "id": "test/IMG_101",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 37,
+      "cleaned_gt": 37
+    },
+    {
+      "id": "test/IMG_102",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 70,
+      "cleaned_gt": 70
+    },
+    {
+      "id": "test/IMG_103",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 57,
+      "cleaned_gt": 57
+    },
+    {
+      "id": "test/IMG_104",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 44,
+      "cleaned_gt": 44
+    },
+    {
+      "id": "test/IMG_105",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 228,
+      "cleaned_gt": 227
+    },
+    {
+      "id": "test/IMG_106",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 165,
+      "cleaned_gt": 165
+    },
+    {
+      "id": "test/IMG_107",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 476,
+      "cleaned_gt": 476
+    },
+    {
+      "id": "test/IMG_108",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 139,
+      "cleaned_gt": 139
+    },
+    {
+      "id": "test/IMG_109",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 316,
+      "cleaned_gt": 316
+    },
+    {
+      "id": "test/IMG_11",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 165,
+      "cleaned_gt": 164
+    },
+    {
+      "id": "test/IMG_110",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 111,
+      "cleaned_gt": 110
+    },
+    {
+      "id": "test/IMG_111",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 20,
+      "cleaned_gt": 20
+    },
+    {
+      "id": "test/IMG_112",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 131,
+      "cleaned_gt": 131
+    },
+    {
+      "id": "test/IMG_113",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 48,
+      "cleaned_gt": 48
+    },
+    {
+      "id": "test/IMG_114",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 183,
+      "cleaned_gt": 183
+    },
+    {
+      "id": "test/IMG_115",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 101,
+      "cleaned_gt": 101
+    },
+    {
+      "id": "test/IMG_116",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 204,
+      "cleaned_gt": 204
+    },
+    {
+      "id": "test/IMG_117",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 40,
+      "cleaned_gt": 40
+    },
+    {
+      "id": "test/IMG_118",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 145,
+      "cleaned_gt": 143
+    },
+    {
+      "id": "test/IMG_119",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 146,
+      "cleaned_gt": 146
+    },
+    {
+      "id": "test/IMG_12",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 514,
+      "cleaned_gt": 513
+    },
+    {
+      "id": "test/IMG_120",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 73,
+      "cleaned_gt": 70
+    },
+    {
+      "id": "test/IMG_121",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 176,
+      "cleaned_gt": 175
+    },
+    {
+      "id": "test/IMG_122",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 51,
+      "cleaned_gt": 51
+    },
+    {
+      "id": "test/IMG_123",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 55,
+      "cleaned_gt": 55
+    },
+    {
+      "id": "test/IMG_124",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 67,
+      "cleaned_gt": 67
+    },
+    {
+      "id": "test/IMG_125",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 73,
+      "cleaned_gt": 72
+    },
+    {
+      "id": "test/IMG_126",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 58,
+      "cleaned_gt": 56
+    },
+    {
+      "id": "test/IMG_127",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 165,
+      "cleaned_gt": 165
+    },
+    {
+      "id": "test/IMG_128",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 32,
+      "cleaned_gt": 32
+    },
+    {
+      "id": "test/IMG_129",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 150,
+      "cleaned_gt": 149
+    },
+    {
+      "id": "test/IMG_13",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 49,
+      "cleaned_gt": 48
+    },
+    {
+      "id": "test/IMG_130",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 80,
+      "cleaned_gt": 80
+    },
+    {
+      "id": "test/IMG_131",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 117,
+      "cleaned_gt": 117
+    },
+    {
+      "id": "test/IMG_132",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 163,
+      "cleaned_gt": 162
+    },
+    {
+      "id": "test/IMG_133",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 137,
+      "cleaned_gt": 137
+    },
+    {
+      "id": "test/IMG_134",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 120,
+      "cleaned_gt": 120
+    },
+    {
+      "id": "test/IMG_135",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 72,
+      "cleaned_gt": 72
+    },
+    {
+      "id": "test/IMG_136",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 123,
+      "cleaned_gt": 122
+    },
+    {
+      "id": "test/IMG_137",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 198,
+      "cleaned_gt": 198
+    },
+    {
+      "id": "test/IMG_138",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 133,
+      "cleaned_gt": 133
+    },
+    {
+      "id": "test/IMG_139",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 147,
+      "cleaned_gt": 147
+    },
+    {
+      "id": "test/IMG_14",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 29,
+      "cleaned_gt": 29
+    },
+    {
+      "id": "test/IMG_140",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 72,
+      "cleaned_gt": 70
+    },
+    {
+      "id": "test/IMG_141",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 35,
+      "cleaned_gt": 35
+    },
+    {
+      "id": "test/IMG_142",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 24,
+      "cleaned_gt": 24
+    },
+    {
+      "id": "test/IMG_143",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 252,
+      "cleaned_gt": 251
+    },
+    {
+      "id": "test/IMG_144",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 59,
+      "cleaned_gt": 59
+    },
+    {
+      "id": "test/IMG_145",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 69,
+      "cleaned_gt": 67
+    },
+    {
+      "id": "test/IMG_146",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 61,
+      "cleaned_gt": 61
+    },
+    {
+      "id": "test/IMG_147",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 248,
+      "cleaned_gt": 248
+    },
+    {
+      "id": "test/IMG_148",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 252,
+      "cleaned_gt": 252
+    },
+    {
+      "id": "test/IMG_149",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 147,
+      "cleaned_gt": 147
+    },
+    {
+      "id": "test/IMG_15",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 57,
+      "cleaned_gt": 57
+    },
+    {
+      "id": "test/IMG_150",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 121,
+      "cleaned_gt": 121
+    },
+    {
+      "id": "test/IMG_151",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 47,
+      "cleaned_gt": 47
+    },
+    {
+      "id": "test/IMG_152",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 505,
+      "cleaned_gt": 505
+    },
+    {
+      "id": "test/IMG_153",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 297,
+      "cleaned_gt": 297
+    },
+    {
+      "id": "test/IMG_154",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 468,
+      "cleaned_gt": 465
+    },
+    {
+      "id": "test/IMG_155",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 167,
+      "cleaned_gt": 167
+    },
+    {
+      "id": "test/IMG_156",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 43,
+      "cleaned_gt": 43
+    },
+    {
+      "id": "test/IMG_157",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 46,
+      "cleaned_gt": 46
+    },
+    {
+      "id": "test/IMG_158",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 91,
+      "cleaned_gt": 91
+    },
+    {
+      "id": "test/IMG_159",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 263,
+      "cleaned_gt": 263
+    },
+    {
+      "id": "test/IMG_16",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 94,
+      "cleaned_gt": 92
+    },
+    {
+      "id": "test/IMG_160",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 118,
+      "cleaned_gt": 117
+    },
+    {
+      "id": "test/IMG_161",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 48,
+      "cleaned_gt": 48
+    },
+    {
+      "id": "test/IMG_162",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 54,
+      "cleaned_gt": 54
+    },
+    {
+      "id": "test/IMG_163",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 73,
+      "cleaned_gt": 73
+    },
+    {
+      "id": "test/IMG_164",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 123,
+      "cleaned_gt": 122
+    },
+    {
+      "id": "test/IMG_165",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 60,
+      "cleaned_gt": 60
+    },
+    {
+      "id": "test/IMG_166",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 170,
+      "cleaned_gt": 170
+    },
+    {
+      "id": "test/IMG_167",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 168,
+      "cleaned_gt": 167
+    },
+    {
+      "id": "test/IMG_168",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 57,
+      "cleaned_gt": 57
+    },
+    {
+      "id": "test/IMG_169",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 127,
+      "cleaned_gt": 127
+    },
+    {
+      "id": "test/IMG_17",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 71,
+      "cleaned_gt": 71
+    },
+    {
+      "id": "test/IMG_170",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 300,
+      "cleaned_gt": 298
+    },
+    {
+      "id": "test/IMG_171",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 15,
+      "cleaned_gt": 14
+    },
+    {
+      "id": "test/IMG_172",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 11,
+      "cleaned_gt": 11
+    },
+    {
+      "id": "test/IMG_173",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 104,
+      "cleaned_gt": 104
+    },
+    {
+      "id": "test/IMG_174",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 143,
+      "cleaned_gt": 143
+    },
+    {
+      "id": "test/IMG_175",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 45,
+      "cleaned_gt": 45
+    },
+    {
+      "id": "test/IMG_176",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 229,
+      "cleaned_gt": 229
+    },
+    {
+      "id": "test/IMG_177",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 21,
+      "cleaned_gt": 20
+    },
+    {
+      "id": "test/IMG_178",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 43,
+      "cleaned_gt": 41
+    },
+    {
+      "id": "test/IMG_179",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 79,
+      "cleaned_gt": 79
+    },
+    {
+      "id": "test/IMG_18",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 235,
+      "cleaned_gt": 235
+    },
+    {
+      "id": "test/IMG_180",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 101,
+      "cleaned_gt": 101
+    },
+    {
+      "id": "test/IMG_181",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 60,
+      "cleaned_gt": 60
+    },
+    {
+      "id": "test/IMG_182",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 253,
+      "cleaned_gt": 253
+    },
+    {
+      "id": "test/IMG_183",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 187,
+      "cleaned_gt": 187
+    },
+    {
+      "id": "test/IMG_184",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 184,
+      "cleaned_gt": 184
+    },
+    {
+      "id": "test/IMG_185",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 106,
+      "cleaned_gt": 106
+    },
+    {
+      "id": "test/IMG_186",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 104,
+      "cleaned_gt": 104
+    },
+    {
+      "id": "test/IMG_187",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 159,
+      "cleaned_gt": 159
+    },
+    {
+      "id": "test/IMG_188",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 56,
+      "cleaned_gt": 56
+    },
+    {
+      "id": "test/IMG_189",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 40,
+      "cleaned_gt": 40
+    },
+    {
+      "id": "test/IMG_19",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 277,
+      "cleaned_gt": 277
+    },
+    {
+      "id": "test/IMG_190",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 90,
+      "cleaned_gt": 90
+    },
+    {
+      "id": "test/IMG_191",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 301,
+      "cleaned_gt": 301
+    },
+    {
+      "id": "test/IMG_192",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 58,
+      "cleaned_gt": 58
+    },
+    {
+      "id": "test/IMG_193",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 172,
+      "cleaned_gt": 172
+    },
+    {
+      "id": "test/IMG_194",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 213,
+      "cleaned_gt": 213
+    },
+    {
+      "id": "test/IMG_195",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 61,
+      "cleaned_gt": 61
+    },
+    {
+      "id": "test/IMG_196",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 107,
+      "cleaned_gt": 107
+    },
+    {
+      "id": "test/IMG_197",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 93,
+      "cleaned_gt": 93
+    },
+    {
+      "id": "test/IMG_198",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 9,
+      "cleaned_gt": 9
+    },
+    {
+      "id": "test/IMG_199",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 88,
+      "cleaned_gt": 88
+    },
+    {
+      "id": "test/IMG_2",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 52,
+      "cleaned_gt": 52
+    },
+    {
+      "id": "test/IMG_20",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 15,
+      "cleaned_gt": 15
+    },
+    {
+      "id": "test/IMG_200",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 48,
+      "cleaned_gt": 48
+    },
+    {
+      "id": "test/IMG_201",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 131,
+      "cleaned_gt": 131
+    },
+    {
+      "id": "test/IMG_202",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 180,
+      "cleaned_gt": 180
+    },
+    {
+      "id": "test/IMG_203",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 187,
+      "cleaned_gt": 187
+    },
+    {
+      "id": "test/IMG_204",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 148,
+      "cleaned_gt": 148
+    },
+    {
+      "id": "test/IMG_205",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 57,
+      "cleaned_gt": 57
+    },
+    {
+      "id": "test/IMG_206",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 89,
+      "cleaned_gt": 86
+    },
+    {
+      "id": "test/IMG_207",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 106,
+      "cleaned_gt": 106
+    },
+    {
+      "id": "test/IMG_208",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 73,
+      "cleaned_gt": 72
+    },
+    {
+      "id": "test/IMG_209",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 149,
+      "cleaned_gt": 149
+    },
+    {
+      "id": "test/IMG_21",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 89,
+      "cleaned_gt": 89
+    },
+    {
+      "id": "test/IMG_210",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 35,
+      "cleaned_gt": 33
+    },
+    {
+      "id": "test/IMG_211",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 51,
+      "cleaned_gt": 51
+    },
+    {
+      "id": "test/IMG_212",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 139,
+      "cleaned_gt": 139
+    },
+    {
+      "id": "test/IMG_213",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 284,
+      "cleaned_gt": 284
+    },
+    {
+      "id": "test/IMG_214",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 138,
+      "cleaned_gt": 138
+    },
+    {
+      "id": "test/IMG_215",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 52,
+      "cleaned_gt": 52
+    },
+    {
+      "id": "test/IMG_216",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 161,
+      "cleaned_gt": 161
+    },
+    {
+      "id": "test/IMG_217",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 111,
+      "cleaned_gt": 109
+    },
+    {
+      "id": "test/IMG_218",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 73,
+      "cleaned_gt": 73
+    },
+    {
+      "id": "test/IMG_219",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 450,
+      "cleaned_gt": 450
+    },
+    {
+      "id": "test/IMG_22",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 301,
+      "cleaned_gt": 300
+    },
+    {
+      "id": "test/IMG_220",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 70,
+      "cleaned_gt": 70
+    },
+    {
+      "id": "test/IMG_221",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 75,
+      "cleaned_gt": 74
+    },
+    {
+      "id": "test/IMG_222",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 154,
+      "cleaned_gt": 154
+    },
+    {
+      "id": "test/IMG_223",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 144,
+      "cleaned_gt": 144
+    },
+    {
+      "id": "test/IMG_224",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 142,
+      "cleaned_gt": 142
+    },
+    {
+      "id": "test/IMG_225",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 266,
+      "cleaned_gt": 265
+    },
+    {
+      "id": "test/IMG_226",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 94,
+      "cleaned_gt": 94
+    },
+    {
+      "id": "test/IMG_227",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 96,
+      "cleaned_gt": 96
+    },
+    {
+      "id": "test/IMG_228",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 159,
+      "cleaned_gt": 159
+    },
+    {
+      "id": "test/IMG_229",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 65,
+      "cleaned_gt": 64
+    },
+    {
+      "id": "test/IMG_23",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 240,
+      "cleaned_gt": 240
+    },
+    {
+      "id": "test/IMG_230",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 93,
+      "cleaned_gt": 93
+    },
+    {
+      "id": "test/IMG_231",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 79,
+      "cleaned_gt": 79
+    },
+    {
+      "id": "test/IMG_232",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 134,
+      "cleaned_gt": 133
+    },
+    {
+      "id": "test/IMG_233",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 29,
+      "cleaned_gt": 29
+    },
+    {
+      "id": "test/IMG_234",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 212,
+      "cleaned_gt": 212
+    },
+    {
+      "id": "test/IMG_235",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 180,
+      "cleaned_gt": 180
+    },
+    {
+      "id": "test/IMG_236",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 196,
+      "cleaned_gt": 196
+    },
+    {
+      "id": "test/IMG_237",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 323,
+      "cleaned_gt": 323
+    },
+    {
+      "id": "test/IMG_238",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 51,
+      "cleaned_gt": 51
+    },
+    {
+      "id": "test/IMG_239",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 166,
+      "cleaned_gt": 166
+    },
+    {
+      "id": "test/IMG_24",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 79,
+      "cleaned_gt": 79
+    },
+    {
+      "id": "test/IMG_240",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 95,
+      "cleaned_gt": 94
+    },
+    {
+      "id": "test/IMG_241",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 89,
+      "cleaned_gt": 89
+    },
+    {
+      "id": "test/IMG_242",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 177,
+      "cleaned_gt": 177
+    },
+    {
+      "id": "test/IMG_243",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 143,
+      "cleaned_gt": 143
+    },
+    {
+      "id": "test/IMG_244",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 105,
+      "cleaned_gt": 105
+    },
+    {
+      "id": "test/IMG_245",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 85,
+      "cleaned_gt": 85
+    },
+    {
+      "id": "test/IMG_246",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 376,
+      "cleaned_gt": 376
+    },
+    {
+      "id": "test/IMG_247",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 104,
+      "cleaned_gt": 104
+    },
+    {
+      "id": "test/IMG_248",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 62,
+      "cleaned_gt": 62
+    },
+    {
+      "id": "test/IMG_249",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 107,
+      "cleaned_gt": 107
+    },
+    {
+      "id": "test/IMG_25",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 216,
+      "cleaned_gt": 216
+    },
+    {
+      "id": "test/IMG_250",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 24,
+      "cleaned_gt": 24
+    },
+    {
+      "id": "test/IMG_251",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 274,
+      "cleaned_gt": 274
+    },
+    {
+      "id": "test/IMG_252",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 31,
+      "cleaned_gt": 31
+    },
+    {
+      "id": "test/IMG_253",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 132,
+      "cleaned_gt": 132
+    },
+    {
+      "id": "test/IMG_254",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 91,
+      "cleaned_gt": 91
+    },
+    {
+      "id": "test/IMG_255",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 49,
+      "cleaned_gt": 49
+    },
+    {
+      "id": "test/IMG_256",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 194,
+      "cleaned_gt": 194
+    },
+    {
+      "id": "test/IMG_257",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 132,
+      "cleaned_gt": 131
+    },
+    {
+      "id": "test/IMG_258",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 55,
+      "cleaned_gt": 55
+    },
+    {
+      "id": "test/IMG_259",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 87,
+      "cleaned_gt": 87
+    },
+    {
+      "id": "test/IMG_26",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 38,
+      "cleaned_gt": 38
+    },
+    {
+      "id": "test/IMG_260",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 54,
+      "cleaned_gt": 53
+    },
+    {
+      "id": "test/IMG_261",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 184,
+      "cleaned_gt": 184
+    },
+    {
+      "id": "test/IMG_262",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 138,
+      "cleaned_gt": 137
+    },
+    {
+      "id": "test/IMG_263",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 95,
+      "cleaned_gt": 95
+    },
+    {
+      "id": "test/IMG_264",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 36,
+      "cleaned_gt": 36
+    },
+    {
+      "id": "test/IMG_265",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 28,
+      "cleaned_gt": 28
+    },
+    {
+      "id": "test/IMG_266",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 59,
+      "cleaned_gt": 59
+    },
+    {
+      "id": "test/IMG_267",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 62,
+      "cleaned_gt": 62
+    },
+    {
+      "id": "test/IMG_268",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 79,
+      "cleaned_gt": 79
+    },
+    {
+      "id": "test/IMG_269",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 308,
+      "cleaned_gt": 304
+    },
+    {
+      "id": "test/IMG_27",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 207,
+      "cleaned_gt": 207
+    },
+    {
+      "id": "test/IMG_270",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 142,
+      "cleaned_gt": 142
+    },
+    {
+      "id": "test/IMG_271",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 54,
+      "cleaned_gt": 54
+    },
+    {
+      "id": "test/IMG_272",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 164,
+      "cleaned_gt": 164
+    },
+    {
+      "id": "test/IMG_273",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 61,
+      "cleaned_gt": 61
+    },
+    {
+      "id": "test/IMG_274",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 200,
+      "cleaned_gt": 200
+    },
+    {
+      "id": "test/IMG_275",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 88,
+      "cleaned_gt": 88
+    },
+    {
+      "id": "test/IMG_276",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 38,
+      "cleaned_gt": 38
+    },
+    {
+      "id": "test/IMG_277",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 67,
+      "cleaned_gt": 67
+    },
+    {
+      "id": "test/IMG_278",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 57,
+      "cleaned_gt": 57
+    },
+    {
+      "id": "test/IMG_279",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 197,
+      "cleaned_gt": 196
+    },
+    {
+      "id": "test/IMG_28",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 61,
+      "cleaned_gt": 61
+    },
+    {
+      "id": "test/IMG_280",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 88,
+      "cleaned_gt": 87
+    },
+    {
+      "id": "test/IMG_281",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 146,
+      "cleaned_gt": 146
+    },
+    {
+      "id": "test/IMG_282",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 24,
+      "cleaned_gt": 24
+    },
+    {
+      "id": "test/IMG_283",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 226,
+      "cleaned_gt": 226
+    },
+    {
+      "id": "test/IMG_284",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 38,
+      "cleaned_gt": 38
+    },
+    {
+      "id": "test/IMG_285",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 54,
+      "cleaned_gt": 54
+    },
+    {
+      "id": "test/IMG_286",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 68,
+      "cleaned_gt": 66
+    },
+    {
+      "id": "test/IMG_287",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 89,
+      "cleaned_gt": 89
+    },
+    {
+      "id": "test/IMG_288",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 20,
+      "cleaned_gt": 19
+    },
+    {
+      "id": "test/IMG_289",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 45,
+      "cleaned_gt": 45
+    },
+    {
+      "id": "test/IMG_29",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 92,
+      "cleaned_gt": 92
+    },
+    {
+      "id": "test/IMG_290",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 119,
+      "cleaned_gt": 119
+    },
+    {
+      "id": "test/IMG_291",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 177,
+      "cleaned_gt": 177
+    },
+    {
+      "id": "test/IMG_292",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 93,
+      "cleaned_gt": 93
+    },
+    {
+      "id": "test/IMG_293",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 327,
+      "cleaned_gt": 327
+    },
+    {
+      "id": "test/IMG_294",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 46,
+      "cleaned_gt": 46
+    },
+    {
+      "id": "test/IMG_295",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 154,
+      "cleaned_gt": 153
+    },
+    {
+      "id": "test/IMG_296",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 28,
+      "cleaned_gt": 28
+    },
+    {
+      "id": "test/IMG_297",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 66,
+      "cleaned_gt": 66
+    },
+    {
+      "id": "test/IMG_298",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 207,
+      "cleaned_gt": 206
+    },
+    {
+      "id": "test/IMG_299",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 98,
+      "cleaned_gt": 98
+    },
+    {
+      "id": "test/IMG_3",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 61,
+      "cleaned_gt": 61
+    },
+    {
+      "id": "test/IMG_30",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 51,
+      "cleaned_gt": 51
+    },
+    {
+      "id": "test/IMG_300",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 196,
+      "cleaned_gt": 196
+    },
+    {
+      "id": "test/IMG_301",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 33,
+      "cleaned_gt": 33
+    },
+    {
+      "id": "test/IMG_302",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 79,
+      "cleaned_gt": 79
+    },
+    {
+      "id": "test/IMG_303",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 68,
+      "cleaned_gt": 68
+    },
+    {
+      "id": "test/IMG_304",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 177,
+      "cleaned_gt": 176
+    },
+    {
+      "id": "test/IMG_305",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 110,
+      "cleaned_gt": 110
+    },
+    {
+      "id": "test/IMG_306",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 230,
+      "cleaned_gt": 230
+    },
+    {
+      "id": "test/IMG_307",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 200,
+      "cleaned_gt": 200
+    },
+    {
+      "id": "test/IMG_308",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 47,
+      "cleaned_gt": 47
+    },
+    {
+      "id": "test/IMG_309",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 63,
+      "cleaned_gt": 63
+    },
+    {
+      "id": "test/IMG_31",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 176,
+      "cleaned_gt": 176
+    },
+    {
+      "id": "test/IMG_310",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 94,
+      "cleaned_gt": 93
+    },
+    {
+      "id": "test/IMG_311",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 60,
+      "cleaned_gt": 60
+    },
+    {
+      "id": "test/IMG_312",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 54,
+      "cleaned_gt": 51
+    },
+    {
+      "id": "test/IMG_313",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 29,
+      "cleaned_gt": 29
+    },
+    {
+      "id": "test/IMG_314",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 51,
+      "cleaned_gt": 51
+    },
+    {
+      "id": "test/IMG_315",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 54,
+      "cleaned_gt": 54
+    },
+    {
+      "id": "test/IMG_316",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 429,
+      "cleaned_gt": 429
+    },
+    {
+      "id": "test/IMG_32",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 44,
+      "cleaned_gt": 44
+    },
+    {
+      "id": "test/IMG_33",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 198,
+      "cleaned_gt": 198
+    },
+    {
+      "id": "test/IMG_34",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 41,
+      "cleaned_gt": 41
+    },
+    {
+      "id": "test/IMG_35",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 166,
+      "cleaned_gt": 166
+    },
+    {
+      "id": "test/IMG_36",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 156,
+      "cleaned_gt": 156
+    },
+    {
+      "id": "test/IMG_37",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 42,
+      "cleaned_gt": 42
+    },
+    {
+      "id": "test/IMG_38",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 89,
+      "cleaned_gt": 89
+    },
+    {
+      "id": "test/IMG_39",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 48,
+      "cleaned_gt": 48
+    },
+    {
+      "id": "test/IMG_4",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 95,
+      "cleaned_gt": 95
+    },
+    {
+      "id": "test/IMG_40",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 331,
+      "cleaned_gt": 331
+    },
+    {
+      "id": "test/IMG_41",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 32,
+      "cleaned_gt": 31
+    },
+    {
+      "id": "test/IMG_42",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 41,
+      "cleaned_gt": 41
+    },
+    {
+      "id": "test/IMG_43",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 106,
+      "cleaned_gt": 106
+    },
+    {
+      "id": "test/IMG_44",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 28,
+      "cleaned_gt": 28
+    },
+    {
+      "id": "test/IMG_45",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 159,
+      "cleaned_gt": 158
+    },
+    {
+      "id": "test/IMG_46",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 90,
+      "cleaned_gt": 90
+    },
+    {
+      "id": "test/IMG_47",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 72,
+      "cleaned_gt": 72
+    },
+    {
+      "id": "test/IMG_48",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 84,
+      "cleaned_gt": 84
+    },
+    {
+      "id": "test/IMG_49",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 35,
+      "cleaned_gt": 35
+    },
+    {
+      "id": "test/IMG_5",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 82,
+      "cleaned_gt": 82
+    },
+    {
+      "id": "test/IMG_50",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 265,
+      "cleaned_gt": 265
+    },
+    {
+      "id": "test/IMG_51",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 190,
+      "cleaned_gt": 190
+    },
+    {
+      "id": "test/IMG_52",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 26,
+      "cleaned_gt": 26
+    },
+    {
+      "id": "test/IMG_53",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 48,
+      "cleaned_gt": 48
+    },
+    {
+      "id": "test/IMG_54",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 60,
+      "cleaned_gt": 60
+    },
+    {
+      "id": "test/IMG_55",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 195,
+      "cleaned_gt": 195
+    },
+    {
+      "id": "test/IMG_56",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 79,
+      "cleaned_gt": 79
+    },
+    {
+      "id": "test/IMG_57",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 79,
+      "cleaned_gt": 79
+    },
+    {
+      "id": "test/IMG_58",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 96,
+      "cleaned_gt": 96
+    },
+    {
+      "id": "test/IMG_59",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 48,
+      "cleaned_gt": 48
+    },
+    {
+      "id": "test/IMG_6",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 196,
+      "cleaned_gt": 195
+    },
+    {
+      "id": "test/IMG_60",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 35,
+      "cleaned_gt": 34
+    },
+    {
+      "id": "test/IMG_61",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 412,
+      "cleaned_gt": 412
+    },
+    {
+      "id": "test/IMG_62",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 175,
+      "cleaned_gt": 174
+    },
+    {
+      "id": "test/IMG_63",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 60,
+      "cleaned_gt": 60
+    },
+    {
+      "id": "test/IMG_64",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 51,
+      "cleaned_gt": 50
+    },
+    {
+      "id": "test/IMG_65",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 236,
+      "cleaned_gt": 236
+    },
+    {
+      "id": "test/IMG_66",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 177,
+      "cleaned_gt": 176
+    },
+    {
+      "id": "test/IMG_67",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 108,
+      "cleaned_gt": 108
+    },
+    {
+      "id": "test/IMG_68",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 59,
+      "cleaned_gt": 59
+    },
+    {
+      "id": "test/IMG_69",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 95,
+      "cleaned_gt": 94
+    },
+    {
+      "id": "test/IMG_7",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 47,
+      "cleaned_gt": 47
+    },
+    {
+      "id": "test/IMG_70",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 48,
+      "cleaned_gt": 48
+    },
+    {
+      "id": "test/IMG_71",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 192,
+      "cleaned_gt": 191
+    },
+    {
+      "id": "test/IMG_72",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 54,
+      "cleaned_gt": 54
+    },
+    {
+      "id": "test/IMG_73",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 91,
+      "cleaned_gt": 91
+    },
+    {
+      "id": "test/IMG_74",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 261,
+      "cleaned_gt": 261
+    },
+    {
+      "id": "test/IMG_75",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 539,
+      "cleaned_gt": 539
+    },
+    {
+      "id": "test/IMG_76",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 123,
+      "cleaned_gt": 123
+    },
+    {
+      "id": "test/IMG_77",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 213,
+      "cleaned_gt": 213
+    },
+    {
+      "id": "test/IMG_78",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 282,
+      "cleaned_gt": 282
+    },
+    {
+      "id": "test/IMG_79",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 91,
+      "cleaned_gt": 90
+    },
+    {
+      "id": "test/IMG_8",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 62,
+      "cleaned_gt": 62
+    },
+    {
+      "id": "test/IMG_80",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 470,
+      "cleaned_gt": 470
+    },
+    {
+      "id": "test/IMG_81",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 129,
+      "cleaned_gt": 129
+    },
+    {
+      "id": "test/IMG_82",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 44,
+      "cleaned_gt": 44
+    },
+    {
+      "id": "test/IMG_83",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 57,
+      "cleaned_gt": 57
+    },
+    {
+      "id": "test/IMG_84",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 56,
+      "cleaned_gt": 54
+    },
+    {
+      "id": "test/IMG_85",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 60,
+      "cleaned_gt": 59
+    },
+    {
+      "id": "test/IMG_86",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 55,
+      "cleaned_gt": 54
+    },
+    {
+      "id": "test/IMG_87",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 54,
+      "cleaned_gt": 54
+    },
+    {
+      "id": "test/IMG_88",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 164,
+      "cleaned_gt": 163
+    },
+    {
+      "id": "test/IMG_89",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 23,
+      "cleaned_gt": 23
+    },
+    {
+      "id": "test/IMG_9",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 36,
+      "cleaned_gt": 36
+    },
+    {
+      "id": "test/IMG_90",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 195,
+      "cleaned_gt": 195
+    },
+    {
+      "id": "test/IMG_91",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 92,
+      "cleaned_gt": 92
+    },
+    {
+      "id": "test/IMG_92",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 64,
+      "cleaned_gt": 63
+    },
+    {
+      "id": "test/IMG_93",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 217,
+      "cleaned_gt": 217
+    },
+    {
+      "id": "test/IMG_94",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 53,
+      "cleaned_gt": 52
+    },
+    {
+      "id": "test/IMG_95",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 48,
+      "cleaned_gt": 48
+    },
+    {
+      "id": "test/IMG_96",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 211,
+      "cleaned_gt": 211
+    },
+    {
+      "id": "test/IMG_97",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 107,
+      "cleaned_gt": 107
+    },
+    {
+      "id": "test/IMG_98",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 249,
+      "cleaned_gt": 249
+    },
+    {
+      "id": "test/IMG_99",
+      "width": 1024,
+      "height": 768,
+      "official_gt": 113,
+      "cleaned_gt": 113
+    }
+  ],
+  "original_gt": 39208,
+  "cleaned_gt": 39121,
+  "oob": 87,
+  "max_new_images": 1264,
+  "new_order": [
+    "F4",
+    "V4",
+    "V2",
+    "V3"
+  ],
+  "loop_counts": {
+    "F4": 4,
+    "V4": 4,
+    "V2": 2,
+    "V3": 3
+  },
+  "tile": 512,
+  "overlap": 128,
+  "precision": "bf16",
+  "strict_count_score": 0.3,
+  "strict_candidate_floor": 0.05,
+  "bootstrap": {
+    "draws": 2000,
+    "seed": 2000
+  },
+  "historical": [
+    "A",
+    "U"
+  ],
+  "downloads": 0,
+  "optimizer_updates": 0,
+  "sha_official": "sealed",
+  "models": {
+    "A": {
+      "path": "/home/xinnan/loopcrowd-lc009e-run.eGtire/result/run/train/42/S4-shift-768-LN-HQR-QP-LCU/last.pt",
+      "checkpoint_sha256": "236a6f71a920f3076e8ebaf49a18eb8b434cf9172cc49277df82f57e2e0f45a6",
+      "run_manifest_sha256": "f1dc67f1cb0be46333116e8172f658da78a5e5934cca2196848707eb16ffba15",
+      "config_sha256": "fd9e17af5cb625dcd31c65a8d4ab6ee3c517e7d2605b78a6aad777bcdbccedec",
+      "model_state_sha256": "1f6d76e386a133305133bda37063a639b2ca931f1c2619645968bfae5e4f16ab",
+      "initial_sha256": "081beff655543a9eb96ad9a55139262d7bf7dc35ff58e22a85d59eafca7eeb6e",
+      "training_commit": "203d095309d4a8410617c84568f3855598557251",
+      "internal_e40": {
+        "images": 40,
+        "count": {
+          "mae": 17.95,
+          "rmse": 23.83484843669034
+        },
+        "expected_heads": 4295,
+        "predicted_heads_on_labeled": 4701,
+        "signed_count_error": 406,
+        "nap_local_v1": {
+          "nap": 0.3499707963867418,
+          "ap_by_delta": {
+            "0.05": 0.05688707729601278,
+            "0.1": 0.1992015014419496,
+            "0.15": 0.29720852882390664,
+            "0.2": 0.35352089911826134,
+            "0.25": 0.3873480586108666,
+            "0.3": 0.408973238999294,
+            "0.35": 0.4257703563696985,
+            "0.4": 0.4401658919033896,
+            "0.45": 0.45639791215220055,
+            "0.5": 0.4742344991518386
+          }
+        },
+        "local_tp": 3063,
+        "local_fp": 1638,
+        "local_fn": 1232,
+        "local_precision": 0.6515634971282706,
+        "local_recall": 0.7131548311990686,
+        "nap_score_floor": 0.05,
+        "local_match_delta": 0.5,
+        "density_groups": {
+          "low": {
+            "images": 13,
+            "count": {
+              "mae": 7.230769230769231,
+              "rmse": 9.072358695934167
+            },
+            "expected_heads": 566,
+            "predicted_heads_on_labeled": 606,
+            "signed_count_error": 40,
+            "nap_local_v1": {
+              "nap": 0.44885683611429555,
+              "ap_by_delta": {
+                "0.05": 0.15805798155984863,
+                "0.1": 0.3418978467413139,
+                "0.15": 0.42220269320633486,
+                "0.2": 0.46884234066905184,
+                "0.25": 0.4873539258090324,
+                "0.3": 0.49869312940778865,
+                "0.35": 0.5040739389311159,
+                "0.4": 0.517482789926877,
+                "0.45": 0.5319800672271847,
+                "0.5": 0.5579836476644074
+              }
+            },
+            "local_tp": 424,
+            "local_fp": 182,
+            "local_fn": 142,
+            "local_precision": 0.6996699669966997,
+            "local_recall": 0.7491166077738516
+          },
+          "mid": {
+            "images": 16,
+            "count": {
+              "mae": 18.75,
+              "rmse": 21.186670337738303
+            },
+            "expected_heads": 1511,
+            "predicted_heads_on_labeled": 1755,
+            "signed_count_error": 244,
+            "nap_local_v1": {
+              "nap": 0.3593502257397553,
+              "ap_by_delta": {
+                "0.05": 0.0660566556670941,
+                "0.1": 0.2318039608582119,
+                "0.15": 0.3237075794770915,
+                "0.2": 0.3732579012940503,
+                "0.25": 0.39516565980352203,
+                "0.3": 0.4139143455391622,
+                "0.35": 0.42869087038648546,
+                "0.4": 0.4402093169094108,
+                "0.45": 0.4540819452717253,
+                "0.5": 0.46661402219079934
+              }
+            },
+            "local_tp": 1146,
+            "local_fp": 609,
+            "local_fn": 365,
+            "local_precision": 0.652991452991453,
+            "local_recall": 0.7584381204500331
+          },
+          "high": {
+            "images": 11,
+            "count": {
+              "mae": 29.454545454545453,
+              "rmse": 36.27170196773738
+            },
+            "expected_heads": 2218,
+            "predicted_heads_on_labeled": 2340,
+            "signed_count_error": 122,
+            "nap_local_v1": {
+              "nap": 0.3252177033626084,
+              "ap_by_delta": {
+                "0.05": 0.03266504413725408,
+                "0.1": 0.14377960208786525,
+                "0.15": 0.24932162030413185,
+                "0.2": 0.31386720255347234,
+                "0.25": 0.36205589769564184,
+                "0.3": 0.3895455901057942,
+                "0.35": 0.4127008827299943,
+                "0.4": 0.4302441791308415,
+                "0.45": 0.44906496587632044,
+                "0.5": 0.4689320490047678
+              }
+            },
+            "local_tp": 1493,
+            "local_fp": 847,
+            "local_fn": 725,
+            "local_precision": 0.638034188034188,
+            "local_recall": 0.6731289449954915
+          }
+        },
+        "state_update": {
+          "state_rms": 0.7102592785906267,
+          "update_rms": 0.28267134039098374,
+          "relative_rms": 0.39798331244878743,
+          "nonfinite": 0
+        }
+      },
+      "parameters": 1599706,
+      "dense_final_only": 55690395648,
+      "dense_four_readout": 84769505280,
+      "internal_e36_40": {
+        "mae": 17.435,
+        "rmse": 23.66208562193408,
+        "local_nap": 0.34946724161234044
+      },
+      "archive": "reports/LC-015B/results/M4",
+      "index_sha256": "ab8a6a3113eb4aed5b7040c0da6f992b52d2bbad0a0996fdb10808f7959d9dd7",
+      "images": 316
+    },
+    "U": {
+      "path": "/home/xinnan/loopcrowd-lc007k-run-20261128/result/run/train/42/U4-shift-768/last.pt",
+      "checkpoint_sha256": "aeb8771f1de6b8178e9217c3e427c968d698e583780db9aee7bee8f6292575f8",
+      "run_manifest_sha256": "69b1b8d8e226778d89bca9f68f617eb018c41393d2969582180514965e78a7c0",
+      "config_sha256": "9e34fc900c3c4ef3bda07be8a40cf3a9c078de77ee6111961347b2700a4b9fec",
+      "model_state_sha256": "c121222a3e315a41561ce49e0b0a079f194c08fe36f4de3ee63eae46fd29e03c",
+      "initial_sha256": "b71f8bdc6ed1ea72a79b12cadaeffddfb3154c5987d6335cc88c78944b2bfa89",
+      "training_commit": "06205f38d847f725e9a621aa276d0a0d11186d90",
+      "internal_e40": {
+        "images": 40,
+        "count": {
+          "mae": 19.975,
+          "rmse": 26.16916123990221
+        },
+        "expected_heads": 4295,
+        "predicted_heads_on_labeled": 4872,
+        "signed_count_error": 577,
+        "nap_local_v1": {
+          "nap": 0.353256598881246,
+          "ap_by_delta": {
+            "0.05": 0.05731875919256499,
+            "0.1": 0.2020419253902968,
+            "0.15": 0.30063485497849485,
+            "0.2": 0.355794649178892,
+            "0.25": 0.39022916963641224,
+            "0.3": 0.41133454439185674,
+            "0.35": 0.4289241152767536,
+            "0.4": 0.4462517924549473,
+            "0.45": 0.46299130055993665,
+            "0.5": 0.47704487775230453
+          }
+        },
+        "local_tp": 3092,
+        "local_fp": 1780,
+        "local_fn": 1203,
+        "local_precision": 0.6346469622331691,
+        "local_recall": 0.719906868451688,
+        "nap_score_floor": 0.05,
+        "local_match_delta": 0.5,
+        "density_groups": {
+          "low": {
+            "images": 13,
+            "count": {
+              "mae": 9.0,
+              "rmse": 12.016014954410442
+            },
+            "expected_heads": 566,
+            "predicted_heads_on_labeled": 673,
+            "signed_count_error": 107,
+            "nap_local_v1": {
+              "nap": 0.4644995291003563,
+              "ap_by_delta": {
+                "0.05": 0.16474366291232148,
+                "0.1": 0.3662514919769424,
+                "0.15": 0.452801229540617,
+                "0.2": 0.48358983133887484,
+                "0.25": 0.5037346871235976,
+                "0.3": 0.5170740223755225,
+                "0.35": 0.5229519426497496,
+                "0.4": 0.5329986760126201,
+                "0.45": 0.5408665007471257,
+                "0.5": 0.5599832463261926
+              }
+            },
+            "local_tp": 434,
+            "local_fp": 239,
+            "local_fn": 132,
+            "local_precision": 0.6448736998514116,
+            "local_recall": 0.7667844522968198
+          },
+          "mid": {
+            "images": 16,
+            "count": {
+              "mae": 21.0,
+              "rmse": 24.629758423500625
+            },
+            "expected_heads": 1511,
+            "predicted_heads_on_labeled": 1847,
+            "signed_count_error": 336,
+            "nap_local_v1": {
+              "nap": 0.3607189858530943,
+              "ap_by_delta": {
+                "0.05": 0.07052178667318466,
+                "0.1": 0.2333313285763478,
+                "0.15": 0.32952650933583033,
+                "0.2": 0.3743263906361772,
+                "0.25": 0.4011786109582238,
+                "0.3": 0.41423722385794504,
+                "0.35": 0.42464731576332454,
+                "0.4": 0.44006565533894126,
+                "0.45": 0.45440512434427804,
+                "0.5": 0.4649499130466905
+              }
+            },
+            "local_tp": 1169,
+            "local_fp": 678,
+            "local_fn": 342,
+            "local_precision": 0.6329182458040065,
+            "local_recall": 0.7736598279285242
+          },
+          "high": {
+            "images": 11,
+            "count": {
+              "mae": 31.454545454545453,
+              "rmse": 37.91137991781264
+            },
+            "expected_heads": 2218,
+            "predicted_heads_on_labeled": 2352,
+            "signed_count_error": 134,
+            "nap_local_v1": {
+              "nap": 0.3280385799806885,
+              "ap_by_delta": {
+                "0.05": 0.03021453051792054,
+                "0.1": 0.14481859525339344,
+                "0.15": 0.24595568724298025,
+                "0.2": 0.3159958057860924,
+                "0.25": 0.3595827046982345,
+                "0.3": 0.3900386918178876,
+                "0.35": 0.41735098938511966,
+                "0.4": 0.4390387784596138,
+                "0.45": 0.46091127892272965,
+                "0.5": 0.47647873772291394
+              }
+            },
+            "local_tp": 1489,
+            "local_fp": 863,
+            "local_fn": 729,
+            "local_precision": 0.6330782312925171,
+            "local_recall": 0.6713255184851218
+          }
+        },
+        "state_update": {
+          "state_rms": 0.616349949298214,
+          "update_rms": 0.3696228660533426,
+          "relative_rms": 0.5996964329666956,
+          "nonfinite": 0
+        }
+      },
+      "parameters": 2931206,
+      "dense_final_only": 41144025088,
+      "dense_four_readout": 84743815168,
+      "internal_e36_40": {
+        "mae": 19.160000000000004,
+        "rmse": 25.973794355869085,
+        "local_nap": 0.35129387852396177
+      },
+      "archive": "reports/LC-015B/results/U",
+      "index_sha256": "6d37e1292a149ef9ed601e0c263a2c00e8a3b0f6aa27fdfcd699cdc47643118d",
+      "images": 316
+    },
+    "F4": {
+      "path": "/home/xinnan/loopcrowd-lc017a.P5mmKD/training/F/last.pt",
+      "checkpoint_sha256": "dcdfca145a94c7944dfef5d36b9eb73eef313cbfc044ecae6fa402da92cca289",
+      "run_manifest_sha256": "cf9ec4acd13e64eb67dfc6b566d95c96211286bde847ab4dd7c0e403a4e31d0f",
+      "config_sha256": "1580dfdfa3b1088daaa1b8cc25ca3a874b7095c04f198e9561c0091a01ad5d37",
+      "model_state_sha256": "0d685a15dc57ffde498805b3408f8698298c43051892973340c507ac4fb41466",
+      "initial_sha256": "45833b1e16bc61485cd47c1f7de2f9530b03655c609edcac09dbab9ec5006696",
+      "training_commit": "f90d7e8fe5448d0cd50f895561e67a9002117bea",
+      "internal_e40": {
+        "images": 40,
+        "count": {
+          "mae": 16.875,
+          "rmse": 21.885497481208876
+        },
+        "expected_heads": 4295,
+        "predicted_heads_on_labeled": 4700,
+        "signed_count_error": 405,
+        "nap_local_v1": {
+          "nap": 0.34793241727167956,
+          "ap_by_delta": {
+            "0.05": 0.05627608937090299,
+            "0.1": 0.19885573553033417,
+            "0.15": 0.2951991150652941,
+            "0.2": 0.35196732720140633,
+            "0.25": 0.3833592862285793,
+            "0.3": 0.4066801132230269,
+            "0.35": 0.42326775399926014,
+            "0.4": 0.43864565196338334,
+            "0.45": 0.45496601831742806,
+            "0.5": 0.47010708181718014
+          }
+        },
+        "local_tp": 3092,
+        "local_fp": 1608,
+        "local_fn": 1203,
+        "local_precision": 0.6578723404255319,
+        "local_recall": 0.719906868451688,
+        "nap_score_floor": 0.05,
+        "local_match_delta": 0.5,
+        "density_groups": {
+          "low": {
+            "images": 13,
+            "count": {
+              "mae": 8.692307692307692,
+              "rmse": 11.090536506409418
+            },
+            "expected_heads": 566,
+            "predicted_heads_on_labeled": 637,
+            "signed_count_error": 71,
+            "nap_local_v1": {
+              "nap": 0.44048048045599025,
+              "ap_by_delta": {
+                "0.05": 0.15273612108510604,
+                "0.1": 0.33770416615427856,
+                "0.15": 0.42419034238462583,
+                "0.2": 0.4603787904451298,
+                "0.25": 0.47851058237696537,
+                "0.3": 0.49120558620512145,
+                "0.35": 0.4990629692222253,
+                "0.4": 0.5060893148896664,
+                "0.45": 0.5158367670313578,
+                "0.5": 0.5390901647654259
+              }
+            },
+            "local_tp": 433,
+            "local_fp": 204,
+            "local_fn": 133,
+            "local_precision": 0.6797488226059655,
+            "local_recall": 0.765017667844523
+          },
+          "mid": {
+            "images": 16,
+            "count": {
+              "mae": 19.1875,
+              "rmse": 22.829531313629722
+            },
+            "expected_heads": 1511,
+            "predicted_heads_on_labeled": 1758,
+            "signed_count_error": 247,
+            "nap_local_v1": {
+              "nap": 0.359301989552296,
+              "ap_by_delta": {
+                "0.05": 0.06822379211825094,
+                "0.1": 0.2328768496386582,
+                "0.15": 0.3267740574837637,
+                "0.2": 0.3745687865889136,
+                "0.25": 0.39570092140370844,
+                "0.3": 0.41135999611653434,
+                "0.35": 0.4249950481696075,
+                "0.4": 0.43962283456445805,
+                "0.45": 0.4541946320532714,
+                "0.5": 0.4647029773857937
+              }
+            },
+            "local_tp": 1158,
+            "local_fp": 600,
+            "local_fn": 353,
+            "local_precision": 0.658703071672355,
+            "local_recall": 0.7663798808735937
+          },
+          "high": {
+            "images": 11,
+            "count": {
+              "mae": 23.181818181818183,
+              "rmse": 28.952939872709425
+            },
+            "expected_heads": 2218,
+            "predicted_heads_on_labeled": 2305,
+            "signed_count_error": 87,
+            "nap_local_v1": {
+              "nap": 0.324133859328307,
+              "ap_by_delta": {
+                "0.05": 0.03113186624776155,
+                "0.1": 0.14453761092630327,
+                "0.15": 0.24377292089999636,
+                "0.2": 0.31276239873792067,
+                "0.25": 0.3570051995845608,
+                "0.3": 0.39013078443450216,
+                "0.35": 0.4125818680020859,
+                "0.4": 0.43131501287618773,
+                "0.45": 0.4508294746733228,
+                "0.5": 0.46727145690042926
+              }
+            },
+            "local_tp": 1501,
+            "local_fp": 804,
+            "local_fn": 717,
+            "local_precision": 0.6511930585683298,
+            "local_recall": 0.6767357980162308
+          }
+        },
+        "state_update": {
+          "state_rms": 0.6609451506557413,
+          "update_rms": 0.21444335412491983,
+          "relative_rms": 0.32444954609647236,
+          "nonfinite": 0
+        }
+      },
+      "internal_e36_40": {
+        "mae": 17.020000000000003,
+        "rmse": 22.523822527725407,
+        "local_nap": 0.3479044714979074
+      },
+      "parameters": 1639258,
+      "checkpoint": {
+        "sha256": "dcdfca145a94c7944dfef5d36b9eb73eef313cbfc044ecae6fa402da92cca289",
+        "bytes": 27101070
+      },
+      "epochs": 40,
+      "ema_step": 7200,
+      "actual_training_block_calls": 28800,
+      "e40": {
+        "mae": 16.875,
+        "rmse": 21.885497481208876,
+        "local_nap": 0.34793241727167956
+      },
+      "depth": 4,
+      "all_stage_readout_count": 4,
+      "dense_final_only": 55690706944,
+      "dense_four_readout": 84769816576,
+      "forward_costs": {
+        "final_only": {
+          "dense_flops": 55690706944,
+          "gate_adds": 2304,
+          "gate_multiplies": 9437184
+        },
+        "midpoint_final": {
+          "dense_flops": 55703289856,
+          "gate_adds": 2304,
+          "gate_multiplies": 9437184
+        },
+        "all_stage_readouts": {
+          "dense_flops": 84769816576,
+          "gate_adds": 2304,
+          "gate_multiplies": 9437184
+        }
+      }
+    },
+    "V4": {
+      "path": "/home/xinnan/loopcrowd-lc017a.P5mmKD/training/V/last.pt",
+      "checkpoint_sha256": "1803ad04a32ce8651374614e25e2b494562b10ac5b331d2f74c194256662e680",
+      "run_manifest_sha256": "87efa38fa103df2f85784dc090b52239d4b86c7beb38d2c338be11bb2f0f8309",
+      "config_sha256": "1580dfdfa3b1088daaa1b8cc25ca3a874b7095c04f198e9561c0091a01ad5d37",
+      "model_state_sha256": "e0a8985c8704cf6d794159535380918ceec4b326bb29cd32fdfe1850b98cacea",
+      "initial_sha256": "45833b1e16bc61485cd47c1f7de2f9530b03655c609edcac09dbab9ec5006696",
+      "training_commit": "f90d7e8fe5448d0cd50f895561e67a9002117bea",
+      "internal_e40": {
+        "images": 40,
+        "count": {
+          "mae": 17.5,
+          "rmse": 23.426480742954116
+        },
+        "expected_heads": 4295,
+        "predicted_heads_on_labeled": 4847,
+        "signed_count_error": 552,
+        "nap_local_v1": {
+          "nap": 0.34536276507132657,
+          "ap_by_delta": {
+            "0.05": 0.05545652539228969,
+            "0.1": 0.19518585844364378,
+            "0.15": 0.2959015327970226,
+            "0.2": 0.34997469685065274,
+            "0.25": 0.38318934200699384,
+            "0.3": 0.4043291729963257,
+            "0.35": 0.41986520488817014,
+            "0.4": 0.4331734526883127,
+            "0.45": 0.4491551746276328,
+            "0.5": 0.4673966900222217
+          }
+        },
+        "local_tp": 3072,
+        "local_fp": 1775,
+        "local_fn": 1223,
+        "local_precision": 0.6337940994429544,
+        "local_recall": 0.7152502910360885,
+        "nap_score_floor": 0.05,
+        "local_match_delta": 0.5,
+        "density_groups": {
+          "low": {
+            "images": 13,
+            "count": {
+              "mae": 9.692307692307692,
+              "rmse": 13.026600005078366
+            },
+            "expected_heads": 566,
+            "predicted_heads_on_labeled": 660,
+            "signed_count_error": 94,
+            "nap_local_v1": {
+              "nap": 0.42801082188710654,
+              "ap_by_delta": {
+                "0.05": 0.1479841577450021,
+                "0.1": 0.3256678345587717,
+                "0.15": 0.41205110222499364,
+                "0.2": 0.4488387726984177,
+                "0.25": 0.4695878244595052,
+                "0.3": 0.476988266713461,
+                "0.35": 0.48083025546200886,
+                "0.4": 0.48997784074510264,
+                "0.45": 0.5023059918257395,
+                "0.5": 0.5258761724380632
+              }
+            },
+            "local_tp": 430,
+            "local_fp": 230,
+            "local_fn": 136,
+            "local_precision": 0.6515151515151515,
+            "local_recall": 0.7597173144876325
+          },
+          "mid": {
+            "images": 16,
+            "count": {
+              "mae": 18.8125,
+              "rmse": 24.081891537003482
+            },
+            "expected_heads": 1511,
+            "predicted_heads_on_labeled": 1786,
+            "signed_count_error": 275,
+            "nap_local_v1": {
+              "nap": 0.35189543798467654,
+              "ap_by_delta": {
+                "0.05": 0.06497624625276514,
+                "0.1": 0.23025113096575797,
+                "0.15": 0.3242164388093583,
+                "0.2": 0.36705359872913756,
+                "0.25": 0.39068410371792395,
+                "0.3": 0.406833448868838,
+                "0.35": 0.41788690053466704,
+                "0.4": 0.4277097394369527,
+                "0.45": 0.43986420382532126,
+                "0.5": 0.4494785687060435
+              }
+            },
+            "local_tp": 1138,
+            "local_fp": 648,
+            "local_fn": 373,
+            "local_precision": 0.6371780515117581,
+            "local_recall": 0.7531436135009927
+          },
+          "high": {
+            "images": 11,
+            "count": {
+              "mae": 24.818181818181817,
+              "rmse": 30.84713041022543
+            },
+            "expected_heads": 2218,
+            "predicted_heads_on_labeled": 2401,
+            "signed_count_error": 183,
+            "nap_local_v1": {
+              "nap": 0.32661527566933074,
+              "ap_by_delta": {
+                "0.05": 0.032135114871072824,
+                "0.1": 0.1413985313943563,
+                "0.15": 0.24918273899281473,
+                "0.2": 0.3162571237595649,
+                "0.25": 0.36053812400046986,
+                "0.3": 0.39086361115286383,
+                "0.35": 0.41402007594861756,
+                "0.4": 0.43194322409905767,
+                "0.45": 0.4531303133985822,
+                "0.5": 0.476683899075908
+              }
+            },
+            "local_tp": 1504,
+            "local_fp": 897,
+            "local_fn": 714,
+            "local_precision": 0.626405664306539,
+            "local_recall": 0.6780883678990082
+          }
+        },
+        "state_update": {
+          "state_rms": 0.6437767891070477,
+          "update_rms": 0.18864563628859068,
+          "relative_rms": 0.2930295709328883,
+          "nonfinite": 0
+        }
+      },
+      "internal_e36_40": {
+        "mae": 16.24,
+        "rmse": 21.72701405058565,
+        "local_nap": 0.34586476408562306
+      },
+      "parameters": 1639258,
+      "checkpoint": {
+        "sha256": "1803ad04a32ce8651374614e25e2b494562b10ac5b331d2f74c194256662e680",
+        "bytes": 27144014
+      },
+      "epochs": 40,
+      "ema_step": 7200,
+      "actual_training_block_calls": 24294,
+      "e40": {
+        "mae": 17.5,
+        "rmse": 23.426480742954116,
+        "local_nap": 0.34536276507132657
+      },
+      "depth": 4,
+      "all_stage_readout_count": 4,
+      "dense_final_only": 55690706944,
+      "dense_four_readout": 84769816576,
+      "forward_costs": {
+        "final_only": {
+          "dense_flops": 55690706944,
+          "gate_adds": 2304,
+          "gate_multiplies": 9437184
+        },
+        "midpoint_final": {
+          "dense_flops": 55703289856,
+          "gate_adds": 2304,
+          "gate_multiplies": 9437184
+        },
+        "all_stage_readouts": {
+          "dense_flops": 84769816576,
+          "gate_adds": 2304,
+          "gate_multiplies": 9437184
+        }
+      }
+    },
+    "V2": {
+      "path": "/home/xinnan/loopcrowd-lc017a.P5mmKD/training/V/last.pt",
+      "checkpoint_sha256": "1803ad04a32ce8651374614e25e2b494562b10ac5b331d2f74c194256662e680",
+      "run_manifest_sha256": "87efa38fa103df2f85784dc090b52239d4b86c7beb38d2c338be11bb2f0f8309",
+      "config_sha256": "1580dfdfa3b1088daaa1b8cc25ca3a874b7095c04f198e9561c0091a01ad5d37",
+      "model_state_sha256": "e0a8985c8704cf6d794159535380918ceec4b326bb29cd32fdfe1850b98cacea",
+      "initial_sha256": "45833b1e16bc61485cd47c1f7de2f9530b03655c609edcac09dbab9ec5006696",
+      "training_commit": "f90d7e8fe5448d0cd50f895561e67a9002117bea",
+      "internal_e40": {
+        "images": 40,
+        "count": {
+          "mae": 17.5,
+          "rmse": 23.426480742954116
+        },
+        "expected_heads": 4295,
+        "predicted_heads_on_labeled": 4847,
+        "signed_count_error": 552,
+        "nap_local_v1": {
+          "nap": 0.34536276507132657,
+          "ap_by_delta": {
+            "0.05": 0.05545652539228969,
+            "0.1": 0.19518585844364378,
+            "0.15": 0.2959015327970226,
+            "0.2": 0.34997469685065274,
+            "0.25": 0.38318934200699384,
+            "0.3": 0.4043291729963257,
+            "0.35": 0.41986520488817014,
+            "0.4": 0.4331734526883127,
+            "0.45": 0.4491551746276328,
+            "0.5": 0.4673966900222217
+          }
+        },
+        "local_tp": 3072,
+        "local_fp": 1775,
+        "local_fn": 1223,
+        "local_precision": 0.6337940994429544,
+        "local_recall": 0.7152502910360885,
+        "nap_score_floor": 0.05,
+        "local_match_delta": 0.5,
+        "density_groups": {
+          "low": {
+            "images": 13,
+            "count": {
+              "mae": 9.692307692307692,
+              "rmse": 13.026600005078366
+            },
+            "expected_heads": 566,
+            "predicted_heads_on_labeled": 660,
+            "signed_count_error": 94,
+            "nap_local_v1": {
+              "nap": 0.42801082188710654,
+              "ap_by_delta": {
+                "0.05": 0.1479841577450021,
+                "0.1": 0.3256678345587717,
+                "0.15": 0.41205110222499364,
+                "0.2": 0.4488387726984177,
+                "0.25": 0.4695878244595052,
+                "0.3": 0.476988266713461,
+                "0.35": 0.48083025546200886,
+                "0.4": 0.48997784074510264,
+                "0.45": 0.5023059918257395,
+                "0.5": 0.5258761724380632
+              }
+            },
+            "local_tp": 430,
+            "local_fp": 230,
+            "local_fn": 136,
+            "local_precision": 0.6515151515151515,
+            "local_recall": 0.7597173144876325
+          },
+          "mid": {
+            "images": 16,
+            "count": {
+              "mae": 18.8125,
+              "rmse": 24.081891537003482
+            },
+            "expected_heads": 1511,
+            "predicted_heads_on_labeled": 1786,
+            "signed_count_error": 275,
+            "nap_local_v1": {
+              "nap": 0.35189543798467654,
+              "ap_by_delta": {
+                "0.05": 0.06497624625276514,
+                "0.1": 0.23025113096575797,
+                "0.15": 0.3242164388093583,
+                "0.2": 0.36705359872913756,
+                "0.25": 0.39068410371792395,
+                "0.3": 0.406833448868838,
+                "0.35": 0.41788690053466704,
+                "0.4": 0.4277097394369527,
+                "0.45": 0.43986420382532126,
+                "0.5": 0.4494785687060435
+              }
+            },
+            "local_tp": 1138,
+            "local_fp": 648,
+            "local_fn": 373,
+            "local_precision": 0.6371780515117581,
+            "local_recall": 0.7531436135009927
+          },
+          "high": {
+            "images": 11,
+            "count": {
+              "mae": 24.818181818181817,
+              "rmse": 30.84713041022543
+            },
+            "expected_heads": 2218,
+            "predicted_heads_on_labeled": 2401,
+            "signed_count_error": 183,
+            "nap_local_v1": {
+              "nap": 0.32661527566933074,
+              "ap_by_delta": {
+                "0.05": 0.032135114871072824,
+                "0.1": 0.1413985313943563,
+                "0.15": 0.24918273899281473,
+                "0.2": 0.3162571237595649,
+                "0.25": 0.36053812400046986,
+                "0.3": 0.39086361115286383,
+                "0.35": 0.41402007594861756,
+                "0.4": 0.43194322409905767,
+                "0.45": 0.4531303133985822,
+                "0.5": 0.476683899075908
+              }
+            },
+            "local_tp": 1504,
+            "local_fp": 897,
+            "local_fn": 714,
+            "local_precision": 0.626405664306539,
+            "local_recall": 0.6780883678990082
+          }
+        },
+        "state_update": {
+          "state_rms": 0.6437767891070477,
+          "update_rms": 0.18864563628859068,
+          "relative_rms": 0.2930295709328883,
+          "nonfinite": 0
+        }
+      },
+      "internal_e36_40": {
+        "mae": 16.24,
+        "rmse": 21.72701405058565,
+        "local_nap": 0.34586476408562306
+      },
+      "parameters": 1639258,
+      "checkpoint": {
+        "sha256": "1803ad04a32ce8651374614e25e2b494562b10ac5b331d2f74c194256662e680",
+        "bytes": 27144014
+      },
+      "epochs": 40,
+      "ema_step": 7200,
+      "actual_training_block_calls": 24294,
+      "e40": {
+        "mae": 17.5,
+        "rmse": 23.426480742954116,
+        "local_nap": 0.34536276507132657
+      },
+      "depth": 2,
+      "all_stage_readout_count": 2,
+      "dense_final_only": 47665799168,
+      "dense_four_readout": 47678382080,
+      "forward_costs": {
+        "final_only": {
+          "dense_flops": 47665799168,
+          "gate_adds": 1152,
+          "gate_multiplies": 4718592
+        },
+        "midpoint_final": {
+          "dense_flops": 47678382080,
+          "gate_adds": 1152,
+          "gate_multiplies": 4718592
+        },
+        "all_stage_readouts": {
+          "dense_flops": 47678382080,
+          "gate_adds": 1152,
+          "gate_multiplies": 4718592
+        }
+      }
+    },
+    "V3": {
+      "path": "/home/xinnan/loopcrowd-lc017a.P5mmKD/training/V/last.pt",
+      "checkpoint_sha256": "1803ad04a32ce8651374614e25e2b494562b10ac5b331d2f74c194256662e680",
+      "run_manifest_sha256": "87efa38fa103df2f85784dc090b52239d4b86c7beb38d2c338be11bb2f0f8309",
+      "config_sha256": "1580dfdfa3b1088daaa1b8cc25ca3a874b7095c04f198e9561c0091a01ad5d37",
+      "model_state_sha256": "e0a8985c8704cf6d794159535380918ceec4b326bb29cd32fdfe1850b98cacea",
+      "initial_sha256": "45833b1e16bc61485cd47c1f7de2f9530b03655c609edcac09dbab9ec5006696",
+      "training_commit": "f90d7e8fe5448d0cd50f895561e67a9002117bea",
+      "internal_e40": {
+        "images": 40,
+        "count": {
+          "mae": 17.5,
+          "rmse": 23.426480742954116
+        },
+        "expected_heads": 4295,
+        "predicted_heads_on_labeled": 4847,
+        "signed_count_error": 552,
+        "nap_local_v1": {
+          "nap": 0.34536276507132657,
+          "ap_by_delta": {
+            "0.05": 0.05545652539228969,
+            "0.1": 0.19518585844364378,
+            "0.15": 0.2959015327970226,
+            "0.2": 0.34997469685065274,
+            "0.25": 0.38318934200699384,
+            "0.3": 0.4043291729963257,
+            "0.35": 0.41986520488817014,
+            "0.4": 0.4331734526883127,
+            "0.45": 0.4491551746276328,
+            "0.5": 0.4673966900222217
+          }
+        },
+        "local_tp": 3072,
+        "local_fp": 1775,
+        "local_fn": 1223,
+        "local_precision": 0.6337940994429544,
+        "local_recall": 0.7152502910360885,
+        "nap_score_floor": 0.05,
+        "local_match_delta": 0.5,
+        "density_groups": {
+          "low": {
+            "images": 13,
+            "count": {
+              "mae": 9.692307692307692,
+              "rmse": 13.026600005078366
+            },
+            "expected_heads": 566,
+            "predicted_heads_on_labeled": 660,
+            "signed_count_error": 94,
+            "nap_local_v1": {
+              "nap": 0.42801082188710654,
+              "ap_by_delta": {
+                "0.05": 0.1479841577450021,
+                "0.1": 0.3256678345587717,
+                "0.15": 0.41205110222499364,
+                "0.2": 0.4488387726984177,
+                "0.25": 0.4695878244595052,
+                "0.3": 0.476988266713461,
+                "0.35": 0.48083025546200886,
+                "0.4": 0.48997784074510264,
+                "0.45": 0.5023059918257395,
+                "0.5": 0.5258761724380632
+              }
+            },
+            "local_tp": 430,
+            "local_fp": 230,
+            "local_fn": 136,
+            "local_precision": 0.6515151515151515,
+            "local_recall": 0.7597173144876325
+          },
+          "mid": {
+            "images": 16,
+            "count": {
+              "mae": 18.8125,
+              "rmse": 24.081891537003482
+            },
+            "expected_heads": 1511,
+            "predicted_heads_on_labeled": 1786,
+            "signed_count_error": 275,
+            "nap_local_v1": {
+              "nap": 0.35189543798467654,
+              "ap_by_delta": {
+                "0.05": 0.06497624625276514,
+                "0.1": 0.23025113096575797,
+                "0.15": 0.3242164388093583,
+                "0.2": 0.36705359872913756,
+                "0.25": 0.39068410371792395,
+                "0.3": 0.406833448868838,
+                "0.35": 0.41788690053466704,
+                "0.4": 0.4277097394369527,
+                "0.45": 0.43986420382532126,
+                "0.5": 0.4494785687060435
+              }
+            },
+            "local_tp": 1138,
+            "local_fp": 648,
+            "local_fn": 373,
+            "local_precision": 0.6371780515117581,
+            "local_recall": 0.7531436135009927
+          },
+          "high": {
+            "images": 11,
+            "count": {
+              "mae": 24.818181818181817,
+              "rmse": 30.84713041022543
+            },
+            "expected_heads": 2218,
+            "predicted_heads_on_labeled": 2401,
+            "signed_count_error": 183,
+            "nap_local_v1": {
+              "nap": 0.32661527566933074,
+              "ap_by_delta": {
+                "0.05": 0.032135114871072824,
+                "0.1": 0.1413985313943563,
+                "0.15": 0.24918273899281473,
+                "0.2": 0.3162571237595649,
+                "0.25": 0.36053812400046986,
+                "0.3": 0.39086361115286383,
+                "0.35": 0.41402007594861756,
+                "0.4": 0.43194322409905767,
+                "0.45": 0.4531303133985822,
+                "0.5": 0.476683899075908
+              }
+            },
+            "local_tp": 1504,
+            "local_fp": 897,
+            "local_fn": 714,
+            "local_precision": 0.626405664306539,
+            "local_recall": 0.6780883678990082
+          }
+        },
+        "state_update": {
+          "state_rms": 0.6437767891070477,
+          "update_rms": 0.18864563628859068,
+          "relative_rms": 0.2930295709328883,
+          "nonfinite": 0
+        }
+      },
+      "internal_e36_40": {
+        "mae": 16.24,
+        "rmse": 21.72701405058565,
+        "local_nap": 0.34586476408562306
+      },
+      "parameters": 1639258,
+      "checkpoint": {
+        "sha256": "1803ad04a32ce8651374614e25e2b494562b10ac5b331d2f74c194256662e680",
+        "bytes": 27144014
+      },
+      "epochs": 40,
+      "ema_step": 7200,
+      "actual_training_block_calls": 24294,
+      "e40": {
+        "mae": 17.5,
+        "rmse": 23.426480742954116,
+        "local_nap": 0.34536276507132657
+      },
+      "depth": 3,
+      "all_stage_readout_count": 3,
+      "dense_final_only": 51491082240,
+      "dense_four_readout": 66036928512,
+      "forward_costs": {
+        "final_only": {
+          "dense_flops": 51491082240,
+          "gate_adds": 1728,
+          "gate_multiplies": 7077888
+        },
+        "midpoint_final": {
+          "dense_flops": 51503665152,
+          "gate_adds": 1728,
+          "gate_multiplies": 7077888
+        },
+        "all_stage_readouts": {
+          "dense_flops": 66036928512,
+          "gate_adds": 1728,
+          "gate_multiplies": 7077888
+        }
+      }
+    }
+  }
+}
