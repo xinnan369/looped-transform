@@ -1,0 +1,61 @@
+{
+  "base": "02d3dc5a5e1cc4b993eab4545cb98f4a03929632",
+  "files": {
+    "reports/LC-022A/freeze.json": {
+      "sha256": "3120763df276c419ceeddc6e74542109b0635c5476fefdd1e643526d4f83bfb6",
+      "bytes": 198928
+    },
+    "reports/LC-022A/evaluation_freeze.json": {
+      "sha256": "3df6aea729c811aa2f843f35c6d4be7b0591d2da2766d5798c226921b3341d31",
+      "bytes": 64760
+    },
+    "reports/LC-022A/sha_train299.jsonl": {
+      "sha256": "2164e89204b8d76d724ff87921d342a1b1ce0a1b6d5633ea00a9e76c7c122d3b",
+      "bytes": 9890298
+    },
+    "reports/LC-022A/training/evidence.json": {
+      "sha256": "39a972eb8382b2b2be9904668946e2fc380c2e89bb55b20d71b331816628d2e1",
+      "bytes": 2385
+    },
+    "reports/LC-022A/results/evidence.json": {
+      "sha256": "1a5cda6cc6d4cdef4b69734cce3ac12e8fc259c85434c4b1eef9690f352aba20",
+      "bytes": 56312
+    },
+    "reports/LC-022A/training/sealed.json": {
+      "sha256": "e088d4526b76db3e1f1dfd387b971b537957f9c42d34d03554a6f0833dc9f67f",
+      "bytes": 2169
+    },
+    "/home/xinnan/loopcrowd-lc002/shanghaitech_a.jsonl": {
+      "sha256": "e026bb299a54f28b85c245e707f952361684b5bb0db9e50f031679950f641316",
+      "bytes": 9896828
+    },
+    "/home/xinnan/loopcrowd-lc002/shanghaitech_a_rejections.json": {
+      "sha256": "528b5fb6847bf0ef2f80e60f69eac8a35495d773b6c2969270d967b67f38041a",
+      "bytes": 81527
+    }
+  },
+  "owned_score_bins": [
+    0.05,
+    0.1,
+    0.2,
+    0.31,
+    0.4,
+    0.6,
+    0.8,
+    1.0
+  ],
+  "score_bin_rule": "(lower, upper], compared in archived float64",
+  "spacing_rule": "[lower, upper), zero distances retain duplicate GT as separate annotation IDs",
+  "eval_delta": 0.5,
+  "bootstrap": {
+    "draws": 2000,
+    "seed": 2000
+  },
+  "execution": {
+    "device": "cpu",
+    "model_forwards": 0,
+    "gpu_jobs": 0,
+    "optimizer_updates": 0,
+    "downloads": 0
+  }
+}
