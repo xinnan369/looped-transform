@@ -1,0 +1,13 @@
+{
+  "revision": "95d0424e351f0213eba09d0f5f42d40644c18842",
+  "freeze_sha256": "200d6c398b3bb2c4ae4d67ab86212fb3ad579523c633b770ed7885b9a36fb8d5",
+  "order": [
+    "B",
+    "C",
+    "D"
+  ],
+  "downloads": 0,
+  "technical_review": "after training",
+  "directive": "https://github.com/xinnan369/looped-transform/issues/85",
+  "official_test_used": false
+}
