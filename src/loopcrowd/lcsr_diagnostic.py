@@ -205,3 +205,8 @@ class SHADevelopmentLedger(QACSLedger):
 class SHBAblationLedger(QACSLedger):
     schema = "lc015b-shb-m0-e40-native-v1"
     epoch, ema_step = 40, 7200
+
+
+class SHBFactorialLedger(QACSLedger):
+    schema = "lc016a-shb-factorial-e40-native-v1"
+    epoch, ema_step = 40, 7200

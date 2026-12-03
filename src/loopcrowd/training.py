@@ -23,7 +23,7 @@ from .inference import autocast, predict_image, predict_image_stages
 from .grouped_validation import grouped_validation
 from .lcsr_diagnostic import (
     EPOCH as LEDGER_EPOCH, DQSLedger, HQRLedger, LCPRLedger, LCSRLedger, PairedHQRLedger,
-    PairedNativeLedger, QACSLedger, SHADevelopmentLedger, SHBAblationLedger, capture_due,
+    PairedNativeLedger, QACSLedger, SHADevelopmentLedger, SHBAblationLedger, SHBFactorialLedger, capture_due,
 )
 from .manifest import read_manifest
 from .metrics import SCORE_THRESHOLDS, count_metrics, point_nap, score_threshold_sweep
@@ -77,14 +77,14 @@ def supervised_point_loss(model, images, target, config, diagnostics=None):
             final = final + SORT_WEIGHT * sorting
             if diagnostics is not None:
                 diagnostics["prs_total_final_loss"] = final.detach()
-        if config.get("qp_lcu"):
-            final = final + QP_WEIGHT * qp_loss(predictions["final"],target,diagnostics)
-            if diagnostics is not None:
-                diagnostics["qp_total_final_loss"] = final.detach()
-        if config.get("qpr"):
-            final = final + QPR_WEIGHT * qpr_loss(predictions["qpr_teacher"],predictions["final"],target,diagnostics)
-            if diagnostics is not None:
-                diagnostics["qpr_total_final_loss"] = final.detach()
+    if config.get("qp_lcu"):
+        final = final + QP_WEIGHT * qp_loss(predictions["final"], target, diagnostics)
+        if diagnostics is not None:
+            diagnostics["qp_total_final_loss"] = final.detach()
+    if config.get("qpr"):
+        final = final + QPR_WEIGHT * qpr_loss(predictions["qpr_teacher"], predictions["final"], target, diagnostics)
+        if diagnostics is not None:
+            diagnostics["qpr_total_final_loss"] = final.detach()
     return final + weight * early
 
 
@@ -305,7 +305,18 @@ def _phase(guard, name):
 
 def fit(config, manifest, output, device, resume=False, stop_after=None, *, guard=None, expected=None,
         capture_lcsr=False, capture_qacs=False, capture_dqs=False, capture_lcpr=False, capture_hqr=False,
-        capture_paired=False, capture_sha_development=False, capture_shb_ablation=False):
+        capture_paired=False, capture_sha_development=False, capture_shb_ablation=False,
+        capture_shb_factorial=False):
+    if capture_shb_factorial and (any((capture_lcsr, capture_qacs, capture_dqs, capture_lcpr, capture_hqr, capture_paired,
+                                      capture_sha_development, capture_shb_ablation))
+                                  or resume or stop_after is not None or not config.get("qp_lcu")
+                                  or not config.get("loop_norm") or not config.get("depth_screen")
+                                  or any(config.get(key) for key in ("qpr", "photometric", "scale_diversity"))
+                                  or (config["variant"], bool(config.get("hqr"))) not in (
+                                      ("shared_4", True), ("shifted_shared_4", False), ("shared_4", False))
+                                  or (config["seed"], config["batch_size"], config["epochs"], config.get("ema_decay"),
+                                      config.get("train_crop_size")) != (42, 2, 40, .99, 768)):
+        raise ValueError("SHB factorial capture requires a fresh B, C or D recipe")
     if capture_shb_ablation and (any((capture_lcsr, capture_qacs, capture_dqs, capture_lcpr, capture_hqr, capture_paired,
                                      capture_sha_development)) or resume or stop_after is not None
                                  or not config.get("depth_screen")
@@ -352,8 +363,10 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         raise ValueError("fit requires one dataset with nonempty train and validation splits")
     if capture_sha_development and (len(train), len(val), train[0].dataset) != (270, 30, "shanghaitech_a"):
         raise ValueError("SHA development capture requires the 270/30 development split")
-    if capture_shb_ablation and (len(train), len(val), train[0].dataset) != (360, 40, "shanghaitech_b"):
-        raise ValueError("SHB M0 capture requires the 360/40 split")
+    if (capture_shb_ablation or capture_shb_factorial) and (
+        len(train), len(val), train[0].dataset
+    ) != (360, 40, "shanghaitech_b"):
+        raise ValueError("SHB native capture requires the 360/40 split")
     end_epoch = config["epochs"] if stop_after is None else stop_after
     if not 1 <= end_epoch <= config["epochs"]:
         raise ValueError("stop-after must be inside the training horizon")
@@ -366,7 +379,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         raise ValueError("the Stage 1 resource guard requires parameter EMA")
     audited = staged or config["audit_training"] or ema_enabled
     with _phase(guard, "initialization"):
-        spacings = training_spacings(train) if config.get("dqs") or config.get("hqr") else None
+        spacings = training_spacings(train) if any(config.get(key) for key in ("dqs", "hqr", "qp_lcu")) else None
         qp_scenes = build_scenes(train,spacings) if config.get("qp_lcu") else None
         seed_all(config["seed"])
         model = make_model(config, initialize=not resume)
@@ -565,6 +578,10 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                                 ledger_key = "m0_native_ledger_index"
                                 candidate_ledger = SHBAblationLedger(output / "shb_e40_ema", val, run, ema.step)
                                 options = options | {"shb_ablation_ledger": candidate_ledger}
+                            if capture_shb_factorial and policy == "ema" and epoch == 40:
+                                ledger_key = "factorial_native_ledger_index"
+                                candidate_ledger = SHBFactorialLedger(output / "shb_e40_ema", val, run, ema.step)
+                                options = options | {"shb_factorial_ledger": candidate_ledger}
                             metrics, rows = grouped_validation(
                                 model, val, manifest.parent, config, device, staged=staged, boundaries=boundaries,
                                 check=(lambda: guard.check("validation_image")) if guard is not None else (lambda: None),

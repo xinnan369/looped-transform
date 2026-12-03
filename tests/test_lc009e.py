@@ -111,10 +111,10 @@ def test_padding_and_decoded_frame_check_and_reflection():
     np.testing.assert_array_equal(training_spacings([train(points)])[0],training_spacings([train(reflected)])[0])
 
 
-def test_config_opt_in_only_with_hqr_and_without_prs(tmp_path):
+def test_config_opt_in_requires_loop_norm_and_excludes_prs(tmp_path):
     base = json.loads(Path("configs/lc009a_hqr.json").read_bytes())
     path=tmp_path/"test.json"
-    for opts in ({"hqr":False},{"prs":True},{"qp_lcu":1}):
+    for opts in ({"hqr":False,"loop_norm":False},{"prs":True},{"qp_lcu":1}):
         path.write_text(json.dumps(base|{"qp_lcu":True}|opts))
         with pytest.raises(ValueError,match="QP-LCU requires"):
             read_config(path)

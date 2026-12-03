@@ -71,7 +71,7 @@ def summarize(rows, ranked):
 def grouped_validation(model, records, directory, config, device, *, staged, boundaries, check, depth_diagnostic=True,
                        lcsr_ledger=None, qacs_ledger=None, dqs_ledger=None, dqs_metrics=False, lcpr_ledger=None,
                        hqr_ledger=None, paired_native_ledger=None, sha_development_ledger=None,
-                       shb_ablation_ledger=None):
+                       shb_ablation_ledger=None, shb_factorial_ledger=None):
     model.eval()
     stages = ("early", "final") if staged else ("final",)
     depth = config.get("depth_screen", False)
@@ -103,6 +103,11 @@ def grouped_validation(model, records, directory, config, device, *, staged, bou
         if ledger is not None or not (depth and depth_diagnostic and config["variant"] == "shared_4"):
             raise ValueError("SHB M0 native capture requires the unshifted four-stage readout")
         ledger = shb_ablation_ledger
+    if shb_factorial_ledger is not None:
+        if (ledger is not None or not (depth and depth_diagnostic and config.get("qp_lcu") and config.get("loop_norm"))
+                or config["variant"] not in ("shared_4", "shifted_shared_4") or config.get("qpr")):
+            raise ValueError("SHB factorial native capture requires a frozen shared QP-LCU readout")
+        ledger = shb_factorial_ledger
     fused_ranked = [] if dqs_metrics or dqs_ledger is not None else None
     if depth:
         stages = tuple(model.depth_readout_stages(depth_diagnostic).values())
