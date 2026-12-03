@@ -15,7 +15,7 @@ from .data import TrainingCrops, load_rgb, photometric_enabled, training_spacing
 from .diagnostics import LoopStatistics
 from .ema import ParameterEMA, preserve_training_context
 from .experiment import (
-    DEFAULT_CONFIG, checkpoint, file_sha, load_checkpoint, make_model, provenance, seed_all,
+    DEFAULT_CONFIG, checkpoint, continuous_time_mode, file_sha, load_checkpoint, make_model, provenance, seed_all,
     state_sha, weight_provenance, write_json,
 )
 from .hqr import HQR_LOSS_FIELDS, RANK_WEIGHT, rank_loss
@@ -27,6 +27,7 @@ from .lcsr_diagnostic import (
 )
 from .manifest import read_manifest
 from .metrics import SCORE_THRESHOLDS, count_metrics, point_nap, score_threshold_sweep
+from .model.continuous_time import DEPTHS, active_anchors
 from .prs import PRS_LOSS_FIELDS, SORT_WEIGHT
 from .qp_lcu import QP_FIELDS, WEIGHT as QP_WEIGHT, build_scenes, qp_loss
 from .qpr import QPR_FIELDS, WEIGHT as QPR_WEIGHT, qpr_loss
@@ -42,11 +43,25 @@ def optimizer_for(model, config):
     return torch.optim.AdamW(model.parameters(), lr=config["lr"], weight_decay=config["weight_decay"])
 
 
-def supervised_point_loss(model, images, target, config, diagnostics=None):
+def supervised_point_loss(model, images, target, config, diagnostics=None, *, loop_count=None):
     weight = config.get("early_loss_weight")
     if weight is None:
         return point_loss(model(images), target, config["density_weight"], diagnostics)
     options = {"point_valid": target["valid"]} if config.get("refinement") else {}
+    if loop_count is not None:
+        if not config.get("continuous_time"):
+            raise ValueError("explicit training depth requires continuous time")
+        options["loop_count"] = loop_count
+    if config.get("continuous_time") and diagnostics is not None:
+        gate_stats, state_stats = [], []
+
+        @torch.no_grad()
+        def record_time_step(index, before, after, scales):
+            gate_stats.append(torch.stack([(scale - 1).square().mean().sqrt() for scale in scales.values()]))
+            previous, delta = before.float(), after.float() - before.float()
+            state_stats.append(torch.stack((previous.square().mean().sqrt(), delta.square().mean().sqrt())))
+
+        options["channel_trace"] = record_time_step
     if config.get("dqs"):
         options["quality"] = True
     if config.get("hqr") and diagnostics is not None:
@@ -54,6 +69,8 @@ def supervised_point_loss(model, images, target, config, diagnostics=None):
     if config.get("qpr"):
         options["qpr_teacher"] = True
     predictions = (model.forward_depth_stages(images, **options) if config.get("depth_screen") else model.forward_stages(images))
+    if config.get("continuous_time") and diagnostics is not None:
+        diagnostics.update(time_gate_delta_rms=torch.stack(gate_stats), time_state_rms=torch.stack(state_stats))
     early_parts = {} if diagnostics is not None else None
     early = point_loss(predictions["early"], target, config["density_weight"], early_parts)
     final = point_loss(predictions["final"], target, config["density_weight"], diagnostics,
@@ -88,10 +105,11 @@ def supervised_point_loss(model, images, target, config, diagnostics=None):
     return final + weight * early
 
 
-def train_step(model, optimizer, scaler, images, target, config, device, diagnostics=None, *, require_finite=False):
+def train_step(model, optimizer, scaler, images, target, config, device, diagnostics=None, *, require_finite=False,
+               loop_count=None):
     optimizer.zero_grad(set_to_none=True)
     with autocast(device, config["precision"]):
-        loss = supervised_point_loss(model, images, target, config, diagnostics)
+        loss = supervised_point_loss(model, images, target, config, diagnostics, loop_count=loop_count)
     scaler.scale(loss).backward()
     if diagnostics is not None:
         scaler.unscale_(optimizer)
@@ -101,10 +119,16 @@ def train_step(model, optimizer, scaler, images, target, config, device, diagnos
         if config.get("loop_norm"):
             affine = [parameter for pair in model.loop_norm_layers() for layer in pair for parameter in
                       (layer.weight, layer.bias)]
-            if any(parameter.grad is None for parameter in affine):
-                raise ValueError("loop norm affine is dormant")
-            diagnostics["loop_norm_gradient_l2"] = torch.stack(
-                torch._foreach_norm([parameter.grad.detach() for parameter in affine])).reshape(4, 2, 2)
+            if config.get("continuous_time"):
+                active = active_anchors(4 if loop_count is None else loop_count)
+                if any((parameter.grad is not None) != (i // 4 in active) for i, parameter in enumerate(affine)):
+                    raise ValueError("continuous-time LoopNorm gradient activity differs")
+                norms = [p.grad.detach().norm() if p.grad is not None else p.new_zeros(()) for p in affine]
+            else:
+                if any(parameter.grad is None for parameter in affine):
+                    raise ValueError("loop norm affine is dormant")
+                norms = torch._foreach_norm([parameter.grad.detach() for parameter in affine])
+            diagnostics["loop_norm_gradient_l2"] = torch.stack(norms).reshape(4, 2, 2)
     if require_finite and not torch.isfinite(torch.cat([v.reshape(-1) for v in (loss.detach(), *diagnostics.values())])).all():
         raise ValueError("nonfinite training loss or gradient before optimizer step")
     scaler.step(optimizer)
@@ -188,7 +212,7 @@ def evaluate_outputs(model, records, manifest_dir, config, device, *, staged):
     return result
 
 
-def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=None, guard=None):
+def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=None, guard=None, loop_counts=None):
     model.train()
     losses = torch.zeros((), device=device)
     class_losses = torch.zeros_like(losses)
@@ -215,8 +239,11 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
     heads = overflow = images_seen = valid_slots = skipped = 0
     rates, gradient_norms = [], []
     norm_gradients = torch.zeros(4, 2, 2, device=device) if config.get("loop_norm") else None
+    observed_depths, depth_stats = [], {}
+    if loop_counts is not None and len(loop_counts) != len(loader):
+        raise ValueError("frozen depth schedule does not match optimizer batches")
     scale = scaler.get_scale()
-    for images, target in loader:
+    for batch, (images, target) in enumerate(loader):
         if guard is not None:
             guard.check("train_batch")
         if order is not None:
@@ -236,8 +263,19 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
         gpu_target = {key: value.to(device, non_blocking=True) for key, value in target.items()}
         diagnostics = {}
         rate = schedule.apply()
+        depth = loop_counts[batch] if loop_counts is not None else None
         loss = train_step(model, optimizer, scaler, images.to(device, non_blocking=True),
-                          gpu_target, config, device, diagnostics, require_finite=guard is not None)
+                          gpu_target, config, device, diagnostics, require_finite=guard is not None, loop_count=depth)
+        if depth is not None:
+            observed_depths.append(depth)
+            keys = ("time_gate_delta_rms", "time_state_rms", "loop_norm_gradient_l2", "hqr_rank_loss",
+                    "qp_selected", "qp_total_final_loss")
+            if depth not in depth_stats:
+                depth_stats[depth] = {key: torch.zeros_like(diagnostics[key]) for key in keys} | {"loss": torch.zeros_like(loss)}
+            totals = depth_stats[depth]
+            for key in keys:
+                totals[key] += diagnostics[key]
+            totals["loss"] += loss
         next_scale = scaler.get_scale()
         updated = next_scale >= scale
         if updated:
@@ -280,6 +318,13 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
         staged_metrics.update(photometric_draw_sha256=augmentation_order.hexdigest(), photometric_applied=augmented)
     if norm_gradients is not None:
         staged_metrics["loop_norm_gradient_l2_mean"] = (norm_gradients / len(loader)).tolist()
+    if loop_counts is not None:
+        histogram = {k: observed_depths.count(k) for k in DEPTHS}
+        staged_metrics["continuous_time"] = {"depths": observed_depths, "sha256": json_digest(observed_depths),
+            "histogram": histogram, "block_calls": sum(observed_depths),
+            "per_depth": {k: {"active_anchor_times": [(i + 1) / 4 for i in active_anchors(k)],
+                **{key: (value / histogram[k]).tolist() for key, value in totals.items()}}
+                for k, totals in depth_stats.items()}}
     return {
         "loss": mean_loss, "classification_loss": float(class_losses / len(loader)),
         "offset_loss": float(offsets / len(loader)), "crops": images_seen,
@@ -306,7 +351,7 @@ def _phase(guard, name):
 def fit(config, manifest, output, device, resume=False, stop_after=None, *, guard=None, expected=None,
         capture_lcsr=False, capture_qacs=False, capture_dqs=False, capture_lcpr=False, capture_hqr=False,
         capture_paired=False, capture_sha_development=False, capture_shb_ablation=False,
-        capture_shb_factorial=False):
+        capture_shb_factorial=False, loop_schedule=None):
     if capture_shb_factorial and (any((capture_lcsr, capture_qacs, capture_dqs, capture_lcpr, capture_hqr, capture_paired,
                                       capture_sha_development, capture_shb_ablation))
                                   or resume or stop_after is not None or not config.get("qp_lcu")
@@ -337,6 +382,16 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                            or not (config.get("qpr") or config["variant"] == "shifted_unshared_4")):
         raise ValueError("paired capture requires the fresh LC-009G batch-8 recipe")
     config = DEFAULT_CONFIG | config
+    timed = continuous_time_mode(config)
+    if timed != (loop_schedule is not None) or (timed and (
+        resume or stop_after is not None or guard is None
+        or any((capture_lcsr, capture_qacs, capture_dqs, capture_lcpr, capture_hqr, capture_paired,
+                capture_sha_development, capture_shb_ablation, capture_shb_factorial))
+        or len(loop_schedule) != 7200 or any(type(k) is not int or k not in DEPTHS for k in loop_schedule)
+        or (config["seed"], config["batch_size"], config["epochs"], config.get("ema_decay"), config.get("train_crop_size"))
+           != (42, 2, 40, .99, 768)
+    )):
+        raise ValueError("continuous time requires the frozen fresh LC-017A schedule")
     if capture_lcsr and (not config.get("lcsr") or not config.get("depth_screen") or config.get("ema_decay") != .99
                          or config["epochs"] != LEDGER_EPOCH or resume or stop_after is not None):
         raise ValueError("LCSR capture requires the fresh fixed E40 EMA screen")
@@ -363,7 +418,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         raise ValueError("fit requires one dataset with nonempty train and validation splits")
     if capture_sha_development and (len(train), len(val), train[0].dataset) != (270, 30, "shanghaitech_a"):
         raise ValueError("SHA development capture requires the 270/30 development split")
-    if (capture_shb_ablation or capture_shb_factorial) and (
+    if (capture_shb_ablation or capture_shb_factorial or timed) and (
         len(train), len(val), train[0].dataset
     ) != (360, 40, "shanghaitech_b"):
         raise ValueError("SHB native capture requires the 360/40 split")
@@ -478,6 +533,8 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         run["initial_state_sha256"] = initial_sha
     if capture_paired:
         run["paired_initialization"] = paired_initial
+    if timed:
+        run["continuous_time_schedule_sha256"] = json_digest(list(loop_schedule))
     write_json(output / "run_manifest.json", run)
     def checkpoint_state():
         state = {
@@ -508,7 +565,11 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         candidate_ledger = None
         try:
             with _phase(guard, "training"):
-                details = _epoch(model, optimizer, scaler, loader, config, device, schedule, ema=ema, guard=guard)
+                batch_depths = loop_schedule[(epoch - 1) * updates_per_epoch:epoch * updates_per_epoch] if timed else None
+                details = _epoch(model, optimizer, scaler, loader, config, device, schedule, ema=ema, guard=guard,
+                                 loop_counts=batch_depths)
+            if timed and details["continuous_time"]["depths"] != list(batch_depths):
+                raise ValueError("observed and frozen loop depths differ")
             if guard is not None and details["optimizer_updates"] != updates_per_epoch:
                 raise ValueError("missing optimizer updates in Stage 1 epoch")
             if ema is not None and ema.step != schedule.global_step:

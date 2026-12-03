@@ -43,10 +43,21 @@ def qp_architecture(config):
                 config.get(key) for key in ("lcsr", "qacs", "dqs", "lcpr", "prs", "refinement")))
 
 
+def continuous_time_mode(config):
+    enabled = config.get("continuous_time", False)
+    if type(enabled) is not bool or (enabled and not (
+        qp_architecture(config) and config["variant"] == "shifted_shared_4"
+        and config.get("hqr") is True and config.get("qp_lcu") is True
+        and not any(config.get(key) for key in ("qpr", "photometric", "scale_diversity"))
+    )):
+        raise ValueError("continuous time requires the original shifted HQR + QP-LCU recipe")
+    return enabled
+
+
 def read_config(path, variant=None):
     overrides = json.loads(path.read_text(encoding="utf-8"))
     optional = {"ema_decay", "depth_screen", "depth_readout_start_epoch", "refinement", "loop_norm", "train_crop_size",
-                "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr", "photometric"}
+                "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr", "photometric", "continuous_time"}
     unknown = overrides.keys() - DEFAULT_CONFIG.keys() - optional
     if unknown:
         raise ValueError(f"unknown config keys: {sorted(unknown)}")
@@ -164,6 +175,8 @@ def read_config(path, variant=None):
             raise ValueError("warmup cosine requires 0 < min_lr <= lr and 0 < warmup_fraction < 1")
     if config["patience"] and (config["fixed_training_horizon"] or config["lr_schedule"] != "constant"):
         raise ValueError("fixed training horizons cannot use early stopping")
+    if not continuous_time_mode(config):
+        config.pop("continuous_time", None)
     return config
 
 
@@ -189,7 +202,7 @@ def make_model(config, initialize):
         depth_screen=config.get("depth_screen", False),
         refinement=config.get("refinement"), loop_norm=config.get("loop_norm", False), lcsr=config.get("lcsr", False),
         dqs=config.get("dqs", False), lcpr=config.get("lcpr", False), hqr=config.get("hqr", False),
-        qp_lcu=config.get("qp_lcu", False),
+        qp_lcu=config.get("qp_lcu", False), continuous_time=continuous_time_mode(config),
     )
 
 

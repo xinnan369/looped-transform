@@ -151,9 +151,9 @@ def predict_image_stages(model, image, config, device, *, require_finite=False):
 @torch.inference_mode()
 def predict_image_depth(model, image, config, device, *, diagnostic=True, export_identity=False,
                         midpoint_maps=None, refinement_gains=None, out_of_frame=None, native_final=None,
-                        paired_final=None, quality=False, coordinate_pairs=None):
+                        paired_final=None, quality=False, coordinate_pairs=None, loop_count=None):
     norms = []
-    predictions = _predict_tiles(model, image, config, device, depth_norms=norms, require_finite=True,
+    predictions = _predict_tiles(model, image, config, device, depth_norms=norms, require_finite=True, loop_count=loop_count,
                                  depth_diagnostic=diagnostic, export_identity=export_identity, midpoint_maps=midpoint_maps,
                                  refinement_gains=refinement_gains, out_of_frame=out_of_frame,
                                  native_final=native_final, paired_final=paired_final, quality=quality,
@@ -174,7 +174,7 @@ def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None,
     size, overlap = config["tile_size"], config["tile_overlap"]
     stages = ("early", "final") if staged else ("final",)
     if depth_norms is not None:
-        selected = model.depth_readout_stages(depth_diagnostic)
+        selected = model.depth_readout_stages(depth_diagnostic, **({"loop_count": loop_count} if loop_count is not None else {}))
         stages = tuple(selected.values())
     if native_final is not None:
         if depth_norms is None or getattr(model, "score_refiner", None) is None:
@@ -228,6 +228,7 @@ def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None,
 
                         refinement_args["score_trace"] = trace_score
                     outputs = model.forward_depth_stages(batch, diagnostic=depth_diagnostic, state_trace=trace_state,
+                                                         **({"loop_count": loop_count} if loop_count is not None else {}),
                                                          **refinement_args)
                     if native_final is not None:
                         if not native or native["offsets"] is not outputs["final"]["offsets"]:

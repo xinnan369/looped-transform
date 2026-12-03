@@ -71,7 +71,7 @@ def summarize(rows, ranked):
 def grouped_validation(model, records, directory, config, device, *, staged, boundaries, check, depth_diagnostic=True,
                        lcsr_ledger=None, qacs_ledger=None, dqs_ledger=None, dqs_metrics=False, lcpr_ledger=None,
                        hqr_ledger=None, paired_native_ledger=None, sha_development_ledger=None,
-                       shb_ablation_ledger=None, shb_factorial_ledger=None):
+                       shb_ablation_ledger=None, shb_factorial_ledger=None, loop_count=None):
     model.eval()
     stages = ("early", "final") if staged else ("final",)
     depth = config.get("depth_screen", False)
@@ -110,7 +110,10 @@ def grouped_validation(model, records, directory, config, device, *, staged, bou
         ledger = shb_factorial_ledger
     fused_ranked = [] if dqs_metrics or dqs_ledger is not None else None
     if depth:
-        stages = tuple(model.depth_readout_stages(depth_diagnostic).values())
+        options = {"loop_count": loop_count} if loop_count is not None else {}
+        stages = tuple(model.depth_readout_stages(depth_diagnostic, **options).values())
+    elif loop_count is not None:
+        raise ValueError("explicit validation depth requires a depth screen")
     state_stats = {stage: [] for stage in stages}
     gain_stats = {group: GainStatistics() for group in ("all", *DENSITY_GROUPS)} if config.get("refinement") else {}
     rows, ranked = ({stage: [] for stage in stages} for _ in range(2))
@@ -133,7 +136,7 @@ def grouped_validation(model, records, directory, config, device, *, staged, bou
                 if fused_ranked is not None:
                     capture["quality"] = True
                 outputs, norms = predict_image_depth(model, image, config, device, diagnostic=depth_diagnostic,
-                                                     refinement_gains=gains, **capture)
+                                                     refinement_gains=gains, **options, **capture)
                 if ledger is not None:
                     ledger.append(record, group, outputs, capture.get("native_final"), capture["out_of_frame"],
                                   capture.get("coordinate_pairs", capture.get("paired_final")), config)
