@@ -54,10 +54,18 @@ def continuous_time_mode(config):
     return enabled
 
 
+def independent_final_mode(config):
+    enabled = config.get("independent_final_block", False)
+    if type(enabled) is not bool or (enabled and not continuous_time_mode(config)):
+        raise ValueError("S3+U1 requires the original shifted continuous-time HQR + QP-LCU recipe")
+    return enabled
+
+
 def read_config(path, variant=None):
     overrides = json.loads(path.read_text(encoding="utf-8"))
     optional = {"ema_decay", "depth_screen", "depth_readout_start_epoch", "refinement", "loop_norm", "train_crop_size",
-                "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr", "photometric", "continuous_time"}
+                "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr", "photometric", "continuous_time",
+                "independent_final_block"}
     unknown = overrides.keys() - DEFAULT_CONFIG.keys() - optional
     if unknown:
         raise ValueError(f"unknown config keys: {sorted(unknown)}")
@@ -177,6 +185,8 @@ def read_config(path, variant=None):
         raise ValueError("fixed training horizons cannot use early stopping")
     if not continuous_time_mode(config):
         config.pop("continuous_time", None)
+    if not independent_final_mode(config):
+        config.pop("independent_final_block", None)
     return config
 
 
@@ -203,6 +213,7 @@ def make_model(config, initialize):
         refinement=config.get("refinement"), loop_norm=config.get("loop_norm", False), lcsr=config.get("lcsr", False),
         dqs=config.get("dqs", False), lcpr=config.get("lcpr", False), hqr=config.get("hqr", False),
         qp_lcu=config.get("qp_lcu", False), continuous_time=continuous_time_mode(config),
+        independent_final_block=independent_final_mode(config),
     )
 
 

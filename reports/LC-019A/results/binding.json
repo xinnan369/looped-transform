@@ -1,0 +1,11 @@
+{
+  "commit": "f92c69268420721afc7d2d2df3e2e7fbaa94e531",
+  "freeze_sha256": "d092a04a8bc910c2b048e0fd8ea1e68410173e19e07f4788cd39468257a616f7",
+  "order": [
+    "S3+U1"
+  ],
+  "max_new_official_images": 316,
+  "max_new_internal_images": 40,
+  "downloads": 0,
+  "optimizer_updates": 0
+}

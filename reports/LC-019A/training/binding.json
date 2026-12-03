@@ -1,0 +1,10 @@
+{
+  "commit": "f4dc349dcfa18a7e0b917a6a003fed8f88665ea0",
+  "freeze_sha256": "61d315e9ae7bef7bdf89a663e13692714e5129307fe3d15cd452ecc23b62cb51",
+  "arm": "S3+U1",
+  "max_updates": 7200,
+  "downloads": 0,
+  "official_images": 0,
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "initial_free_bytes": 24436015104
+}

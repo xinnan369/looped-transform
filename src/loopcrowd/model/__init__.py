@@ -138,7 +138,7 @@ class LoopCrowd(nn.Module):
         self, variant, slots=2, pretrained=False, density=False,
         loop_embedding=False, gradient_checkpointing=False, freeze_backbone_bn=False, depth_screen=False,
         refinement=None, loop_norm=False, lcsr=False, dqs=False, lcpr=False, hqr=False, qp_lcu=False,
-        continuous_time=False,
+        continuous_time=False, independent_final_block=False,
     ):
         super().__init__()
         self.loops, self.shared = VARIANTS[variant]
@@ -168,6 +168,8 @@ class LoopCrowd(nn.Module):
             variant == "shifted_shared_4" and hqr and qp_lcu
         )):
             raise ValueError("continuous time requires the original shifted HQR + QP-LCU architecture")
+        if type(independent_final_block) is not bool or (independent_final_block and not continuous_time):
+            raise ValueError("S3+U1 requires the original shifted continuous-time HQR + QP-LCU architecture")
         self.shifted = variant.startswith("shifted_")
         self.slots = slots
         if type(slots) is not int or slots < 1:
@@ -228,6 +230,10 @@ class LoopCrowd(nn.Module):
             nn.init.zeros_(self.coordinate_update.weight)
             nn.init.zeros_(self.coordinate_update.bias)
         self.time_gates = TimeGates() if continuous_time else None
+        self.final_block = deepcopy(self.blocks[0]) if independent_final_block else None
+        if self.final_block is not None:
+            # Call four uses its existing external LoopNorm anchor.
+            del self.final_block.norm1, self.final_block.norm2
         if self.freeze_backbone_bn:
             self.train()
 
@@ -265,7 +271,8 @@ class LoopCrowd(nn.Module):
 
     def depth_readout_stages(self, diagnostic=False, *, loop_count=None):
         calls = self.loops if loop_count is None else loop_count
-        if type(calls) is not int or calls not in (DEPTHS if self.time_gates is not None else (self.loops,)):
+        supported = DEPTHS if self.time_gates is not None and self.final_block is None else (self.loops,)
+        if type(calls) is not int or calls not in supported:
             raise ValueError("unsupported depth readout count")
         midpoint, final = calls // 2 - 1, calls - 1
         if not diagnostic:
@@ -320,6 +327,8 @@ class LoopCrowd(nn.Module):
             raise ValueError("confidence refinement requires all four calls")
         if timed and calls not in DEPTHS:
             raise ValueError("continuous time supports K=2, 3 or 4")
+        if self.final_block is not None and calls != 4:
+            raise ValueError("S3+U1 requires all four calls")
         if self.loop_norms is not None and calls != 4 and not timed:
             raise ValueError("loop_norm requires all four calls")
         refine_final = self.score_refiner is not None and (depth_stages is None or 3 in depth_stages)
@@ -346,7 +355,7 @@ class LoopCrowd(nn.Module):
         anchors = self.loop_norm_layers() if timed else None
         midpoint, final_call = calls // 2 - 1, calls - 1
         for index in range(calls):
-            block = self.blocks[0 if self.shared else index]
+            block = self.final_block if self.final_block is not None and index == 3 else self.blocks[0 if self.shared else index]
             if self.embedding is not None:
                 tokens = tokens + self.embedding
             shift = block.window_size // 2 if self.shifted and index % 2 else 0

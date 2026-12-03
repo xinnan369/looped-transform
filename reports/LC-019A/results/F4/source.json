@@ -1,0 +1,186 @@
+{
+  "checkpoint": {
+    "path": "/home/xinnan/loopcrowd-lc017a.P5mmKD/training/F/last.pt",
+    "checkpoint_sha256": "dcdfca145a94c7944dfef5d36b9eb73eef313cbfc044ecae6fa402da92cca289",
+    "run_manifest_sha256": "cf9ec4acd13e64eb67dfc6b566d95c96211286bde847ab4dd7c0e403a4e31d0f",
+    "config_sha256": "1580dfdfa3b1088daaa1b8cc25ca3a874b7095c04f198e9561c0091a01ad5d37",
+    "model_state_sha256": "0d685a15dc57ffde498805b3408f8698298c43051892973340c507ac4fb41466",
+    "initial_sha256": "45833b1e16bc61485cd47c1f7de2f9530b03655c609edcac09dbab9ec5006696",
+    "training_commit": "f90d7e8fe5448d0cd50f895561e67a9002117bea",
+    "internal_e40": {
+      "images": 40,
+      "count": {
+        "mae": 16.875,
+        "rmse": 21.885497481208876
+      },
+      "expected_heads": 4295,
+      "predicted_heads_on_labeled": 4700,
+      "signed_count_error": 405,
+      "nap_local_v1": {
+        "nap": 0.34793241727167956,
+        "ap_by_delta": {
+          "0.05": 0.05627608937090299,
+          "0.1": 0.19885573553033417,
+          "0.15": 0.2951991150652941,
+          "0.2": 0.35196732720140633,
+          "0.25": 0.3833592862285793,
+          "0.3": 0.4066801132230269,
+          "0.35": 0.42326775399926014,
+          "0.4": 0.43864565196338334,
+          "0.45": 0.45496601831742806,
+          "0.5": 0.47010708181718014
+        }
+      },
+      "local_tp": 3092,
+      "local_fp": 1608,
+      "local_fn": 1203,
+      "local_precision": 0.6578723404255319,
+      "local_recall": 0.719906868451688,
+      "nap_score_floor": 0.05,
+      "local_match_delta": 0.5,
+      "density_groups": {
+        "low": {
+          "images": 13,
+          "count": {
+            "mae": 8.692307692307692,
+            "rmse": 11.090536506409418
+          },
+          "expected_heads": 566,
+          "predicted_heads_on_labeled": 637,
+          "signed_count_error": 71,
+          "nap_local_v1": {
+            "nap": 0.44048048045599025,
+            "ap_by_delta": {
+              "0.05": 0.15273612108510604,
+              "0.1": 0.33770416615427856,
+              "0.15": 0.42419034238462583,
+              "0.2": 0.4603787904451298,
+              "0.25": 0.47851058237696537,
+              "0.3": 0.49120558620512145,
+              "0.35": 0.4990629692222253,
+              "0.4": 0.5060893148896664,
+              "0.45": 0.5158367670313578,
+              "0.5": 0.5390901647654259
+            }
+          },
+          "local_tp": 433,
+          "local_fp": 204,
+          "local_fn": 133,
+          "local_precision": 0.6797488226059655,
+          "local_recall": 0.765017667844523
+        },
+        "mid": {
+          "images": 16,
+          "count": {
+            "mae": 19.1875,
+            "rmse": 22.829531313629722
+          },
+          "expected_heads": 1511,
+          "predicted_heads_on_labeled": 1758,
+          "signed_count_error": 247,
+          "nap_local_v1": {
+            "nap": 0.359301989552296,
+            "ap_by_delta": {
+              "0.05": 0.06822379211825094,
+              "0.1": 0.2328768496386582,
+              "0.15": 0.3267740574837637,
+              "0.2": 0.3745687865889136,
+              "0.25": 0.39570092140370844,
+              "0.3": 0.41135999611653434,
+              "0.35": 0.4249950481696075,
+              "0.4": 0.43962283456445805,
+              "0.45": 0.4541946320532714,
+              "0.5": 0.4647029773857937
+            }
+          },
+          "local_tp": 1158,
+          "local_fp": 600,
+          "local_fn": 353,
+          "local_precision": 0.658703071672355,
+          "local_recall": 0.7663798808735937
+        },
+        "high": {
+          "images": 11,
+          "count": {
+            "mae": 23.181818181818183,
+            "rmse": 28.952939872709425
+          },
+          "expected_heads": 2218,
+          "predicted_heads_on_labeled": 2305,
+          "signed_count_error": 87,
+          "nap_local_v1": {
+            "nap": 0.324133859328307,
+            "ap_by_delta": {
+              "0.05": 0.03113186624776155,
+              "0.1": 0.14453761092630327,
+              "0.15": 0.24377292089999636,
+              "0.2": 0.31276239873792067,
+              "0.25": 0.3570051995845608,
+              "0.3": 0.39013078443450216,
+              "0.35": 0.4125818680020859,
+              "0.4": 0.43131501287618773,
+              "0.45": 0.4508294746733228,
+              "0.5": 0.46727145690042926
+            }
+          },
+          "local_tp": 1501,
+          "local_fp": 804,
+          "local_fn": 717,
+          "local_precision": 0.6511930585683298,
+          "local_recall": 0.6767357980162308
+        }
+      },
+      "state_update": {
+        "state_rms": 0.6609451506557413,
+        "update_rms": 0.21444335412491983,
+        "relative_rms": 0.32444954609647236,
+        "nonfinite": 0
+      }
+    },
+    "internal_e36_40": {
+      "mae": 17.020000000000003,
+      "rmse": 22.523822527725407,
+      "local_nap": 0.3479044714979074
+    },
+    "parameters": 1639258,
+    "checkpoint": {
+      "sha256": "dcdfca145a94c7944dfef5d36b9eb73eef313cbfc044ecae6fa402da92cca289",
+      "bytes": 27101070
+    },
+    "epochs": 40,
+    "ema_step": 7200,
+    "actual_training_block_calls": 28800,
+    "e40": {
+      "mae": 16.875,
+      "rmse": 21.885497481208876,
+      "local_nap": 0.34793241727167956
+    },
+    "depth": 4,
+    "all_stage_readout_count": 4,
+    "dense_final_only": 55690706944,
+    "dense_four_readout": 84769816576,
+    "forward_costs": {
+      "final_only": {
+        "dense_flops": 55690706944,
+        "gate_adds": 2304,
+        "gate_multiplies": 9437184
+      },
+      "midpoint_final": {
+        "dense_flops": 55703289856,
+        "gate_adds": 2304,
+        "gate_multiplies": 9437184
+      },
+      "all_stage_readouts": {
+        "dense_flops": 84769816576,
+        "gate_adds": 2304,
+        "gate_multiplies": 9437184
+      }
+    },
+    "source": "reports/LC-017A-official/results/F4",
+    "index_sha256": "2ce81c6a3696c5fc8c3d22385fcdbf1b00a312fb86c1ff0e778ffefa914a3d94",
+    "images": 316
+  },
+  "prediction_source": "reports/LC-017A-official/results/F4",
+  "reused": true,
+  "index_sha256": "2ce81c6a3696c5fc8c3d22385fcdbf1b00a312fb86c1ff0e778ffefa914a3d94"
+}
