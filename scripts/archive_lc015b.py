@@ -27,7 +27,7 @@ GROUPS = ("all", "low", "mid", "high")
 CONTRASTS = tuple(zip(ALL[1:5], ALL[:4], strict=True)) + tuple((arm, "U") for arm in ALL[:5])
 
 
-def ledger(name, source, target, cohort, registry, *, native=None, reused=None):
+def ledger(name, source, target, cohort, registry, *, native=None, reused=None, count_cutoff=.30):
     items = [json.loads(line) for line in (source / "predictions.jsonl").read_text().splitlines()]
     need(len(items) == len(cohort) == 316, f"{name}: incomplete official ledger")
     source_csv = {}
@@ -49,11 +49,11 @@ def ledger(name, source, target, cohort, registry, *, native=None, reused=None):
             need(np.array_equal(saved["cleaned_gt"], record.points) and np.array_equal(saved["original_gt"], original)
                  and xy.shape == (len(own), 3) and own.dtype == np.bool_
                  and np.isfinite(xy).all() and (xy[:, 2] > .05).all(), f"{path}: invalid candidate data")
-            active = xy[own & (xy[:, 2] > .30)]
+            active = xy[own & (xy[:, 2] > count_cutoff)]
             dimensions = (record.image_width, record.image_height)
             clean = image_metrics(record.points, *dimensions, predictions=active[:, :2])
             raw = image_metrics(original, *dimensions, predictions=active[:, :2], allow_ungriddable_gt=True)
-            match, = count_match_metrics(np.asarray(record.points), active, (.30,))
+            match, = count_match_metrics(np.asarray(record.points), active, (count_cutoff,))
             order, assignments = image_matches(record.points, xy, NAP_THRESHOLDS)
         for policy, values in (("official", raw), ("cleaned", clean)):
             prior = source_csv[policy][i - 1]

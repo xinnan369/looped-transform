@@ -15,7 +15,7 @@ from .data import TrainingCrops, load_rgb, photometric_enabled, training_spacing
 from .diagnostics import LoopStatistics
 from .ema import ParameterEMA, preserve_training_context
 from .experiment import (
-    DEFAULT_CONFIG, checkpoint, continuous_time_mode, file_sha, independent_final_mode, load_checkpoint, make_model,
+    DEFAULT_CONFIG, checkpoint, continuous_time_mode, file_sha, full_shb_mode, independent_final_mode, load_checkpoint, make_model,
     provenance, seed_all,
     state_sha, weight_provenance, write_json,
 )
@@ -37,6 +37,7 @@ from .targets import DQS_AUXILIARY_WEIGHT, DQS_LOSS_FIELDS, dqs_quality_loss, po
 
 
 FINAL_UPDATE_FIELDS = ("loss", "gradient_l2", "independent_final_gradient_l2", "qp_selected", "hqr_rank_loss")
+FULL_SHB_UPDATE_FIELDS = ("loss", "gradient_l2", "early_loss", "final_loss")
 
 
 def gpu_scaler(device, precision):
@@ -251,6 +252,7 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
     norm_gradients = torch.zeros(4, 2, 2, device=device) if config.get("loop_norm") else None
     observed_depths, depth_stats = [], {}
     final_update_records = [] if config.get("independent_final_block") else None
+    full_shb_records = [] if config.get("full_shb_train_only") else None
     if loop_counts is not None and len(loop_counts) != len(loader):
         raise ValueError("frozen depth schedule does not match optimizer batches")
     scale = scaler.get_scale()
@@ -279,8 +281,9 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
                           gpu_target, config, device, diagnostics, require_finite=guard is not None, loop_count=depth)
         if depth is not None:
             observed_depths.append(depth)
-            keys = ("time_gate_delta_rms", "time_state_rms", "loop_norm_gradient_l2", "hqr_rank_loss",
-                    "qp_selected", "qp_total_final_loss")
+            keys = ("time_gate_delta_rms", "time_state_rms", "loop_norm_gradient_l2")
+            keys += ("hqr_rank_loss",) if config.get("hqr") else ()
+            keys += ("qp_selected", "qp_total_final_loss")
             if depth not in depth_stats:
                 depth_stats[depth] = {key: torch.zeros_like(diagnostics[key]) for key in keys} | {"loss": torch.zeros_like(loss)}
             totals = depth_stats[depth]
@@ -294,6 +297,8 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
             rates.append(rate)
             if final_update_records is not None:
                 final_update_records.append(torch.stack([loss, *(diagnostics[key] for key in FINAL_UPDATE_FIELDS[1:])]))
+            if full_shb_records is not None:
+                full_shb_records.append(torch.stack([loss, *(diagnostics[key] for key in FULL_SHB_UPDATE_FIELDS[1:])]))
             if guard is not None:
                 guard.record_update()
         else:
@@ -340,6 +345,8 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
                 for k, totals in depth_stats.items()}}
     if final_update_records is not None:
         staged_metrics["independent_final_updates"] = torch.stack(final_update_records).cpu().tolist()
+    if full_shb_records is not None:
+        staged_metrics["full_shb_updates"] = torch.stack(full_shb_records).cpu().tolist()
     return {
         "loss": mean_loss, "classification_loss": float(class_losses / len(loader)),
         "offset_loss": float(offsets / len(loader)), "crops": images_seen,
@@ -366,7 +373,7 @@ def _phase(guard, name):
 def fit(config, manifest, output, device, resume=False, stop_after=None, *, guard=None, expected=None,
         capture_lcsr=False, capture_qacs=False, capture_dqs=False, capture_lcpr=False, capture_hqr=False,
         capture_paired=False, capture_sha_development=False, capture_shb_ablation=False,
-        capture_shb_factorial=False, loop_schedule=None):
+        capture_shb_factorial=False, loop_schedule=None, train_only=False):
     if capture_shb_factorial and (any((capture_lcsr, capture_qacs, capture_dqs, capture_lcpr, capture_hqr, capture_paired,
                                       capture_sha_development, capture_shb_ablation))
                                   or resume or stop_after is not None or not config.get("qp_lcu")
@@ -397,12 +404,23 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                            or not (config.get("qpr") or config["variant"] == "shifted_unshared_4")):
         raise ValueError("paired capture requires the fresh LC-009G batch-8 recipe")
     config = DEFAULT_CONFIG | config
+    if type(train_only) is not bool or train_only != full_shb_mode(config) or (train_only and (
+        resume or stop_after is not None or expected is None or guard is None
+        or expected.get("manifest_sha256") != file_sha(manifest)
+        or any((capture_lcsr, capture_qacs, capture_dqs, capture_lcpr, capture_hqr, capture_paired,
+                capture_sha_development, capture_shb_ablation, capture_shb_factorial))
+        or (config["seed"], config["batch_size"], config["epochs"], config.get("ema_decay"),
+            config.get("train_crop_size"), config["patience"], config["fixed_training_horizon"])
+           != (42, 2, 40, .99, 768, 0, True)
+    )):
+        raise ValueError("LC-021A requires a frozen fresh train-only run")
     timed = continuous_time_mode(config)
     if timed != (loop_schedule is not None) or (timed and (
         resume or stop_after is not None or guard is None
         or any((capture_lcsr, capture_qacs, capture_dqs, capture_lcpr, capture_hqr, capture_paired,
                 capture_sha_development, capture_shb_ablation, capture_shb_factorial))
-        or len(loop_schedule) != 7200 or any(type(k) is not int or k not in DEPTHS for k in loop_schedule)
+        or len(loop_schedule) != (8000 if train_only else 7200)
+        or any(type(k) is not int or k not in ((4,) if train_only else DEPTHS) for k in loop_schedule)
         or (config["seed"], config["batch_size"], config["epochs"], config.get("ema_decay"), config.get("train_crop_size"))
            != (42, 2, 40, .99, 768)
     )):
@@ -431,11 +449,13 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
     records = read_manifest(manifest, splits=("train", "val"))
     train = [record for record in records if record.split == "train"]
     val = [record for record in records if record.split == "val"]
-    if not train or not val or len({record.dataset for record in train + val}) != 1:
+    if train_only and (len(train) != 400 or val or any(r.dataset != "shanghaitech_b" for r in train)):
+        raise ValueError("LC-021A requires exactly 400 SHB training records and no validation")
+    if not train_only and (not train or not val or len({record.dataset for record in train + val}) != 1):
         raise ValueError("fit requires one dataset with nonempty train and validation splits")
     if capture_sha_development and (len(train), len(val), train[0].dataset) != (270, 30, "shanghaitech_a"):
         raise ValueError("SHA development capture requires the 270/30 development split")
-    if (capture_shb_ablation or capture_shb_factorial or timed) and (
+    if not train_only and (capture_shb_ablation or capture_shb_factorial or timed) and (
         len(train), len(val), train[0].dataset
     ) != (360, 40, "shanghaitech_b"):
         raise ValueError("SHB native capture requires the 360/40 split")
@@ -480,15 +500,19 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
     run["updates_per_epoch"] = updates_per_epoch
     run["planned_updates"] = schedule.total_updates
     run["warmup_updates"] = schedule.warmup_updates
+    if train_only:
+        run.update(train_only=True, validation_sweeps=0, official_forwards=0, checkpoint_policy="fixed E40 EMA", resumable=False)
     last_path, best_path = output / "last.pt", output / "best.pt"
     data_sha = run["data"]["sha256"]
     checkpoint_index = []
     index_path = output / "checkpoint_index.json"
     if ema is not None or config.get("depth_screen"):
-        boundaries = np.quantile([density(record) for record in train], (1 / 3, 2 / 3)).tolist()
+        boundaries = (expected["density_tertiles"] if train_only else
+                      np.quantile([density(record) for record in train], (1 / 3, 2 / 3)).tolist())
     if ema is not None:
         run["ema"] = {"decay": ema.decay, "buffers": "live", "density_tertiles": boundaries}
-        (output / "images").mkdir(exist_ok=resume)
+        if not train_only:
+            (output / "images").mkdir(exist_ok=resume)
 
     if resume:
         state = load_checkpoint(last_path, device)
@@ -510,6 +534,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
             or saved_config.get("qp_lcu", False) != config.get("qp_lcu", False)
             or saved_config.get("qpr", False) != config.get("qpr", False)
             or saved_config.get("independent_final_block", False) != config.get("independent_final_block", False)
+            or saved_config.get("full_shb_train_only", False) != config.get("full_shb_train_only", False)
             or saved_config.get("ema_decay") != config.get("ema_decay")
             or state["data_sha256"] != data_sha
             or (state["git_commit"] != run["git_commit"] and not legacy_constant)
@@ -612,7 +637,9 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
             validation_options = {}
             if "depth_readout_start_epoch" in config:
                 validation_options["depth_diagnostic"] = epoch >= config["depth_readout_start_epoch"]
-            if ema is not None:
+            if train_only:
+                details["ema_step"] = ema.step
+            elif ema is not None:
                 with preserve_training_context(model, device):
                     readouts, image_rows = {}, []
                     for policy, weights in (("live", nullcontext()), ("ema", ema.use_shadow())):
@@ -701,7 +728,9 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                 write_json(output / "run_manifest.json", run)
             raise
         details["epoch"] = epoch
-        if stage_metrics is not None:
+        if train_only:
+            improved = False
+        elif stage_metrics is not None:
             if staged:
                 details["early_validation"] = stage_metrics["early"]
             details["validation"] = stage_metrics["final"]
@@ -714,10 +743,11 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                 details["validation_loop_statistics"] = trace.result()
         details["epoch_seconds"] = perf_counter() - start
         history.append(details)
-        mae = details["validation"]["count"]["mae"]
-        improved = ema is None and mae < best_mae
-        if improved:
-            best_mae, best_epoch = mae, epoch
+        if not train_only:
+            mae = details["validation"]["count"]["mae"]
+            improved = ema is None and mae < best_mae
+            if improved:
+                best_mae, best_epoch = mae, epoch
         state = checkpoint_state()
         if improved:
             checkpoint(best_path, state)

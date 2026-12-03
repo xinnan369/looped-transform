@@ -138,7 +138,7 @@ class LoopCrowd(nn.Module):
         self, variant, slots=2, pretrained=False, density=False,
         loop_embedding=False, gradient_checkpointing=False, freeze_backbone_bn=False, depth_screen=False,
         refinement=None, loop_norm=False, lcsr=False, dqs=False, lcpr=False, hqr=False, qp_lcu=False,
-        continuous_time=False, independent_final_block=False,
+        continuous_time=False, independent_final_block=False, full_shb_train_only=False,
     ):
         super().__init__()
         self.loops, self.shared = VARIANTS[variant]
@@ -164,8 +164,13 @@ class LoopCrowd(nn.Module):
             raise ValueError("LCPR requires the original two-slot loop-normalized depth screen")
         if type(hqr) is not bool or (hqr and (not loop_norm or lcsr or dqs or lcpr or slots != 2)):
             raise ValueError("HQR requires the original two-slot loop-normalized depth screen")
+        if type(full_shb_train_only) is not bool or (full_shb_train_only and (
+            independent_final_block or not ((continuous_time and qp_lcu)
+            or (variant == "shifted_unshared_4" and not any((loop_norm, hqr, qp_lcu, continuous_time, lcsr, dqs, lcpr, refinement))))
+        )):
+            raise ValueError("invalid LC-021A model")
         if type(continuous_time) is not bool or (continuous_time and not (
-            variant == "shifted_shared_4" and hqr and qp_lcu
+            qp_lcu and (full_shb_train_only or (variant == "shifted_shared_4" and hqr))
         )):
             raise ValueError("continuous time requires the original shifted HQR + QP-LCU architecture")
         if type(independent_final_block) is not bool or (independent_final_block and not continuous_time):
@@ -230,6 +235,7 @@ class LoopCrowd(nn.Module):
             nn.init.zeros_(self.coordinate_update.weight)
             nn.init.zeros_(self.coordinate_update.bias)
         self.time_gates = TimeGates() if continuous_time else None
+        self.full_shb_train_only = full_shb_train_only
         self.final_block = deepcopy(self.blocks[0]) if independent_final_block else None
         if self.final_block is not None:
             # Call four uses its existing external LoopNorm anchor.
@@ -271,7 +277,7 @@ class LoopCrowd(nn.Module):
 
     def depth_readout_stages(self, diagnostic=False, *, loop_count=None):
         calls = self.loops if loop_count is None else loop_count
-        supported = DEPTHS if self.time_gates is not None and self.final_block is None else (self.loops,)
+        supported = DEPTHS if self.time_gates is not None and self.final_block is None and not self.full_shb_train_only else (self.loops,)
         if type(calls) is not int or calls not in supported:
             raise ValueError("unsupported depth readout count")
         midpoint, final = calls // 2 - 1, calls - 1
@@ -329,6 +335,8 @@ class LoopCrowd(nn.Module):
             raise ValueError("continuous time supports K=2, 3 or 4")
         if self.final_block is not None and calls != 4:
             raise ValueError("S3+U1 requires all four calls")
+        if self.full_shb_train_only and calls != 4:
+            raise ValueError("LC-021A requires all four calls")
         if self.loop_norms is not None and calls != 4 and not timed:
             raise ValueError("loop_norm requires all four calls")
         refine_final = self.score_refiner is not None and (depth_stages is None or 3 in depth_stages)

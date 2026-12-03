@@ -43,11 +43,28 @@ def qp_architecture(config):
                 config.get(key) for key in ("lcsr", "qacs", "dqs", "lcpr", "prs", "refinement")))
 
 
+def full_shb_mode(config):
+    enabled = config.get("full_shb_train_only", False)
+    if type(enabled) is not bool:
+        raise ValueError("full_shb_train_only must be a boolean")
+    if enabled:
+        shared = (qp_architecture(config) and config.get("continuous_time") is True
+                  and config.get("qp_lcu") is True and type(config.get("hqr", False)) is bool)
+        unshared = config["variant"] == "shifted_unshared_4" and not any(
+            config.get(key) for key in ("loop_norm", "hqr", "qp_lcu", "continuous_time", "lcsr", "qacs", "dqs",
+                                        "lcpr", "prs", "refinement"))
+        if not (shared or unshared) or any(config.get(key) for key in
+                ("independent_final_block", "qpr", "photometric", "scale_diversity", "loop_embedding",
+                 "gradient_checkpointing", "density_weight", "depth_readout_start_epoch")):
+            raise ValueError("full SHB mode requires one of the registered LC-021A architectures")
+    return enabled
+
+
 def continuous_time_mode(config):
     enabled = config.get("continuous_time", False)
     if type(enabled) is not bool or (enabled and not (
-        qp_architecture(config) and config["variant"] == "shifted_shared_4"
-        and config.get("hqr") is True and config.get("qp_lcu") is True
+        qp_architecture(config) and config.get("qp_lcu") is True
+        and (full_shb_mode(config) or (config["variant"] == "shifted_shared_4" and config.get("hqr") is True))
         and not any(config.get(key) for key in ("qpr", "photometric", "scale_diversity"))
     )):
         raise ValueError("continuous time requires the original shifted HQR + QP-LCU recipe")
@@ -56,7 +73,7 @@ def continuous_time_mode(config):
 
 def independent_final_mode(config):
     enabled = config.get("independent_final_block", False)
-    if type(enabled) is not bool or (enabled and not continuous_time_mode(config)):
+    if type(enabled) is not bool or (enabled and (full_shb_mode(config) or not continuous_time_mode(config))):
         raise ValueError("S3+U1 requires the original shifted continuous-time HQR + QP-LCU recipe")
     return enabled
 
@@ -65,7 +82,7 @@ def read_config(path, variant=None):
     overrides = json.loads(path.read_text(encoding="utf-8"))
     optional = {"ema_decay", "depth_screen", "depth_readout_start_epoch", "refinement", "loop_norm", "train_crop_size",
                 "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr", "photometric", "continuous_time",
-                "independent_final_block"}
+                "independent_final_block", "full_shb_train_only"}
     unknown = overrides.keys() - DEFAULT_CONFIG.keys() - optional
     if unknown:
         raise ValueError(f"unknown config keys: {sorted(unknown)}")
@@ -187,6 +204,8 @@ def read_config(path, variant=None):
         config.pop("continuous_time", None)
     if not independent_final_mode(config):
         config.pop("independent_final_block", None)
+    if not full_shb_mode(config):
+        config.pop("full_shb_train_only", None)
     return config
 
 
@@ -214,6 +233,7 @@ def make_model(config, initialize):
         dqs=config.get("dqs", False), lcpr=config.get("lcpr", False), hqr=config.get("hqr", False),
         qp_lcu=config.get("qp_lcu", False), continuous_time=continuous_time_mode(config),
         independent_final_block=independent_final_mode(config),
+        full_shb_train_only=full_shb_mode(config),
     )
 
 

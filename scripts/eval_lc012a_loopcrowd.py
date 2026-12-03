@@ -143,13 +143,16 @@ def evaluate(output, manifest, commit):
     evaluate_models(output, manifest, commit, models, cohort)
 
 
-def evaluate_models(output, manifest, commit, models, cohort, *, loop_counts=None):
+def evaluate_models(output, manifest, commit, models, cohort, *, loop_counts=None, check=None,
+                    density_boundaries=(82.65177408854167, 180.98619249131943)):
     device = torch.device("cuda:0")
     write_json(output / "execution.json", {"commit": commit, "torch": torch.__version__,
                                            "cuda": torch.version.cuda, "gpu": torch.cuda.get_device_name(device),
                                            "ordered_models": list(models), "downloads": 0, "training_updates": 0,
                                            **({"loop_counts": loop_counts} if loop_counts is not None else {})})
     for name, (model, config) in models.items():
+        if check is not None:
+            check()
         directory = output / name
         directory.mkdir()
         model.to(device)
@@ -159,7 +162,11 @@ def evaluate_models(output, manifest, commit, models, cohort, *, loop_counts=Non
         started = time.perf_counter()
         with (directory / "predictions.jsonl").open("x", encoding="utf-8") as index:
             for number, (record, original) in enumerate(cohort, 1):
+                if check is not None:
+                    check()
                 torch.cuda.synchronize(device)
+                if check is not None:
+                    check()
                 t0 = time.perf_counter()
                 with load_rgb(record, manifest.parent) as image:
                     require(image.size == (record.image_width, record.image_height),
@@ -169,6 +176,8 @@ def evaluate_models(output, manifest, commit, models, cohort, *, loop_counts=Non
                 counted = candidates.count_candidates()
                 counted = counted[counted[:, 2] > config["count_threshold"]]
                 torch.cuda.synchronize(device)
+                if check is not None:
+                    check()
                 latencies.append((time.perf_counter() - t0) * 1000)
                 path = directory / f"{number:03}.npz"
                 np.savez_compressed(path, final_xy_score=candidates.candidates, final_owned=candidates.owned,
@@ -180,7 +189,7 @@ def evaluate_models(output, manifest, commit, models, cohort, *, loop_counts=Non
                 index.flush()
                 dimensions = (record.image_width, record.image_height)
                 reference = {"image_id": record.image_id, "width": dimensions[0], "height": dimensions[1],
-                             "density_group": density_bin(density(record), (82.65177408854167, 180.98619249131943)),
+                             "density_group": density_bin(density(record), density_boundaries),
                              "batch1_ms": latencies[-1]}
                 clean.append(reference | image_metrics(record.points, *dimensions, predictions=counted[:, :2]))
                 raw.append(reference | image_metrics(original, *dimensions, predictions=counted[:, :2],
