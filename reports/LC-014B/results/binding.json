@@ -1,0 +1,10 @@
+{
+  "commit": "f89df83c8e1d70e699acd75d57ea73b04046fd26",
+  "freeze_sha256": "192708417d8f213f572101b96a688dfc0737dc8ebfe821faab5d0d62c35b3018",
+  "directive": "https://github.com/xinnan369/looped-transform/issues/80",
+  "review_after_training": true,
+  "downloads": 0,
+  "gpu_free_at_start": 24436015104,
+  "gpu_total": 25769279488,
+  "device": "NVIDIA GeForce RTX 3090"
+}
