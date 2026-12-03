@@ -15,7 +15,8 @@ from .data import TrainingCrops, load_rgb, photometric_enabled, training_spacing
 from .diagnostics import LoopStatistics
 from .ema import ParameterEMA, preserve_training_context
 from .experiment import (
-    DEFAULT_CONFIG, checkpoint, continuous_time_mode, file_sha, load_checkpoint, make_model, provenance, seed_all,
+    DEFAULT_CONFIG, checkpoint, continuous_time_mode, file_sha, independent_final_mode, load_checkpoint, make_model,
+    provenance, seed_all,
     state_sha, weight_provenance, write_json,
 )
 from .hqr import HQR_LOSS_FIELDS, RANK_WEIGHT, rank_loss
@@ -33,6 +34,9 @@ from .qp_lcu import QP_FIELDS, WEIGHT as QP_WEIGHT, build_scenes, qp_loss
 from .qpr import QPR_FIELDS, WEIGHT as QPR_WEIGHT, qpr_loss
 from .scheduling import UpdateSchedule
 from .targets import DQS_AUXILIARY_WEIGHT, DQS_LOSS_FIELDS, dqs_quality_loss, point_loss
+
+
+FINAL_UPDATE_FIELDS = ("loss", "gradient_l2", "independent_final_gradient_l2", "qp_selected", "hqr_rank_loss")
 
 
 def gpu_scaler(device, precision):
@@ -116,6 +120,12 @@ def train_step(model, optimizer, scaler, images, target, config, device, diagnos
         grads = [p.grad.detach() for p in model.parameters() if p.grad is not None]
         norms = torch._foreach_norm(grads)
         diagnostics["gradient_l2"] = torch.linalg.vector_norm(torch.stack(norms))
+        if config.get("independent_final_block"):
+            final_grads = [p.grad for p in model.final_block.parameters()]
+            if any(value is None for value in final_grads):
+                raise ValueError("independent final block is missing a parameter gradient")
+            diagnostics["independent_final_gradient_l2"] = torch.linalg.vector_norm(
+                torch.stack(torch._foreach_norm([value.detach() for value in final_grads])))
         if config.get("loop_norm"):
             affine = [parameter for pair in model.loop_norm_layers() for layer in pair for parameter in
                       (layer.weight, layer.bias)]
@@ -240,6 +250,7 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
     rates, gradient_norms = [], []
     norm_gradients = torch.zeros(4, 2, 2, device=device) if config.get("loop_norm") else None
     observed_depths, depth_stats = [], {}
+    final_update_records = [] if config.get("independent_final_block") else None
     if loop_counts is not None and len(loop_counts) != len(loader):
         raise ValueError("frozen depth schedule does not match optimizer batches")
     scale = scaler.get_scale()
@@ -281,6 +292,8 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
         if updated:
             schedule.global_step += 1
             rates.append(rate)
+            if final_update_records is not None:
+                final_update_records.append(torch.stack([loss, *(diagnostics[key] for key in FINAL_UPDATE_FIELDS[1:])]))
             if guard is not None:
                 guard.record_update()
         else:
@@ -325,6 +338,8 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
             "per_depth": {k: {"active_anchor_times": [(i + 1) / 4 for i in active_anchors(k)],
                 **{key: (value / histogram[k]).tolist() for key, value in totals.items()}}
                 for k, totals in depth_stats.items()}}
+    if final_update_records is not None:
+        staged_metrics["independent_final_updates"] = torch.stack(final_update_records).cpu().tolist()
     return {
         "loss": mean_loss, "classification_loss": float(class_losses / len(loader)),
         "offset_loss": float(offsets / len(loader)), "crops": images_seen,
@@ -392,6 +407,8 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
            != (42, 2, 40, .99, 768)
     )):
         raise ValueError("continuous time requires the frozen fresh LC-017A schedule")
+    if independent_final_mode(config) and any(k != 4 for k in loop_schedule):
+        raise ValueError("S3+U1 requires the fixed four-call optimizer schedule")
     if capture_lcsr and (not config.get("lcsr") or not config.get("depth_screen") or config.get("ema_decay") != .99
                          or config["epochs"] != LEDGER_EPOCH or resume or stop_after is not None):
         raise ValueError("LCSR capture requires the fresh fixed E40 EMA screen")
@@ -492,6 +509,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
             or saved_config.get("prs", False) != config.get("prs", False)
             or saved_config.get("qp_lcu", False) != config.get("qp_lcu", False)
             or saved_config.get("qpr", False) != config.get("qpr", False)
+            or saved_config.get("independent_final_block", False) != config.get("independent_final_block", False)
             or saved_config.get("ema_decay") != config.get("ema_decay")
             or state["data_sha256"] != data_sha
             or (state["git_commit"] != run["git_commit"] and not legacy_constant)
