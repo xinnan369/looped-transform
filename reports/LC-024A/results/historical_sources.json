@@ -1,0 +1,16 @@
+{
+  "reviewed_commit": "02d3dc5a5e1cc4b993eab4545cb98f4a03929632",
+  "new_e40_forwards": 0,
+  "inventory": {
+    "sha256": "1a5cda6cc6d4cdef4b69734cce3ac12e8fc259c85434c4b1eef9690f352aba20",
+    "bytes": 56312
+  },
+  "evaluation_freeze": {
+    "sha256": "3df6aea729c811aa2f843f35c6d4be7b0591d2da2766d5798c226921b3341d31",
+    "bytes": 64760
+  },
+  "official_metrics": {
+    "sha256": "df6379da81485386bce298a567f1f7df8711d55781b97623eed3d36d5844e6c1",
+    "bytes": 2324
+  }
+}
