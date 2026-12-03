@@ -27,7 +27,7 @@ GROUPS = ("all", "low", "mid", "high")
 CONTRASTS = tuple(zip(ALL[1:5], ALL[:4], strict=True)) + tuple((arm, "U") for arm in ALL[:5])
 
 
-def ledger(name, source, target, cohort, registry):
+def ledger(name, source, target, cohort, registry, *, native=None, reused=None):
     items = [json.loads(line) for line in (source / "predictions.jsonl").read_text().splitlines()]
     need(len(items) == len(cohort) == 316, f"{name}: incomplete official ledger")
     source_csv = {}
@@ -39,7 +39,7 @@ def ledger(name, source, target, cohort, registry):
     candidates_out.mkdir()
     rows, ranks = [], []
     for i, (entry, (record, original)) in enumerate(zip(items, cohort, strict=True), 1):
-        path = source / f"{i:03}.npz"
+        path = (native or source) / f"{i:03}.npz"
         need(entry["image_id"] == record.image_id and entry["file"] == path.name
              and evidence_ref(path) == {key: entry[key] for key in ("sha256", "bytes")},
              f"{name} {record.image_id}: sealed prediction differs")
@@ -64,27 +64,32 @@ def ledger(name, source, target, cohort, registry):
                      "official_gt": raw["gt"], **clean, **match})
         ranks.append(SimpleNamespace(scores=xy[order, 2], matched=assignments >= 0, gt=clean["gt"]))
     for path in source.iterdir():
-        if path.suffix in (".json", ".jsonl", ".csv"):
+        if path.suffix in (".json", ".jsonl", ".csv") and path.name not in (
+            "recomputed_per_image.csv", "source.json"
+        ):
             copyfile(path, target / path.name)
     table(target / "recomputed_per_image.csv", rows)
     write_json(target / "source.json", {"checkpoint": registry[name], "prediction_source": str(source),
-               "reused": name in REUSED, "index_sha256": file_sha(source / "predictions.jsonl")})
+               "reused": name in REUSED if reused is None else reused,
+               "index_sha256": file_sha(source / "predictions.jsonl")})
     return rows, ranks
 
 
-def measured(data, models, output):
+def measured(data, models, output, *, arms=ALL, contrasts=None):
+    effects = contrasts if contrasts is not None else {
+        f"{left}-{right}": {left: 1, right: -1} for left, right in CONTRASTS}
     metrics, changes = [], []
     for group in GROUPS:
         aligned = None
         draws = {}
-        for arm in ALL:
+        for arm in arms:
             rows, ranks = data[arm]
             selected = [i for i, row in enumerate(rows) if group in ("all", row["group"])]
             bucket = [rows[i] for i in selected]
             ids = [(row["image_id"], row["gt"], row["official_gt"], row["group"]) for row in bucket]
             if aligned is None:
                 aligned = ids
-            need(ids == aligned and len(ids) > 0, "six-way official cohort differs")
+            need(ids == aligned and len(ids) > 0, "paired official cohort differs")
             n = len(selected)
             samples = np.vstack((np.arange(n), np.random.default_rng(2000).integers(n, size=(2000, n))))
             pred = np.asarray([row["predicted"] for row in bucket])[samples]
@@ -102,14 +107,17 @@ def measured(data, models, output):
                 "nominal_dense_four_readout_flops_512": models[arm]["dense_four_readout"],
                 **values, "official_bias": float(raw[0].mean()), "cleaned_bias": float(clean[0].mean()),
                 **{k: sum(row[k] for row in bucket) for k in ("local_tp", "local_fp", "local_fn")}})
-        for left, right in CONTRASTS:
-            delta = draws[left] - draws[right]
+        for effect, weights in effects.items():
+            delta = sum(weight * draws[arm] for arm, weight in weights.items())
+            reference = next((draws[arm][0] for arm, weight in weights.items() if weight == -1), None)
+            if len(weights) != 2:
+                reference = None
             intervals = np.quantile(delta[1:], (.025, .975), axis=0)
             for i, metric in enumerate(METRICS):
-                changes.append({"group": group, "images": len(aligned), "contrast": f"{left}-{right}",
+                changes.append({"group": group, "images": len(aligned), "contrast": effect,
                                 "metric": metric, "estimate": float(delta[0, i]),
-                                "relative_percent": float(100 * delta[0, i] / draws[right][0, i])
-                                if draws[right][0, i] else None,
+                                "relative_percent": float(100 * delta[0, i] / reference[i])
+                                if reference is not None and reference[i] else None,
                                 "q025": float(intervals[0, i]), "q975": float(intervals[1, i]),
                                 "draws": 2000, "seed": 2000})
     table(output / "official_metrics.csv", metrics)
@@ -117,7 +125,7 @@ def measured(data, models, output):
     table(output / "internal_e40_e36_40.csv", [{"model": arm, "e40_mae": row["internal_e40"]["count"]["mae"],
         "e40_rmse": row["internal_e40"]["count"]["rmse"], "e40_local_nap": row["internal_e40"]["nap_local_v1"]["nap"],
         **{f"e36_40_{key}": value for key, value in row["internal_e36_40"].items()}}
-        for arm in ALL for row in (models[arm],)])
+        for arm in arms for row in (models[arm],)])
     return {row["model"]: row for row in metrics if row["group"] == "all"}
 
 

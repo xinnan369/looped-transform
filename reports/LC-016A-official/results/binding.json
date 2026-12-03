@@ -1,0 +1,12 @@
+{
+  "revision": "2ee59d89f4c2d90970437a524817812f2e8d5516",
+  "freeze_sha256": "8c6404ba86b2673b0156d3cb60e428aacabc3f010b201c03e65276632ee9c921",
+  "new_order": [
+    "B",
+    "C",
+    "D"
+  ],
+  "max_new_images": 948,
+  "downloads": 0,
+  "optimizer_updates": 0
+}

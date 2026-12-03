@@ -1,0 +1,160 @@
+{
+  "checkpoint": {
+    "path": "/home/xinnan/loopcrowd-lc016a.1uIiDr/results/D/last.pt",
+    "checkpoint_sha256": "eb89e33f6f3b5fb5d518ba20c062acf8b94ef927d03d9d6662ffd603312db428",
+    "run_manifest_sha256": "1f51d33d61135e0f54295b82687fd95e354b9e70294337dcb79deb1d12dc139a",
+    "config_sha256": "4bc9e62661ffea7d32bbb13ed72e2f72191a95ab8bb2d3ffaec63c3f4c6ad7de",
+    "model_state_sha256": "9711e5789fa054a3f6e013e808d9025d2f3a483ba10be826db3714b9797d1c82",
+    "initial_sha256": "67daefecd09a0cba7ca62a702c715d915cf7926a71460e1b2e4bfa87f68919f5",
+    "training_commit": "95d0424e351f0213eba09d0f5f42d40644c18842",
+    "internal_e40": {
+      "images": 40,
+      "count": {
+        "mae": 18.825,
+        "rmse": 23.617260637084904
+      },
+      "expected_heads": 4295,
+      "predicted_heads_on_labeled": 4922,
+      "signed_count_error": 627,
+      "nap_local_v1": {
+        "nap": 0.33755702650305885,
+        "ap_by_delta": {
+          "0.05": 0.050030903970677665,
+          "0.1": 0.18445705901283369,
+          "0.15": 0.28211184909757747,
+          "0.2": 0.34026276394428695,
+          "0.25": 0.3727365725472497,
+          "0.3": 0.39446292490470597,
+          "0.35": 0.4144508154180142,
+          "0.4": 0.4301666513774853,
+          "0.45": 0.44516831334942963,
+          "0.5": 0.4617224114083276
+        }
+      },
+      "local_tp": 3069,
+      "local_fp": 1853,
+      "local_fn": 1226,
+      "local_precision": 0.623527021535961,
+      "local_recall": 0.7145518044237485,
+      "nap_score_floor": 0.05,
+      "local_match_delta": 0.5,
+      "density_groups": {
+        "low": {
+          "images": 13,
+          "count": {
+            "mae": 10.461538461538462,
+            "rmse": 12.985198674467195
+          },
+          "expected_heads": 566,
+          "predicted_heads_on_labeled": 688,
+          "signed_count_error": 122,
+          "nap_local_v1": {
+            "nap": 0.43278701181246076,
+            "ap_by_delta": {
+              "0.05": 0.13947610462941123,
+              "0.1": 0.32127458803199127,
+              "0.15": 0.40947913137924136,
+              "0.2": 0.45858175147971414,
+              "0.25": 0.4754538052210614,
+              "0.3": 0.48261002743349773,
+              "0.35": 0.4897472515869194,
+              "0.4": 0.5033216089476604,
+              "0.45": 0.5097086298515914,
+              "0.5": 0.5382172195635202
+            }
+          },
+          "local_tp": 430,
+          "local_fp": 258,
+          "local_fn": 136,
+          "local_precision": 0.625,
+          "local_recall": 0.7597173144876325
+        },
+        "mid": {
+          "images": 16,
+          "count": {
+            "mae": 20.9375,
+            "rmse": 25.902461273014193
+          },
+          "expected_heads": 1511,
+          "predicted_heads_on_labeled": 1836,
+          "signed_count_error": 325,
+          "nap_local_v1": {
+            "nap": 0.3437833462184308,
+            "ap_by_delta": {
+              "0.05": 0.061673673998635166,
+              "0.1": 0.2134741188128861,
+              "0.15": 0.305183260818403,
+              "0.2": 0.3534057040884045,
+              "0.25": 0.37818842192710994,
+              "0.3": 0.39566879209669525,
+              "0.35": 0.4149670400809609,
+              "0.4": 0.4252303258009269,
+              "0.45": 0.4401454528062014,
+              "0.5": 0.449896671754085
+            }
+          },
+          "local_tp": 1144,
+          "local_fp": 692,
+          "local_fn": 367,
+          "local_precision": 0.6230936819172114,
+          "local_recall": 0.757114493712773
+        },
+        "high": {
+          "images": 11,
+          "count": {
+            "mae": 25.636363636363637,
+            "rmse": 29.207720025549907
+          },
+          "expected_heads": 2218,
+          "predicted_heads_on_labeled": 2398,
+          "signed_count_error": 180,
+          "nap_local_v1": {
+            "nap": 0.31783135463663614,
+            "ap_by_delta": {
+              "0.05": 0.026848105668503226,
+              "0.1": 0.1356899835371465,
+              "0.15": 0.2384273514351566,
+              "0.2": 0.30651731273924876,
+              "0.25": 0.3504741221492502,
+              "0.3": 0.379763758795423,
+              "0.35": 0.4046285342981482,
+              "0.4": 0.4265304401885078,
+              "0.45": 0.4453965030744469,
+              "0.5": 0.46403743448053036
+            }
+          },
+          "local_tp": 1495,
+          "local_fp": 903,
+          "local_fn": 723,
+          "local_precision": 0.6234361968306923,
+          "local_recall": 0.6740306582506763
+        }
+      },
+      "state_update": {
+        "state_rms": 0.7311583166879227,
+        "update_rms": 0.28251167138747263,
+        "relative_rms": 0.3863891922439226,
+        "nonfinite": 0
+      }
+    },
+    "parameters": 1598918,
+    "dense_final_only": 40395341824,
+    "dense_four_readout": 83995131904,
+    "checkpoint_bytes": 26394473,
+    "epoch": 40,
+    "ema_step": 7200,
+    "parameter_policy": "FP32 EMA with live BN buffers",
+    "internal_e36_40": {
+      "mae": 18.009999999999998,
+      "rmse": 22.738398883904193,
+      "local_nap": 0.3393523170076168
+    },
+    "development_index": {
+      "sha256": "4be6df7b4b79300d943a0e0643670198510a0e07b315083c6288baf6470adf26",
+      "bytes": 7569
+    }
+  },
+  "prediction_source": "/home/xinnan/loopcrowd-lc016a-official.E9yE79/results/D",
+  "reused": false,
+  "index_sha256": "20785d70bad0f93857bb0509dfdaa3872f04b0b71beabe87d48f939b911911b6"
+}
