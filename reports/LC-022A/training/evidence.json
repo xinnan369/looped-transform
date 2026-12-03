@@ -1,0 +1,73 @@
+{
+  "status": "COMPLETE",
+  "run": "/home/xinnan/loopcrowd-lc022a.PYpEcs",
+  "updates_archived": 12000,
+  "validation_sweeps": 0,
+  "official_forwards": 0,
+  "files": {
+    "B/checkpoint_index.json.gz": {
+      "sha256": "512dfb2ae4cb5e1191d51e40d8f341bd676d4b5985136c564b21acdc859f0acb",
+      "bytes": 1890
+    },
+    "B/history.json.gz": {
+      "sha256": "eac8af0b2aafd831066b75d5eb987e67ea44b678da81f4f8bedab307d62b1beb",
+      "bytes": 378680
+    },
+    "B/local_checkpoints.json": {
+      "sha256": "6a77b40035ae0dec05f0b2e4d7d55b4264eab0a930e9d897c4ed9940ecce607b",
+      "bytes": 127
+    },
+    "B/run_manifest.json.gz": {
+      "sha256": "07f0ecac516a147d77708d0c135cd438d0991c9caa20d7d4f6d89af5349a4c04",
+      "bytes": 1742
+    },
+    "U/checkpoint_index.json.gz": {
+      "sha256": "f4ae6d8d843f1fa8039b9dc6cf497c467e37bd78b19fda79bc7d72f04a84bacb",
+      "bytes": 1884
+    },
+    "U/history.json.gz": {
+      "sha256": "0496657f846daee376012bd43d324d1d5f8da9545d34620557305f4ef778c651",
+      "bytes": 294906
+    },
+    "U/local_checkpoints.json": {
+      "sha256": "3a596e8baaf5ef1930bac41f0cfe86dab6b631c4662f84241b5e3cd79cd5d606",
+      "bytes": 127
+    },
+    "U/run_manifest.json.gz": {
+      "sha256": "d6c9968be4cd19358cc8c8fa69ab0721b7939baedfd7625ee2f14e0989f6ab86",
+      "bytes": 1665
+    },
+    "binding.json": {
+      "sha256": "19b161370d0e383fc50306df307d36497e003a239366178441d3510f3b5da941",
+      "bytes": 409
+    },
+    "progress.json": {
+      "sha256": "a7f3769b48bdbb83b525a6a0bc90200c9337afe102b21f95512d1ae3a0d32a79",
+      "bytes": 115
+    },
+    "sealed.json": {
+      "sha256": "e088d4526b76db3e1f1dfd387b971b537957f9c42d34d03554a6f0833dc9f67f",
+      "bytes": 2169
+    },
+    "train.ended_at": {
+      "sha256": "d7fd8611f19ad2005cf62fe91e57941ba41f14d68d802abed7729f5eaa7eba45",
+      "bytes": 26
+    },
+    "train.exit": {
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    "train.log.gz": {
+      "sha256": "bf7a7f9c8bb48a81002d6ec9b649916a94d6c29100886cbf48fd38fa4da28578",
+      "bytes": 604464
+    },
+    "train.started_at": {
+      "sha256": "9e5ea3b4ee4b079422ba65a0fd0eccc57c276ab895646efc1794a88f2053e6c3",
+      "bytes": 26
+    },
+    "updates.csv": {
+      "sha256": "1dd761ff19f6ae9c919c5ab6f161dee4d0eb92af21db712a985e2be115765642",
+      "bytes": 1345908
+    }
+  }
+}
