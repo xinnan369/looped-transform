@@ -1,0 +1,8 @@
+{
+  "images": 316,
+  "sweep_wall_seconds_including_exports": 24.466481982999994,
+  "batch1_median_ms": 70.46686549999492,
+  "batch1_p95_ms": 82.84958375000073,
+  "peak_allocated_bytes": 196999680,
+  "peak_reserved_bytes": 358612992
+}
