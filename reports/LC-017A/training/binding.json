@@ -1,0 +1,13 @@
+{
+  "revision": "f90d7e8fe5448d0cd50f895561e67a9002117bea",
+  "freeze_sha256": "d9533feefc250c1fd31e0785d8d57b171606f56feae6aefde04d0ef1240f4609",
+  "order": [
+    "F",
+    "V"
+  ],
+  "optimizer_updates_max": 14400,
+  "official_test_used": false,
+  "downloads": 0,
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "free_bytes_at_start": 24436015104
+}
