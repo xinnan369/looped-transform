@@ -30,6 +30,7 @@ from .metrics import SCORE_THRESHOLDS, count_metrics, point_nap, score_threshold
 from .prs import PRS_LOSS_FIELDS, SORT_WEIGHT
 from .qp_lcu import QP_FIELDS, WEIGHT as QP_WEIGHT, build_scenes, qp_loss
 from .qpr import QPR_FIELDS, WEIGHT as QPR_WEIGHT, qpr_loss
+from .scale_diversity import scale_exposure
 from .scheduling import UpdateSchedule
 from .targets import DQS_AUXILIARY_WEIGHT, DQS_LOSS_FIELDS, dqs_quality_loss, point_loss
 
@@ -210,6 +211,7 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
     order = hashlib.sha256() if staged or config.get("audit_training") else None
     image_order = hashlib.sha256() if order is not None and "train_crop_size" in config else None
     augmentation_order = hashlib.sha256() if config.get("photometric") else None
+    scales = [] if config.get("scale_diversity") else None
     augmented = 0
     valid_pixels = 0
     heads = overflow = images_seen = valid_slots = skipped = 0
@@ -229,6 +231,8 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
             draws = target.pop("photometric_draw").numpy().astype("<i8", copy=False)
             augmentation_order.update(draws.tobytes())
             augmented += sum(map(photometric_enabled, draws))
+        if scales is not None:
+            scales.extend(target.pop("scale_metadata").numpy())
         images_seen += len(images)
         heads += int(target["heads"].sum())
         overflow += int(target["overflow"].sum())
@@ -278,6 +282,8 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
         staged_metrics.update(image_order_sha256=image_order.hexdigest(), valid_crop_pixels=valid_pixels)
     if augmentation_order is not None:
         staged_metrics.update(photometric_draw_sha256=augmentation_order.hexdigest(), photometric_applied=augmented)
+    if scales is not None:
+        staged_metrics.update(scale_exposure(scales))
     if norm_gradients is not None:
         staged_metrics["loop_norm_gradient_l2_mean"] = (norm_gradients / len(loader)).tolist()
     return {
@@ -400,11 +406,14 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         state = load_checkpoint(last_path, device)
         saved_config = DEFAULT_CONFIG | state["config"]
         compatible_fields = config.keys() if schedule.fixed else config.keys() - {"epochs"}
-        compatible_fields = compatible_fields - {"lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr", "photometric"}
+        compatible_fields = compatible_fields - {
+            "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr", "photometric", "scale_diversity",
+        }
         legacy_constant = "scheduler" not in state and not schedule.fixed
         if (
             any(saved_config.get(k) != config[k] for k in compatible_fields)
             or saved_config.get("photometric") != config.get("photometric")
+            or saved_config.get("scale_diversity") != config.get("scale_diversity")
             or saved_config.get("train_crop_size") != config.get("train_crop_size")
             or saved_config.get("loop_norm", False) != config.get("loop_norm", False)
             or saved_config.get("lcsr", False) != config.get("lcsr", False)

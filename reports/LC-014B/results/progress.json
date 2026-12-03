@@ -1,0 +1,14 @@
+{
+  "status": "completed",
+  "completed": [
+    {
+      "arm": "S",
+      "elapsed_seconds": 1118.795491908
+    },
+    {
+      "arm": "U",
+      "elapsed_seconds": 1042.4706119270002
+    }
+  ],
+  "elapsed_seconds": 2161.290721814
+}
