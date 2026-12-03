@@ -1,0 +1,4 @@
+all: paired official bootstrap complete
+low: paired official bootstrap complete
+mid: paired official bootstrap complete
+high: paired official bootstrap complete
