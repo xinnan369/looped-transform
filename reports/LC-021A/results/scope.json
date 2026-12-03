@@ -1,0 +1,12 @@
+{
+  "model_images": 1580,
+  "ordered_models": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "U"
+  ],
+  "gpu_seconds": 121.00448629199991,
+  "training_updates": 0
+}

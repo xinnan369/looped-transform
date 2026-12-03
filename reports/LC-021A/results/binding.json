@@ -1,0 +1,18 @@
+{
+  "commit": "367871703da4ca1f0e7779d80afcf49f7338cebd",
+  "freeze": {
+    "sha256": "7b2335b73f59b96bb9d55393d0f3e3b7bf72083a230eb7e5b8f059f629f2f728",
+    "bytes": 113724
+  },
+  "order": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "U"
+  ],
+  "max_model_images": 1580,
+  "training_updates": 0,
+  "downloads": 0,
+  "count_strict": 0.31
+}

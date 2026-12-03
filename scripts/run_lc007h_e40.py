@@ -54,7 +54,7 @@ def frozen_inputs(manifest, screen):
     return audit, records, tables
 
 
-def reconstruct(meta, config, data_sha, source_commit, screen):
+def reconstruct(meta, config, data_sha, source_commit, screen, *, require_validation=True):
     path = Path(meta["path"])
     require_file(path, meta["sha256"], meta["bytes"])
     payload = torch.load(path, map_location="cpu", weights_only=True)
@@ -80,7 +80,9 @@ def reconstruct(meta, config, data_sha, source_commit, screen):
     for name, value in model.named_buffers():
         if not torch.equal(value, live[name]):
             raise ValueError(f"live checkpoint buffer not preserved: {name}")
-    return model.eval(), payload["history"][-1]["ema_validation"]
+    if not require_validation and (not config.get("full_shb_train_only") or "ema_validation" in payload["history"][-1]):
+        raise ValueError("a no-validation checkpoint requires the explicit LC-021A train-only recipe")
+    return model.eval(), payload["history"][-1]["ema_validation"] if require_validation else None
 
 
 def e40_rows(rows, epoch, keys):
