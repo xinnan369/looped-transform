@@ -1,0 +1,45 @@
+{
+  "checkpoint": {
+    "checkpoint": {
+      "sha256": "5e033861bd3b7559fd1542d20e2b42c358a8b7c4175762aadb15b0e756e64842",
+      "bytes": 26852800
+    },
+    "epoch": 40,
+    "ema_step": 8000,
+    "checkpoint_path": "/home/xinnan/loopcrowd-lc021a.MkAWDu/training/C/last.pt",
+    "config_sha256": "68bed39ef778bfdc7fb4b2734686ff1004d9098fe7ba632a98178bebac5feb4d",
+    "model_state_sha256": "7993542c5b1fbd1fea7908b2ebc49573047573c4d46c7887b19cc74454c17d13",
+    "training_commit": "54e526ef9e3a2b1c44b1ed3b9ed4a93e53a84865",
+    "run_manifest": {
+      "sha256": "613d5052db6f275053e13f6713935ecd2b6de93351ebcd59aa53cfe182483a72",
+      "bytes": 3784
+    },
+    "history": {
+      "sha256": "e92a85bde6d935d00df7fb582be62c67a71b542a652fcfcf57b26b378ba6d992",
+      "bytes": 1636134
+    },
+    "parameters": 1638470,
+    "dense_final_only": 41144336384,
+    "dense_four_readout": 84744126464,
+    "dense_midpoint_final": 55677599744,
+    "peak_allocated_bytes": 1541392896,
+    "peak_reserved_bytes": 1891631104,
+    "synthetic": [
+      {
+        "precision": "fp32",
+        "tiles": 6,
+        "exact_point_parity": true,
+        "state_sha256": "7993542c5b1fbd1fea7908b2ebc49573047573c4d46c7887b19cc74454c17d13"
+      },
+      {
+        "precision": "bf16",
+        "tiles": 6,
+        "exact_point_parity": true,
+        "state_sha256": "7993542c5b1fbd1fea7908b2ebc49573047573c4d46c7887b19cc74454c17d13"
+      }
+    ]
+  },
+  "prediction_source": "/home/xinnan/loopcrowd-lc021a.MkAWDu/official/C/C",
+  "reused": false,
+  "index_sha256": "a34ff06bbf786d8888d330235c7185624343ea3539dce92a2b59e563ed4f305a"
+}

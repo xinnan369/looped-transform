@@ -1,0 +1,11 @@
+{
+  "commit": "367871703da4ca1f0e7779d80afcf49f7338cebd",
+  "torch": "2.2.2+cu121",
+  "cuda": "12.1",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "ordered_models": [
+    "A"
+  ],
+  "downloads": 0,
+  "training_updates": 0
+}
