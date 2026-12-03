@@ -7,6 +7,8 @@ import torch
 
 from loopcrowd.data import TrainingCrops
 from loopcrowd.experiment import make_model, read_config, state_sha
+from loopcrowd.grouped_validation import grouped_validation
+from loopcrowd.lcsr_diagnostic import SHBFactorialLedger
 from loopcrowd.manifest import Record
 from loopcrowd.qp_lcu import QP_FIELDS, qp_loss, selection
 from loopcrowd.training import fit, supervised_point_loss
@@ -105,3 +107,26 @@ def test_qpr_legacy_and_capture_guards(tmp_path):
     with pytest.raises(ValueError, match="fresh B, C or D"):
         fit(recipe("A"), tmp_path / "manifest", tmp_path / "output", torch.device("cpu"),
             capture_shb_factorial=True)
+
+
+@pytest.mark.parametrize("arm", ["B", "D"])
+def test_synthetic_native_capture_seals_against_reloaded_state(tmp_path, arm):
+    source = tmp_path / "img.png"
+    Image.new("RGB", (43, 41), (32, 123, 80)).save(source)
+    record = Record("train/1", "shanghaitech_b", "val", str(source), 43, 41, [[11., 13.]])
+    config = recipe(arm) | {"tile_size": 64, "tile_overlap": 16, "precision": "fp32"}
+    model = make_model(config, initialize=False).eval()
+    checkpoint = tmp_path / "last.pt"
+    torch.save(model.state_dict(), checkpoint)
+    restored = make_model(config, initialize=False).eval()
+    restored.load_state_dict(torch.load(checkpoint, weights_only=True, map_location="cpu"), strict=True)
+    assert state_sha(restored) == state_sha(model)
+    ledger = SHBFactorialLedger(tmp_path / "ledger", [record],
+                                {"git_commit": "fixture", "config_sha256": "fixture", "data": {"sha256": "fixture"}}, 7200)
+    metrics, _ = grouped_validation(restored, [record], tmp_path, config, torch.device("cpu"),
+                                    staged=True, boundaries=(100., 1000.), check=lambda: None,
+                                    shb_factorial_ledger=ledger)
+    ledger.seal(checkpoint, 40, 7200, ledger.validate())
+    seal = json.loads((ledger.directory / "progress.json").read_text())
+    assert seal["status"] == "complete" and seal["ordered_image_ids"] == [record.image_id]
+    assert metrics["final"]["expected_heads"] == 1
