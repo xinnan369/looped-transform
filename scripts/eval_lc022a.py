@@ -48,42 +48,44 @@ def verified_official(source, frozen):
     return cohort, assets
 
 
-def freeze_eval(source, run):
-    frozen = read(FREEZE)
+def freeze_eval(source, run, *, destination=DEST, issue=99):
+    train_freeze, eval_freeze = destination / "freeze.json", destination / "evaluation_freeze.json"
+    frozen = read(train_freeze)
     revision = check_binding(frozen, derived=DERIVED)
     training = read(run / "training/progress.json")
     remaining = BUDGET_SECONDS - training["gpu_budget_seconds_used"]
-    need(not EVAL_FREEZE.exists() and remaining > 0, "missing evaluation budget or existing freeze")
+    need(not eval_freeze.exists() and remaining > 0, "missing evaluation budget or existing freeze")
     _, assets = verified_official(source, frozen)
     models = {}
-    for arm, model, facts in trained_models(run, frozen, destination=DEST, arms=ARMS, train_images=299):
+    for arm, model, facts in trained_models(run, frozen, destination=destination, arms=ARMS, train_images=299):
         proof = [synthetic(model, frozen["plans"][arm]["config"], "U" if arm == "U" else "F", precision)
                  for precision in ("fp32", "bf16")]
         models[arm] = facts | {"synthetic": proof}
     need(list(models) == list(ARMS), "checkpoint registry is incomplete")
-    write_json(EVAL_FREEZE, {"issue": 99, "training_archive_commit": revision, "training_freeze": evidence_ref(FREEZE),
-        "training_evidence": evidence_ref(DEST / "training/evidence.json"), "source_manifest": evidence_ref(source),
+    write_json(eval_freeze, {"issue": issue, "training_archive_commit": revision, "training_freeze": evidence_ref(train_freeze),
+        "training_evidence": evidence_ref(destination / "training/evidence.json"), "source_manifest": evidence_ref(source),
         "derived_manifest": frozen["derived_manifest"], "models": models, "order": list(ARMS), "test_assets": assets,
         "raw_gt": 78970, "cleaned_gt": 78862, "oob": 108, "count_strict": CUTOFF, "raw_strict": .05,
         "density_tertiles": frozen["density_tertiles"], "tile": 512, "overlap": 128, "precision": "bf16",
         "remaining_gpu_seconds": remaining, "max_model_images": 364,
         "bootstrap": {"draws": 2000, "seed": 2000}, "no_internal_evaluation": True, "sha_official": "182 authorized official images"})
-    print("Both E40/6000 EMA checkpoints and 182 ordered test images frozen.", flush=True)
+    print(f"Both E{models['B']['epoch']}/{models['B']['ema_step']} EMA checkpoints and 182 ordered test images frozen.", flush=True)
 
 
-def evaluate(source, run):
-    training = read(FREEZE)
+def evaluate(source, run, *, destination=DEST):
+    train_freeze, eval_freeze = destination / "freeze.json", destination / "evaluation_freeze.json"
+    training = read(train_freeze)
     revision = check_binding(training, derived=DERIVED)
-    frozen = read(EVAL_FREEZE)
+    frozen = read(eval_freeze)
     git("merge-base", "--is-ancestor", frozen["training_archive_commit"], revision)
-    need(frozen["training_freeze"] == evidence_ref(FREEZE)
-         and frozen["training_evidence"] == evidence_ref(DEST / "training/evidence.json")
+    need(frozen["training_freeze"] == evidence_ref(train_freeze)
+         and frozen["training_evidence"] == evidence_ref(destination / "training/evidence.json")
          and frozen["order"] == list(ARMS) and frozen["max_model_images"] == 364
          and frozen["count_strict"] == CUTOFF, "official evaluation freeze differs")
     cohort, assets = verified_official(source, training)
     need(assets == frozen["test_assets"], "pre-evaluation official cohort changed")
     models = {}
-    for arm, model, facts in trained_models(run, training, destination=DEST, arms=ARMS, train_images=299):
+    for arm, model, facts in trained_models(run, training, destination=destination, arms=ARMS, train_images=299):
         need(all(frozen["models"][arm][k] == v for k, v in facts.items()), f"{arm}: evaluation checkpoint differs")
         models[arm] = model, training["plans"][arm]["config"]
     need(list(models) == list(ARMS), "evaluation cannot proceed without both bound models")
@@ -97,7 +99,7 @@ def evaluate(source, run):
 
     output = run / "official"
     output.mkdir()
-    write_json(output / "binding.json", {"commit": revision, "freeze": evidence_ref(EVAL_FREEZE), "order": list(ARMS),
+    write_json(output / "binding.json", {"commit": revision, "freeze": evidence_ref(eval_freeze), "order": list(ARMS),
         "max_model_images": 364, "training_updates": 0, "downloads": 0, "count_strict": CUTOFF})
     for arm, pair in models.items():
         check()

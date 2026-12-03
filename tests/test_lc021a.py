@@ -116,10 +116,12 @@ def test_timed_hqr_off_update_and_nonfinite_guard():
     assert ema.step == schedule.global_step == guard.updates == 1
 
 
-@pytest.mark.parametrize("dataset,images", [("shanghaitech_b", 400), ("shanghaitech_a", 299)])
-def test_train_only_path_never_evaluates_or_selects_best(tmp_path, monkeypatch, dataset, images):
+@pytest.mark.parametrize("dataset,images,batch_size,epochs,last_size", [
+    ("shanghaitech_b", 400, 2, 40, 2), ("shanghaitech_a", 299, 2, 40, 1), ("shanghaitech_a", 299, 8, 80, 3),
+])
+def test_train_only_path_never_evaluates_or_selects_best(tmp_path, monkeypatch, dataset, images, batch_size, epochs, last_size):
     import loopcrowd.training as trainer
-    config = configs()["U"] | {"pretrained": False}
+    config = configs()["U"] | {"pretrained": False, "batch_size": batch_size, "epochs": epochs}
     dummy = tmp_path / "manifest.jsonl"
     dummy.write_text("test fixture", encoding="utf-8")
     rows = [Record(f"train/{i}", dataset, "train", f"unused{i}", 8, 8, []) for i in range(images)]
@@ -127,10 +129,10 @@ def test_train_only_path_never_evaluates_or_selects_best(tmp_path, monkeypatch, 
     monkeypatch.setattr(trainer, "make_model", lambda *args, **kwargs: nn.Linear(1, 1))
     for method in ("grouped_validation", "evaluate", "evaluate_outputs"):
         monkeypatch.setattr(trainer, method, lambda *args, **kwargs: pytest.fail("accuracy evaluation called"))
-    batches = list(torch.utils.data.DataLoader(range(images), batch_size=2))
-    assert len(batches[-1]) == (1 if images == 299 else 2)
+    batches = list(torch.utils.data.DataLoader(range(images), batch_size=batch_size))
+    assert len(batches[-1]) == last_size and sum(map(len, batches)) == images
     steps = len(batches)
-    updates = 40 * steps
+    updates = epochs * steps
     sample = (.0002,) * steps
 
     def epoch(*args, ema, guard, loop_counts, **kwargs):
@@ -141,7 +143,7 @@ def test_train_only_path_never_evaluates_or_selects_best(tmp_path, monkeypatch, 
                 "learning_rates": list(sample), "amp_skipped_updates": 0}
 
     monkeypatch.setattr(trainer, "_epoch", epoch)
-    expected = {"manifest_sha256": file_sha(dummy), "trajectory": [("crop", json_digest(list(sample)))] * 40,
+    expected = {"manifest_sha256": file_sha(dummy), "trajectory": [("crop", json_digest(list(sample)))] * epochs,
                 "density_tertiles": [84., 181.]}
     output = tmp_path / "out"
     options = {"guard": Guard(updates), "expected": expected, "train_only": True, "train_only_dataset": dataset}
@@ -209,7 +211,7 @@ def test_old_guard_and_partial_official_refusal(tmp_path, monkeypatch):
     for name in ("binding.json", "sealed.json", "progress.json"):
         write_json(tmp_path / "training" / name, {})
     monkeypatch.setattr(evaluation, "DEST", destination)
-    with pytest.raises(ValueError, match="published E40"):
+    with pytest.raises(ValueError, match="published endpoint"):
         next(trained_models(tmp_path, {}))
-    with pytest.raises(ValueError, match="published E40"):
+    with pytest.raises(ValueError, match="published endpoint"):
         next(trained_models(tmp_path, {}, destination=destination, arms=("B", "U"), train_images=299))

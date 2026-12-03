@@ -20,6 +20,7 @@ from loopcrowd.experiment import file_sha, make_model, seed_all, state_sha, writ
 from loopcrowd.lcsr_diagnostic import evidence_ref
 from loopcrowd.manifest import read_manifest, write_manifest
 from loopcrowd.model import pretrained_path
+from loopcrowd.scheduling import UpdateSchedule
 from loopcrowd.training import FULL_SHB_UPDATE_FIELDS, fit
 from scripts.archive_lc014a import save_gzip, table
 from scripts.prepare_lc007i import exposure
@@ -192,14 +193,14 @@ def check_binding(frozen, *, derived=DERIVED):
     return revision
 
 
-def check_headroom(*, allow_self=False):
+def check_headroom(*, allow_self=False, min_gib=8):
     rows = subprocess.check_output(["/usr/lib/wsl/lib/nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader"],
                                    text=True).splitlines()
     active = {r.strip() for r in rows if r.strip()}
     if allow_self:
         active.discard(str(os.getpid()))
     need(not active and torch.cuda.device_count() == 1 and torch.cuda.is_bf16_supported()
-         and "3090" in torch.cuda.get_device_name(0) and torch.cuda.mem_get_info()[0] >= 8 * 2**30,
+         and "3090" in torch.cuda.get_device_name(0) and torch.cuda.mem_get_info()[0] >= min_gib * 2**30,
          f"RTX3090 idle BF16/headroom gate failed, other compute PIDs {sorted(active)}")
     return torch.cuda.mem_get_info()[0]
 
@@ -211,29 +212,32 @@ class DeadlineGuard(Guard):
 
     def check(self, operation=None):
         super().check(operation)
-        need(perf_counter() < self.deadline, "LC-021A reached its three-hour GPU deadline")
+        need(perf_counter() < self.deadline, "reached the shared three-hour GPU deadline")
 
 
 def seal_checkpoint(folder, frozen, arm, revision, *, train_images=400):
-    batch_updates = (train_images + 1) // 2
-    updates = 40 * batch_updates
+    plan = frozen["plans"][arm]
+    config = plan["config"]
+    batch, epochs = config["batch_size"], config["epochs"]
+    batch_updates = (train_images + batch - 1) // batch
+    updates = epochs * batch_updates
+    warmup = UpdateSchedule(None, config, updates).warmup_updates
     manifest_path = folder / "run_manifest.json"
     history_path = folder / "history.json"
     native = read(manifest_path)
     history = read(history_path)
     index = read(folder / "checkpoint_index.json")
-    plan = frozen["plans"][arm]
     reference = evidence_ref(folder / "last.pt")
     need((native["execution"], native["completed_epochs"], native["global_step"], native["validation_sweeps"],
           native["official_forwards"], native["warmup_updates"], native["updates_per_epoch"], native["best_epoch"])
-         == ("completed", 40, updates, 0, 0, 2 * batch_updates, batch_updates, 0)
+         == ("completed", epochs, updates, 0, 0, warmup, batch_updates, 0)
          and native["train_only"] is True and native["data"]["validation_images"] == 0
          and native["data"]["training_images"] == train_images
          and native["data"]["sha256"] == frozen["derived_manifest"]["sha256"]
          and native["config"] == plan["config"] and native["config_sha256"] == plan["config_sha256"]
          and native["initial_state_sha256"] == plan["initial_sha256"]
          and native["git_commit"] == revision and native["checkpoints"]["last.pt"]["sha256"] == reference["sha256"]
-         and len(history) == len(index) == 40 and not (folder / "best.pt").exists() and not (folder / "images").exists(),
+         and len(history) == len(index) == epochs and not (folder / "best.pt").exists() and not (folder / "images").exists(),
          f"{arm}: incomplete or mismatched train-only checkpoint")
     for e, (item, expected, ledger) in enumerate(zip(history, frozen["train_exposure"], index, strict=True), 1):
         samples = np.asarray(item["full_shb_updates"])
@@ -251,7 +255,7 @@ def seal_checkpoint(folder, frozen, arm, revision, *, train_images=400):
                  and ("hqr_rank_loss" in time["per_depth"]["4"]) == (arm in ("A", "B")),
                  f"{arm}: K4 or HQR diagnostics differ")
     need(index[-1]["sha256"] == reference["sha256"], f"{arm}: checkpoint index digest differs")
-    endpoint = {"epoch": 40, "ema_step": updates}
+    endpoint = {"epoch": epochs, "ema_step": updates}
     model, _ = reconstruct({"path": str(folder / "last.pt"), "config_sha256": plan["config_sha256"], **reference, **endpoint},
                            plan["config"], frozen["derived_manifest"]["sha256"], revision, endpoint, require_validation=False)
     need(all(torch.isfinite(v).all() for v in model.buffers()), f"{arm}: nonfinite live buffers")
@@ -280,14 +284,19 @@ def train(run):
 
 
 def run_arms(run, frozen, revision, *, derived=DERIVED, arms=ARMS, train_images=400,
-             dataset="shanghaitech_b"):
-    updates = 40 * ((train_images + 1) // 2)
-    headroom = check_headroom()
+             dataset="shanghaitech_b", min_gib=8, freeze_path=None):
+    config = frozen["plans"][arms[0]]["config"]
+    batch, epochs = config["batch_size"], config["epochs"]
+    updates = epochs * ((train_images + batch - 1) // batch)
+    need(all((frozen["plans"][arm]["config"]["batch_size"], frozen["plans"][arm]["config"]["epochs"]) ==
+             (batch, epochs) for arm in arms), "train-only arm horizons differ")
+    headroom = check_headroom(min_gib=min_gib)
     budget = perf_counter()
     deadline = budget + BUDGET_SECONDS
     output = run / "training"
     output.mkdir()
-    write_json(output / "binding.json", {"commit": revision, "freeze": evidence_ref(derived.parent / "freeze.json"), "order": list(arms),
+    freeze_path = freeze_path or derived.parent / "freeze.json"
+    write_json(output / "binding.json", {"commit": revision, "freeze": evidence_ref(freeze_path), "order": list(arms),
         "initial_free_bytes": headroom, "gpu": torch.cuda.get_device_name(0), "max_updates": len(arms) * updates,
         "validation_sweeps": 0, "official_forwards": 0, "downloads": 0, "budget_seconds": BUDGET_SECONDS})
     sealed = {}
@@ -295,7 +304,7 @@ def run_arms(run, frozen, revision, *, derived=DERIVED, arms=ARMS, train_images=
         guard = DeadlineGuard(deadline, updates=updates)
         guard.check()
         torch.cuda.empty_cache()
-        headroom = check_headroom(allow_self=True)
+        headroom = check_headroom(allow_self=True, min_gib=min_gib)
         plan = frozen["plans"][arm]
         expected = {"manifest_sha256": frozen["derived_manifest"]["sha256"], "initial_sha256": plan["initial_sha256"],
             "density_tertiles": frozen["density_tertiles"],
@@ -303,7 +312,7 @@ def run_arms(run, frozen, revision, *, derived=DERIVED, arms=ARMS, train_images=
             "crop_exposure": [{k: row[k] for k in EXPOSURE if k != "crop_order_sha256"} for row in frozen["train_exposure"]]}
         begin = perf_counter()
         write_json(output / "progress.json", {"arm": arm, "completed": list(sealed), "status": "running"})
-        print(f"{derived.parent.name} {arm} started, {train_images} training images and {updates:,} updates", flush=True)
+        print(f"{freeze_path.parent.name} {arm} started, {train_images} training images and {updates:,} updates", flush=True)
         result = fit(plan["config"], derived, output / arm, torch.device("cuda:0"), guard=guard, expected=expected,
                      train_only=True, train_only_dataset=dataset, loop_schedule=[4] * updates if arm != "U" else None)
         guard.check()
@@ -317,10 +326,10 @@ def run_arms(run, frozen, revision, *, derived=DERIVED, arms=ARMS, train_images=
     write_json(output / "progress.json", {"status": "completed", "completed": list(sealed), "gpu_budget_seconds_used": used})
 
 
-def archive(run, *, destination=DEST, arms=ARMS, train_images=400):
+def archive(run, *, destination=DEST, arms=ARMS, train_images=400, batch_size=2, epochs=40):
     folder = run / "training"
     target = destination / "training"
-    steps = (train_images + 1) // 2
+    steps = (train_images + batch_size - 1) // batch_size
     target.mkdir()
     for name in ("train.exit", "train.started_at", "train.ended_at"):
         copyfile(run / name, target / name)
@@ -352,11 +361,10 @@ def archive(run, *, destination=DEST, arms=ARMS, train_images=400):
     if success:
         sealed = read(folder / "sealed.json")
         status = read(folder / "progress.json")
-        need(len(rows) == len(arms) * 40 * steps and list(sealed) == list(arms)
+        need(len(rows) == len(arms) * epochs * steps and list(sealed) == list(arms)
              and read(folder / "progress.json")["status"] == "completed", "cannot publish incomplete training")
         lines = [f"# {destination.name} · Train-only execution", "",
-            f"**COMPLETE**. Both registered endpoints completed at E40 EMA step {40 * steps} with zero validation sweeps."
-            if len(arms) == 2 else f"**COMPLETE**. All {len(arms)} endpoints completed at E40 EMA step {40 * steps} with zero validation sweeps.",
+            f"**COMPLETE**. All {len(arms)} endpoints completed at E{epochs} EMA step {epochs * steps} with zero validation sweeps.",
             "", f"Training used {status['gpu_budget_seconds_used']:.1f} seconds of the shared 10,800 second GPU cap.",
             "", "| Arm | Updates | Checkpoint SHA-256 | Peak reserved bytes |", "|---|---:|---|---:|"]
         for arm, info in sealed.items():
