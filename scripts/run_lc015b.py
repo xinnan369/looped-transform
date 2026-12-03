@@ -29,7 +29,7 @@ WEIGHT = "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec"
 FRESH_VIEWS = ("M0", "M1", "M2", "M3")
 ALL = (*FRESH_VIEWS, "M4", "U")
 E40 = {"epoch": 40, "ema_step": 7200}
-REUSED = {"M4": "QP-LCU", "U": "Unshared"}
+REUSED = {"M4": "QP-LCU", "U": "U768"}
 REUSE_ROOT = Path("/home/xinnan/loopcrowd-lc012a-official.TY6LTU/results")
 ARCHIVED_REUSE = Path("reports/LC-012A/official_test")
 EXPOSURE = ("crop_order_sha256", "image_order_sha256", "valid_crop_pixels", "sampled_gt",
@@ -109,6 +109,10 @@ def verify_reuse(cohort):
     need(execution["commit"] == "b6d7dce22ed4088d853a0992595df1f28bd6d263"
          and evidence_ref(REUSE_ROOT / "execution.json") == evidence_ref(ARCHIVED_REUSE / "execution.json"),
          "LC-012A execution evidence differs")
+    prior_freeze = REUSE_ROOT / "cpu_preflight.json"
+    need(evidence_ref(prior_freeze) == evidence_ref(ARCHIVED_REUSE / "cpu_preflight.json"),
+         "LC-012A pretrained checkpoint registry differs")
+    prior_models = read(prior_freeze)
     result = {}
     for name, label in REUSED.items():
         local = REUSE_ROOT / label
@@ -121,7 +125,9 @@ def verify_reuse(cohort):
             need(entry["image_id"] == record.image_id and entry["file"] == f"{i:03}.npz"
                  and evidence_ref(local / entry["file"]) == {k: entry[k] for k in ("sha256", "bytes")},
                  f"{label}: sealed prediction differs for {record.image_id}")
-        result[name] = {"path": str(local), "index_sha256": file_sha(path), "images": len(entries)}
+        need(prior_models[label]["checkpoint_sha256"] == HISTORICAL[name][2], f"{label}: sealed checkpoint differs")
+        result[name] = {"path": str(local), "index_sha256": file_sha(path), "images": len(entries),
+                        "ema_model_state_sha256": prior_models[label]["ema_model_state_sha256"]}
     return result
 
 
@@ -185,6 +191,9 @@ def cpu(manifest, destination, commit):
         historical["M0"] = facts | fixture_metrics(model, config) | {"internal_e36_40": observed_trajectory(existing[0], expected)}
     cohort = test_records(manifest)
     image_hashes = {record.image_id: file_sha(Path(record.image_path)) for record, _ in cohort}
+    reused = verify_reuse(cohort)
+    need(all(reused[name]["ema_model_state_sha256"] == historical[name]["model_state_sha256"] for name in REUSED),
+         "historical EMA model differs from the source of the sealed predictions")
     write_json(destination, {"implementation_commit": commit, "torch": torch.__version__,
                "manifest_sha256": MANIFEST, "pretrained_sha256": WEIGHT, "historical": historical,
                "historical_shared_initialization": initial, "m0_config": m0_config,
@@ -192,7 +201,7 @@ def cpu(manifest, destination, commit):
                "m0_compute": fixture_metrics(m0.eval(), m0_config), "m0_train_required": not bool(existing),
                "m0_local_scan_excluded": excluded, "trajectory": expected, "test_image_sha256": image_hashes,
                "official_test_order": [record.image_id for record, _ in cohort],
-               "reused": verify_reuse(cohort), "max_new_test_images": 1264})
+               "reused": reused, "max_new_test_images": 1264})
 
 
 def execute(manifest, frozen, output, revision):
