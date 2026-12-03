@@ -1,0 +1,183 @@
+{
+  "checkpoint": {
+    "path": "/home/xinnan/loopcrowd-lc017a.P5mmKD/training/V/last.pt",
+    "checkpoint_sha256": "1803ad04a32ce8651374614e25e2b494562b10ac5b331d2f74c194256662e680",
+    "run_manifest_sha256": "87efa38fa103df2f85784dc090b52239d4b86c7beb38d2c338be11bb2f0f8309",
+    "config_sha256": "1580dfdfa3b1088daaa1b8cc25ca3a874b7095c04f198e9561c0091a01ad5d37",
+    "model_state_sha256": "e0a8985c8704cf6d794159535380918ceec4b326bb29cd32fdfe1850b98cacea",
+    "initial_sha256": "45833b1e16bc61485cd47c1f7de2f9530b03655c609edcac09dbab9ec5006696",
+    "training_commit": "f90d7e8fe5448d0cd50f895561e67a9002117bea",
+    "internal_e40": {
+      "images": 40,
+      "count": {
+        "mae": 17.5,
+        "rmse": 23.426480742954116
+      },
+      "expected_heads": 4295,
+      "predicted_heads_on_labeled": 4847,
+      "signed_count_error": 552,
+      "nap_local_v1": {
+        "nap": 0.34536276507132657,
+        "ap_by_delta": {
+          "0.05": 0.05545652539228969,
+          "0.1": 0.19518585844364378,
+          "0.15": 0.2959015327970226,
+          "0.2": 0.34997469685065274,
+          "0.25": 0.38318934200699384,
+          "0.3": 0.4043291729963257,
+          "0.35": 0.41986520488817014,
+          "0.4": 0.4331734526883127,
+          "0.45": 0.4491551746276328,
+          "0.5": 0.4673966900222217
+        }
+      },
+      "local_tp": 3072,
+      "local_fp": 1775,
+      "local_fn": 1223,
+      "local_precision": 0.6337940994429544,
+      "local_recall": 0.7152502910360885,
+      "nap_score_floor": 0.05,
+      "local_match_delta": 0.5,
+      "density_groups": {
+        "low": {
+          "images": 13,
+          "count": {
+            "mae": 9.692307692307692,
+            "rmse": 13.026600005078366
+          },
+          "expected_heads": 566,
+          "predicted_heads_on_labeled": 660,
+          "signed_count_error": 94,
+          "nap_local_v1": {
+            "nap": 0.42801082188710654,
+            "ap_by_delta": {
+              "0.05": 0.1479841577450021,
+              "0.1": 0.3256678345587717,
+              "0.15": 0.41205110222499364,
+              "0.2": 0.4488387726984177,
+              "0.25": 0.4695878244595052,
+              "0.3": 0.476988266713461,
+              "0.35": 0.48083025546200886,
+              "0.4": 0.48997784074510264,
+              "0.45": 0.5023059918257395,
+              "0.5": 0.5258761724380632
+            }
+          },
+          "local_tp": 430,
+          "local_fp": 230,
+          "local_fn": 136,
+          "local_precision": 0.6515151515151515,
+          "local_recall": 0.7597173144876325
+        },
+        "mid": {
+          "images": 16,
+          "count": {
+            "mae": 18.8125,
+            "rmse": 24.081891537003482
+          },
+          "expected_heads": 1511,
+          "predicted_heads_on_labeled": 1786,
+          "signed_count_error": 275,
+          "nap_local_v1": {
+            "nap": 0.35189543798467654,
+            "ap_by_delta": {
+              "0.05": 0.06497624625276514,
+              "0.1": 0.23025113096575797,
+              "0.15": 0.3242164388093583,
+              "0.2": 0.36705359872913756,
+              "0.25": 0.39068410371792395,
+              "0.3": 0.406833448868838,
+              "0.35": 0.41788690053466704,
+              "0.4": 0.4277097394369527,
+              "0.45": 0.43986420382532126,
+              "0.5": 0.4494785687060435
+            }
+          },
+          "local_tp": 1138,
+          "local_fp": 648,
+          "local_fn": 373,
+          "local_precision": 0.6371780515117581,
+          "local_recall": 0.7531436135009927
+        },
+        "high": {
+          "images": 11,
+          "count": {
+            "mae": 24.818181818181817,
+            "rmse": 30.84713041022543
+          },
+          "expected_heads": 2218,
+          "predicted_heads_on_labeled": 2401,
+          "signed_count_error": 183,
+          "nap_local_v1": {
+            "nap": 0.32661527566933074,
+            "ap_by_delta": {
+              "0.05": 0.032135114871072824,
+              "0.1": 0.1413985313943563,
+              "0.15": 0.24918273899281473,
+              "0.2": 0.3162571237595649,
+              "0.25": 0.36053812400046986,
+              "0.3": 0.39086361115286383,
+              "0.35": 0.41402007594861756,
+              "0.4": 0.43194322409905767,
+              "0.45": 0.4531303133985822,
+              "0.5": 0.476683899075908
+            }
+          },
+          "local_tp": 1504,
+          "local_fp": 897,
+          "local_fn": 714,
+          "local_precision": 0.626405664306539,
+          "local_recall": 0.6780883678990082
+        }
+      },
+      "state_update": {
+        "state_rms": 0.6437767891070477,
+        "update_rms": 0.18864563628859068,
+        "relative_rms": 0.2930295709328883,
+        "nonfinite": 0
+      }
+    },
+    "internal_e36_40": {
+      "mae": 16.24,
+      "rmse": 21.72701405058565,
+      "local_nap": 0.34586476408562306
+    },
+    "parameters": 1639258,
+    "checkpoint": {
+      "sha256": "1803ad04a32ce8651374614e25e2b494562b10ac5b331d2f74c194256662e680",
+      "bytes": 27144014
+    },
+    "epochs": 40,
+    "ema_step": 7200,
+    "actual_training_block_calls": 24294,
+    "e40": {
+      "mae": 17.5,
+      "rmse": 23.426480742954116,
+      "local_nap": 0.34536276507132657
+    },
+    "depth": 3,
+    "all_stage_readout_count": 3,
+    "dense_final_only": 51491082240,
+    "dense_four_readout": 66036928512,
+    "forward_costs": {
+      "final_only": {
+        "dense_flops": 51491082240,
+        "gate_adds": 1728,
+        "gate_multiplies": 7077888
+      },
+      "midpoint_final": {
+        "dense_flops": 51503665152,
+        "gate_adds": 1728,
+        "gate_multiplies": 7077888
+      },
+      "all_stage_readouts": {
+        "dense_flops": 66036928512,
+        "gate_adds": 1728,
+        "gate_multiplies": 7077888
+      }
+    }
+  },
+  "prediction_source": "/home/xinnan/loopcrowd-lc017a.P5mmKD/official/V3",
+  "reused": false,
+  "index_sha256": "9155747964f8b35fe3b79d3e7f4ab4d6ac3f178c1c483f2fc7d36186fa0f5ec9"
+}
