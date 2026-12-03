@@ -75,9 +75,10 @@ def ledger(name, source, target, cohort, registry, *, native=None, reused=None):
     return rows, ranks
 
 
-def measured(data, models, output, *, arms=ALL, contrasts=None):
+def measured(data, models, output, *, arms=ALL, contrasts=None, write_internal=True, all_readout_column=False):
     effects = contrasts if contrasts is not None else {
         f"{left}-{right}": {left: 1, right: -1} for left, right in CONTRASTS}
+    readout_key = "nominal_dense_all_readout_flops_512" if all_readout_column else "nominal_dense_four_readout_flops_512"
     metrics, changes = [], []
     for group in GROUPS:
         aligned = None
@@ -104,7 +105,7 @@ def measured(data, models, output, *, arms=ALL, contrasts=None):
             metrics.append({"model": arm, "group": group, "images": n, "official_gt": sum(row["official_gt"] for row in bucket),
                 "cleaned_gt": sum(row["gt"] for row in bucket), "parameters": models[arm]["parameters"],
                 "nominal_dense_final_only_flops_512": models[arm]["dense_final_only"],
-                "nominal_dense_four_readout_flops_512": models[arm]["dense_four_readout"],
+                readout_key: models[arm]["dense_four_readout"],
                 **values, "official_bias": float(raw[0].mean()), "cleaned_bias": float(clean[0].mean()),
                 **{k: sum(row[k] for row in bucket) for k in ("local_tp", "local_fp", "local_fn")}})
         for effect, weights in effects.items():
@@ -122,10 +123,11 @@ def measured(data, models, output, *, arms=ALL, contrasts=None):
                                 "draws": 2000, "seed": 2000})
     table(output / "official_metrics.csv", metrics)
     table(output / "paired_bootstrap.csv", changes)
-    table(output / "internal_e40_e36_40.csv", [{"model": arm, "e40_mae": row["internal_e40"]["count"]["mae"],
-        "e40_rmse": row["internal_e40"]["count"]["rmse"], "e40_local_nap": row["internal_e40"]["nap_local_v1"]["nap"],
-        **{f"e36_40_{key}": value for key, value in row["internal_e36_40"].items()}}
-        for arm in arms for row in (models[arm],)])
+    if write_internal:
+        table(output / "internal_e40_e36_40.csv", [{"model": arm, "e40_mae": row["internal_e40"]["count"]["mae"],
+            "e40_rmse": row["internal_e40"]["count"]["rmse"], "e40_local_nap": row["internal_e40"]["nap_local_v1"]["nap"],
+            **{f"e36_40_{key}": value for key, value in row["internal_e36_40"].items()}}
+            for arm in arms for row in (models[arm],)])
     return {row["model"]: row for row in metrics if row["group"] == "all"}
 
 

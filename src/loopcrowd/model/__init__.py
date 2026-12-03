@@ -11,6 +11,7 @@ from torch.nn import functional as F
 from torch.utils.checkpoint import checkpoint
 from torchvision.models import ResNet18_Weights, resnet18
 
+from .continuous_time import BRANCHES, DEPTHS, TimeGates, time_norms
 from .refinement import REFINEMENT_MODES, FinalScoreRefiner, refine_update, refinement_gain
 
 
@@ -137,6 +138,7 @@ class LoopCrowd(nn.Module):
         self, variant, slots=2, pretrained=False, density=False,
         loop_embedding=False, gradient_checkpointing=False, freeze_backbone_bn=False, depth_screen=False,
         refinement=None, loop_norm=False, lcsr=False, dqs=False, lcpr=False, hqr=False, qp_lcu=False,
+        continuous_time=False,
     ):
         super().__init__()
         self.loops, self.shared = VARIANTS[variant]
@@ -162,6 +164,10 @@ class LoopCrowd(nn.Module):
             raise ValueError("LCPR requires the original two-slot loop-normalized depth screen")
         if type(hqr) is not bool or (hqr and (not loop_norm or lcsr or dqs or lcpr or slots != 2)):
             raise ValueError("HQR requires the original two-slot loop-normalized depth screen")
+        if type(continuous_time) is not bool or (continuous_time and not (
+            variant == "shifted_shared_4" and hqr and qp_lcu
+        )):
+            raise ValueError("continuous time requires the original shifted HQR + QP-LCU architecture")
         self.shifted = variant.startswith("shifted_")
         self.slots = slots
         if type(slots) is not int or slots < 1:
@@ -221,6 +227,7 @@ class LoopCrowd(nn.Module):
                 self.coordinate_update = nn.Conv2d(196, 4, 1)
             nn.init.zeros_(self.coordinate_update.weight)
             nn.init.zeros_(self.coordinate_update.bias)
+        self.time_gates = TimeGates() if continuous_time else None
         if self.freeze_backbone_bn:
             self.train()
 
@@ -256,20 +263,24 @@ class LoopCrowd(nn.Module):
         """Decode the first and second fixed-window calls with the same point head."""
         return self(images, return_stages=True)
 
-    def depth_readout_stages(self, diagnostic=False):
-        midpoint, final = self.loops // 2 - 1, self.loops - 1
+    def depth_readout_stages(self, diagnostic=False, *, loop_count=None):
+        calls = self.loops if loop_count is None else loop_count
+        if type(calls) is not int or calls not in (DEPTHS if self.time_gates is not None else (self.loops,)):
+            raise ValueError("unsupported depth readout count")
+        midpoint, final = calls // 2 - 1, calls - 1
         if not diagnostic:
             return {midpoint: "early", final: "final"}
         names = {midpoint: "early", final: "final"}
-        return {index: names.get(index, f"stage{index + 1}") for index in range(self.loops)}
+        return {index: names.get(index, f"stage{index + 1}") for index in range(calls)}
 
     def forward_depth_stages(self, images, *, diagnostic=False, state_trace=None, channel_trace=None, point_valid=None,
                              refinement_trace=None, score_trace=None, quality=False, native_geometry=False, hqr_stats=False,
-                             qpr_teacher=False):
+                             qpr_teacher=False, loop_count=None):
         """Read the midpoint and final state, or every state in one diagnostic forward."""
-        stages = self.depth_readout_stages(diagnostic)
+        stages = self.depth_readout_stages(diagnostic, loop_count=loop_count)
         return self(images, depth_stages=stages, state_trace=state_trace, channel_trace=channel_trace,
                     point_valid=point_valid, refinement_trace=refinement_trace, score_trace=score_trace,
+                    **({"loop_count": loop_count} if loop_count is not None else {}),
                     **({"quality": True} if quality else {}),
                     **({"native_geometry": True} if native_geometry else {}), **({"hqr_stats": True} if hqr_stats else {}),
                     **({"qpr_teacher": True} if qpr_teacher else {}))
@@ -292,6 +303,7 @@ class LoopCrowd(nn.Module):
                 depth_stages=None, state_trace=None, point_valid=None, refinement_trace=None, score_trace=None,
                 quality=False, native_geometry=False, hqr_stats=False, qpr_teacher=False):
         calls = self.loops if loop_count is None else loop_count
+        timed = self.time_gates is not None
         if type(calls) is not int or not 0 <= calls <= self.loops:
             raise ValueError("loop_count must be an integer inside the model's fixed depth")
         if self.loops == 8 and calls != 8:
@@ -300,41 +312,52 @@ class LoopCrowd(nn.Module):
             raise ValueError("channel-gated variants require both fixed loop calls")
         if return_stages and (self.loops != 2 or calls != 2 or (not self.shared and self.shifted)):
             raise ValueError("stage predictions require both calls of a supported two-call model")
-        if depth_stages is not None and (not self.depth_screen or calls != self.loops or return_stages):
+        if depth_stages is not None and (not self.depth_screen or (not timed and calls != self.loops) or return_stages):
             raise ValueError("depth readouts require all calls of a supported fixed-window model")
         if self.refinement is not None and calls != 4:
             raise ValueError("confidence refinement requires all four calls")
-        if self.loop_norms is not None and calls != 4:
+        if timed and calls not in DEPTHS:
+            raise ValueError("continuous time supports K=2, 3 or 4")
+        if self.loop_norms is not None and calls != 4 and not timed:
             raise ValueError("loop_norm requires all four calls")
         refine_final = self.score_refiner is not None and (depth_stages is None or 3 in depth_stages)
         if score_trace is not None and not refine_final:
             raise ValueError("score_trace requires an LCSR final readout")
         if quality and (self.quality_head is None or (depth_stages is not None and self.loops - 1 not in depth_stages)):
             raise ValueError("quality requires a DQS final readout")
-        if native_geometry and (self.coordinate_update is None or depth_stages != self.depth_readout_stages(True)):
+        if native_geometry and (self.coordinate_update is None or depth_stages != self.depth_readout_stages(
+            True, loop_count=calls if timed else None
+        )):
             raise ValueError("native geometry requires a four-stage coordinate diagnostic")
         if hqr_stats and not self.hqr:
             raise ValueError("HQR residual statistics require the HQR head")
-        if qpr_teacher and (not self.training or not self.hqr or depth_stages != self.depth_readout_stages()):
+        if qpr_teacher and (timed or not self.training or not self.hqr or depth_stages != self.depth_readout_stages()):
             raise ValueError("QPR teacher requires the HQR midpoint/final training path")
         readouts = {}
         coordinate_state = None
         p2 = self.p2(images)
         tokens = self.project(self.p3(p2)).permute(0, 2, 3, 1)
         gains = self.loop_gains()
+        timed_scales = self.time_gates(calls) if timed else None
+        anchors = self.loop_norm_layers() if timed else None
+        midpoint, final_call = calls // 2 - 1, calls - 1
         for index in range(calls):
             block = self.blocks[0 if self.shared else index]
             if self.embedding is not None:
                 tokens = tokens + self.embedding
             shift = block.window_size // 2 if self.shifted and index % 2 else 0
             block_args = {}
-            if self.loop_norms is not None and index:
+            if timed:
+                block_args["norms"] = time_norms(anchors, index, calls)
+                scales = timed_scales[index]
+                block_args["channel_scales"] = scales[:2]
+            elif self.loop_norms is not None and index:
                 block_args["norms"] = self.loop_norms[index - 1]
             if gains is not None:
                 block_args["gains"] = gains[index]
             if trace is not None:
                 block_args["trace"] = partial(trace, index)
-            if self.channel_gate_deltas is not None or state_trace is not None or self.refinement is not None:
+            if timed or self.channel_gate_deltas is not None or state_trace is not None or self.refinement is not None:
                 before = tokens
             if self.channel_gate_deltas is not None:
                 scales = 1 + self.channel_gate_deltas[index]
@@ -343,7 +366,11 @@ class LoopCrowd(nn.Module):
                 tokens = checkpoint(block, tokens, shift, use_reentrant=False, **block_args)
             else:
                 tokens = block(tokens, shift, **block_args)
-            if self.channel_gate_deltas is not None:
+            if timed:
+                tokens = tokens * scales[2].to(dtype=tokens.dtype)
+                if channel_trace is not None:
+                    channel_trace(index, before, tokens, dict(zip(BRANCHES, scales, strict=True)))
+            elif self.channel_gate_deltas is not None:
                 if len(self.channel_gate_names) == 3:
                     tokens = tokens * scales[2].to(dtype=tokens.dtype)
                 if channel_trace is not None:
@@ -357,10 +384,10 @@ class LoopCrowd(nn.Module):
             selected = depth_stages is not None and index in depth_stages
             if qpr_teacher and index == 2:
                 readouts["qpr_teacher"] = self._detached_points(p2, tokens)
-            if self.hqr and (index == 1 or index == 3):
+            if self.hqr and index in (midpoint, final_call):
                 features = self._decode_features(p2, tokens)
                 native = self.point_offsets(features)
-                if index == 1:
+                if index == midpoint:
                     coordinate_state = native.float().sigmoid()
                     if selected:
                         readouts[depth_stages[index]] = dict(logits=self.point_logits(features),

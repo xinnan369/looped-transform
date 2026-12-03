@@ -143,11 +143,12 @@ def evaluate(output, manifest, commit):
     evaluate_models(output, manifest, commit, models, cohort)
 
 
-def evaluate_models(output, manifest, commit, models, cohort):
+def evaluate_models(output, manifest, commit, models, cohort, *, loop_counts=None):
     device = torch.device("cuda:0")
     write_json(output / "execution.json", {"commit": commit, "torch": torch.__version__,
                                            "cuda": torch.version.cuda, "gpu": torch.cuda.get_device_name(device),
-                                           "ordered_models": list(models), "downloads": 0, "training_updates": 0})
+                                           "ordered_models": list(models), "downloads": 0, "training_updates": 0,
+                                           **({"loop_counts": loop_counts} if loop_counts is not None else {})})
     for name, (model, config) in models.items():
         directory = output / name
         directory.mkdir()
@@ -163,7 +164,8 @@ def evaluate_models(output, manifest, commit, models, cohort):
                 with load_rgb(record, manifest.parent) as image:
                     require(image.size == (record.image_width, record.image_height),
                             f"{record.image_id}: native dimensions differ")
-                    candidates = predict_image(model, image, config, device, require_finite=True, export_identity=True)
+                    options = {"loop_count": loop_counts[name]} if loop_counts is not None else {}
+                    candidates = predict_image(model, image, config, device, require_finite=True, export_identity=True, **options)
                 counted = candidates.count_candidates()
                 counted = counted[counted[:, 2] > config["count_threshold"]]
                 torch.cuda.synchronize(device)
