@@ -1,0 +1,36 @@
+{
+  "model_images": 120,
+  "tiles": 720,
+  "seconds": 32.30412269499999,
+  "completed": [
+    {
+      "model": "F",
+      "images": 40,
+      "tiles": 240,
+      "seconds": 11.828016125999966,
+      "peak_allocated_bytes": 201507328,
+      "peak_reserved_bytes": 310378496,
+      "historical_e40_match": true
+    },
+    {
+      "model": "A",
+      "images": 40,
+      "tiles": 240,
+      "seconds": 10.310658406000016,
+      "peak_allocated_bytes": 199500800,
+      "peak_reserved_bytes": 310378496,
+      "historical_e40_match": true
+    },
+    {
+      "model": "U",
+      "images": 40,
+      "tiles": 240,
+      "seconds": 9.179807847999996,
+      "peak_allocated_bytes": 195869184,
+      "peak_reserved_bytes": 316669952,
+      "historical_e40_match": true
+    }
+  ],
+  "optimizer_updates": 0,
+  "official_images": 0
+}

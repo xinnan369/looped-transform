@@ -1,0 +1,9 @@
+{
+  "model": "F",
+  "images": 40,
+  "tiles": 240,
+  "seconds": 11.828016125999966,
+  "peak_allocated_bytes": 201507328,
+  "peak_reserved_bytes": 310378496,
+  "historical_e40_match": true
+}
