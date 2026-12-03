@@ -1,0 +1,59 @@
+{
+  "issue": 99,
+  "status": "BLOCKED",
+  "source_manifest": {
+    "sha256": "e026bb299a54f28b85c245e707f952361684b5bb0db9e50f031679950f641316",
+    "bytes": 9896828
+  },
+  "rejection_log": {
+    "sha256": "528b5fb6847bf0ef2f80e60f69eac8a35495d773b6c2969270d967b67f38041a",
+    "bytes": 81527
+  },
+  "coordinate_base": 0,
+  "totals": {
+    "train": {
+      "images": 300,
+      "original_gt": 162707,
+      "cleaned_gt": 162413,
+      "oob": 294
+    },
+    "test": {
+      "images": 182,
+      "original_gt": 78970,
+      "cleaned_gt": 78862,
+      "oob": 108
+    }
+  },
+  "content_collisions": [
+    {
+      "image_sha256": "ce975ec8c254e18687c2a4485a6bd19e3b18e797cc94ce03883732a3ae5fe4ca",
+      "byte_identical": true,
+      "cross_requested_split": true,
+      "records": [
+        {
+          "id": "train/IMG_121",
+          "previous_split": "val",
+          "requested_split": "train",
+          "path": "/home/xinnan/loopcrowd-lc002/data/part_A_final/train_data/images/IMG_121.jpg",
+          "bytes": 69796,
+          "annotation_sha256": "3fd00a6353f22e76a36a082e43db3f36f453627e45c82fff052e60960c15a48b",
+          "original_heads": 156,
+          "cleaned_heads": 156
+        },
+        {
+          "id": "test/IMG_98",
+          "previous_split": "test",
+          "requested_split": "test",
+          "path": "/home/xinnan/loopcrowd-lc002/data/part_A_final/test_data/images/IMG_98.jpg",
+          "bytes": 69796,
+          "annotation_sha256": "1c4e4cc39dc0aef6c75cabb96056fe2d2178095549bcf83df006a524f5b5b4f6",
+          "original_heads": 153,
+          "cleaned_heads": 153
+        }
+      ]
+    }
+  ],
+  "gpu_started": false,
+  "official_model_forwards": 0,
+  "downloads": 0
+}
