@@ -373,7 +373,7 @@ def _phase(guard, name):
 def fit(config, manifest, output, device, resume=False, stop_after=None, *, guard=None, expected=None,
         capture_lcsr=False, capture_qacs=False, capture_dqs=False, capture_lcpr=False, capture_hqr=False,
         capture_paired=False, capture_sha_development=False, capture_shb_ablation=False,
-        capture_shb_factorial=False, loop_schedule=None, train_only=False):
+        capture_shb_factorial=False, loop_schedule=None, train_only=False, train_only_dataset="shanghaitech_b"):
     if capture_shb_factorial and (any((capture_lcsr, capture_qacs, capture_dqs, capture_lcpr, capture_hqr, capture_paired,
                                       capture_sha_development, capture_shb_ablation))
                                   or resume or stop_after is not None or not config.get("qp_lcu")
@@ -404,6 +404,10 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                            or not (config.get("qpr") or config["variant"] == "shifted_unshared_4")):
         raise ValueError("paired capture requires the fresh LC-009G batch-8 recipe")
     config = DEFAULT_CONFIG | config
+    full_sizes = {"shanghaitech_a": 299, "shanghaitech_b": 400}
+    if train_only and train_only_dataset not in full_sizes:
+        raise ValueError("unknown train-only dataset")
+    full_size = full_sizes[train_only_dataset] if train_only else None
     if type(train_only) is not bool or train_only != full_shb_mode(config) or (train_only and (
         resume or stop_after is not None or expected is None or guard is None
         or expected.get("manifest_sha256") != file_sha(manifest)
@@ -414,12 +418,17 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
            != (42, 2, 40, .99, 768, 0, True)
     )):
         raise ValueError("LC-021A requires a frozen fresh train-only run")
+    if train_only and train_only_dataset == "shanghaitech_a" and (
+        config["variant"] not in ("shared_4", "shifted_unshared_4")
+        or (config["variant"] == "shared_4" and config.get("hqr") is not True)
+    ):
+        raise ValueError("SHA train-only requires frozen F4-B or U")
     timed = continuous_time_mode(config)
     if timed != (loop_schedule is not None) or (timed and (
         resume or stop_after is not None or guard is None
         or any((capture_lcsr, capture_qacs, capture_dqs, capture_lcpr, capture_hqr, capture_paired,
                 capture_sha_development, capture_shb_ablation, capture_shb_factorial))
-        or len(loop_schedule) != (8000 if train_only else 7200)
+        or len(loop_schedule) != ((full_size + 1) // 2 * 40 if train_only else 7200)
         or any(type(k) is not int or k not in ((4,) if train_only else DEPTHS) for k in loop_schedule)
         or (config["seed"], config["batch_size"], config["epochs"], config.get("ema_decay"), config.get("train_crop_size"))
            != (42, 2, 40, .99, 768)
@@ -449,8 +458,8 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
     records = read_manifest(manifest, splits=("train", "val"))
     train = [record for record in records if record.split == "train"]
     val = [record for record in records if record.split == "val"]
-    if train_only and (len(train) != 400 or val or any(r.dataset != "shanghaitech_b" for r in train)):
-        raise ValueError("LC-021A requires exactly 400 SHB training records and no validation")
+    if train_only and (len(train) != full_size or val or any(r.dataset != train_only_dataset for r in train)):
+        raise ValueError(f"train-only requires exactly {full_size} {train_only_dataset} records and no validation")
     if not train_only and (not train or not val or len({record.dataset for record in train + val}) != 1):
         raise ValueError("fit requires one dataset with nonempty train and validation splits")
     if capture_sha_development and (len(train), len(val), train[0].dataset) != (270, 30, "shanghaitech_a"):

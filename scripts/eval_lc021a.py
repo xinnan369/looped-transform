@@ -43,19 +43,21 @@ def verified_official(source, frozen):
     return cohort, assets
 
 
-def trained_models(run, frozen):
+def trained_models(run, frozen, *, destination=None, arms=ARMS, train_images=400):
+    destination = DEST if destination is None else destination
     output = run / "training"
-    archive = read(DEST / "training/evidence.json")
+    archive = read(destination / "training/evidence.json")
     bound = read(output / "binding.json")
     sealed = read(output / "sealed.json")
     progress = read(output / "progress.json")
     need((run / "train.exit").read_text().strip() == "0" and archive["status"] == "COMPLETE" and archive["run"] == str(run)
-         and archive["updates_archived"] == 40000 and list(sealed) == list(ARMS)
-         and bound["freeze"] == evidence_ref(FREEZE) and progress["status"] == "completed"
+         and archive["updates_archived"] == frozen.get("max_updates", len(arms) * 40 * ((train_images + 1) // 2))
+         and list(sealed) == list(arms)
+         and bound["freeze"] == evidence_ref(destination / "freeze.json") and progress["status"] == "completed"
          and archive["files"]["sealed.json"] == evidence_ref(output / "sealed.json") ==
-         evidence_ref(DEST / "training/sealed.json"), "official evaluation requires all five published E40 seals")
-    for arm in ARMS:
-        model, facts = seal_checkpoint(output / arm, frozen, arm, bound["commit"])
+         evidence_ref(destination / "training/sealed.json"), "official evaluation requires all published E40 seals")
+    for arm in arms:
+        model, facts = seal_checkpoint(output / arm, frozen, arm, bound["commit"], train_images=train_images)
         need(all(sealed[arm][key] == value for key, value in facts.items()), f"{arm}: archived E40 seal differs")
         yield arm, model, facts
 
@@ -145,7 +147,7 @@ def subtypes(target, data, cohort):
             sse = int(np.square(err).sum())
             groups.append({"arm": arm, "group": group, "images": len(err), "mse": sse / len(err),
                 "bias": float(err.mean()), "bias_sq": float(err.mean()**2), "error_variance": float(err.var()),
-                "mse_contribution_to_all_316": sse / 316, "sse": sse,
+                f"mse_contribution_to_all_{len(cohort)}": sse / len(cohort), "sse": sse,
                 **{k: sum(row[k] for row in selected) for k in ("tp", "fp", "fn", *FP_TYPES)}})
     table(target / "official_fp_per_image.csv", per_image)
     table(target / "official_density_decomposition.csv", groups)

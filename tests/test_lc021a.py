@@ -116,40 +116,46 @@ def test_timed_hqr_off_update_and_nonfinite_guard():
     assert ema.step == schedule.global_step == guard.updates == 1
 
 
-def test_train_only_path_never_evaluates_or_selects_best(tmp_path, monkeypatch):
+@pytest.mark.parametrize("dataset,images", [("shanghaitech_b", 400), ("shanghaitech_a", 299)])
+def test_train_only_path_never_evaluates_or_selects_best(tmp_path, monkeypatch, dataset, images):
     import loopcrowd.training as trainer
     config = configs()["U"] | {"pretrained": False}
     dummy = tmp_path / "manifest.jsonl"
     dummy.write_text("test fixture", encoding="utf-8")
-    rows = [Record(f"train/{i}", "shanghaitech_b", "train", f"unused{i}", 8, 8, []) for i in range(400)]
+    rows = [Record(f"train/{i}", dataset, "train", f"unused{i}", 8, 8, []) for i in range(images)]
     monkeypatch.setattr(trainer, "read_manifest", lambda *args, **kwargs: rows)
     monkeypatch.setattr(trainer, "make_model", lambda *args, **kwargs: nn.Linear(1, 1))
     for method in ("grouped_validation", "evaluate", "evaluate_outputs"):
         monkeypatch.setattr(trainer, method, lambda *args, **kwargs: pytest.fail("accuracy evaluation called"))
-    sample = (.0002,) * 200
+    batches = list(torch.utils.data.DataLoader(range(images), batch_size=2))
+    assert len(batches[-1]) == (1 if images == 299 else 2)
+    steps = len(batches)
+    updates = 40 * steps
+    sample = (.0002,) * steps
 
     def epoch(*args, ema, guard, loop_counts, **kwargs):
         schedule = args[-1]
-        schedule.global_step += 200
-        ema.step += 200
-        return {"optimizer_updates": 200, "global_step": schedule.global_step, "crop_order_sha256": "crop",
+        schedule.global_step += steps
+        ema.step += steps
+        return {"optimizer_updates": steps, "global_step": schedule.global_step, "crop_order_sha256": "crop",
                 "learning_rates": list(sample), "amp_skipped_updates": 0}
 
     monkeypatch.setattr(trainer, "_epoch", epoch)
     expected = {"manifest_sha256": file_sha(dummy), "trajectory": [("crop", json_digest(list(sample)))] * 40,
                 "density_tertiles": [84., 181.]}
     output = tmp_path / "out"
-    info = fit(config, dummy, output, torch.device("cpu"), guard=Guard(8000), expected=expected, train_only=True)
-    assert info["global_step"] == 8000 and info["validation_sweeps"] == 0 and info["best_epoch"] == 0
-    assert info["data"]["validation_images"] == 0 and info["data"]["training_images"] == 400
+    options = {"guard": Guard(updates), "expected": expected, "train_only": True, "train_only_dataset": dataset}
+    info = fit(config, dummy, output, torch.device("cpu"), **options)
+    assert info["global_step"] == updates and info["validation_sweeps"] == 0 and info["best_epoch"] == 0
+    assert info["data"]["validation_images"] == 0 and info["data"]["training_images"] == images
     assert not (output / "images").exists() and not (output / "best.pt").exists()
-    assert all(row["ema_step"] == i * 200 and "validation" not in row
+    assert all(row["ema_step"] == i * steps and "validation" not in row
                for i, row in enumerate(json.loads((output / "history.json").read_text()), 1))
     with pytest.raises(ValueError, match="frozen fresh train-only"):
-        fit(config, dummy, output, torch.device("cpu"), resume=True, guard=Guard(8000), expected=expected, train_only=True)
-    rows.append(Record("val/leak", "shanghaitech_b", "val", "unused-extra", 8, 8, []))
+        fit(config, dummy, output, torch.device("cpu"), resume=True, **options)
+    rows.append(Record("val/leak", dataset, "val", "unused-extra", 8, 8, []))
     with pytest.raises(ValueError, match="no validation"):
-        fit(config, dummy, tmp_path / "leak", torch.device("cpu"), guard=Guard(8000), expected=expected, train_only=True)
+        fit(config, dummy, tmp_path / "leak", torch.device("cpu"), **options)
 
 
 def test_full_manifest_split_conversion_and_path_leakage():
@@ -203,5 +209,7 @@ def test_old_guard_and_partial_official_refusal(tmp_path, monkeypatch):
     for name in ("binding.json", "sealed.json", "progress.json"):
         write_json(tmp_path / "training" / name, {})
     monkeypatch.setattr(evaluation, "DEST", destination)
-    with pytest.raises(ValueError, match="five published E40"):
+    with pytest.raises(ValueError, match="published E40"):
         next(trained_models(tmp_path, {}))
+    with pytest.raises(ValueError, match="published E40"):
+        next(trained_models(tmp_path, {}, destination=destination, arms=("B", "U"), train_images=299))
