@@ -112,7 +112,7 @@ def costs(model, control):
 def preflight(manifest, tests):
     revision = git("rev-parse", "HEAD")
     git("merge-base", "--is-ancestor", BASE, revision)
-    need(not git("status", "--porcelain"), "preflight requires a clean checkout")
+    need(not FREEZE.exists() and not git("status", "--porcelain"), "preflight requires a clean checkout and a new freeze")
     config, f, val, weight_source = verify_reference(manifest, compute_exposure=True)
     seed_all(42)
     control = make_model(f["config"], initialize=True).eval()
@@ -133,6 +133,7 @@ def preflight(manifest, tests):
     need(counts[ARM] - counts["F4"] == counts["W4"] == 444096, "W4 parameter count differs")
     synthetic_dtype = [synthetic(hybrid, config, "F", precision) for precision in ("fp32", "bf16")]
     need(state_sha(hybrid) == init, "synthetic gate modified initialization")
+    need(not FREEZE.exists(), "evaluation branch already has a training freeze")
     write_json(FREEZE, {"issue": 93, "reviewed_base": BASE, "implementation_commit": revision, "torch": torch.__version__,
         "config": config, "config_sha256": json_digest(config), "asset_binding": ASSET_REF, "cached_r18": evidence_ref(pretrained_path()),
         "cached_r18_source": weight_source, "manifest_sha256": MANIFEST, "tests": evidence_ref(tests), "synthetic": synthetic_dtype,
