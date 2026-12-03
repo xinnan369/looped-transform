@@ -144,7 +144,8 @@ def evaluate(output, manifest, commit):
 
 
 def evaluate_models(output, manifest, commit, models, cohort, *, loop_counts=None, check=None,
-                    density_boundaries=(82.65177408854167, 180.98619249131943)):
+                    density_boundaries=(82.65177408854167, 180.98619249131943),
+                    expected_images=316, expected_gt=(39208, 39121)):
     device = torch.device("cuda:0")
     write_json(output / "execution.json", {"commit": commit, "torch": torch.__version__,
                                            "cuda": torch.version.cuda, "gpu": torch.cuda.get_device_name(device),
@@ -194,9 +195,9 @@ def evaluate_models(output, manifest, commit, models, cohort, *, loop_counts=Non
                 clean.append(reference | image_metrics(record.points, *dimensions, predictions=counted[:, :2]))
                 raw.append(reference | image_metrics(original, *dimensions, predictions=counted[:, :2],
                                                        allow_ungriddable_gt=True))
-        for policy, rows, gt in (("official", raw, 39208), ("cleaned", clean, 39121)):
+        for policy, rows, gt in zip(("official", "cleaned"), (raw, clean), expected_gt, strict=True):
             results = summarize(rows)
-            require(results["gt_total"] == gt and results["images"] == 316, f"{name}: incomplete or wrong cohort")
+            require(results["gt_total"] == gt and results["images"] == expected_images, f"{name}: incomplete or wrong cohort")
             with (directory / f"{policy}_per_image.csv").open("x", newline="", encoding="utf-8") as stream:
                 writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
                 writer.writeheader()
@@ -204,13 +205,13 @@ def evaluate_models(output, manifest, commit, models, cohort, *, loop_counts=Non
             write_json(directory / f"{policy}_metrics.json", {"overall": results, "groups": {
                 group: summarize([row for row in rows if row["density_group"] == group])
                 for group in ("low", "mid", "high") if any(row["density_group"] == group for row in rows)}})
-        write_json(directory / "resources.json", {"images": 316, "sweep_wall_seconds_including_exports": time.perf_counter() - started,
+        write_json(directory / "resources.json", {"images": len(cohort), "sweep_wall_seconds_including_exports": time.perf_counter() - started,
                                                   "batch1_median_ms": float(np.median(latencies)),
                                                   "batch1_p95_ms": float(np.quantile(latencies, .95)),
                                                   "peak_allocated_bytes": torch.cuda.max_memory_allocated(device),
                                                   "peak_reserved_bytes": torch.cuda.max_memory_reserved(device)})
         model.cpu()
-        print(f"{name}: 316 official SHB images archived", flush=True)
+        print(f"{name}: {len(cohort)} official {cohort[0][0].dataset} images archived", flush=True)
 
 
 def main():

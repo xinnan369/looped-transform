@@ -27,9 +27,9 @@ GROUPS = ("all", "low", "mid", "high")
 CONTRASTS = tuple(zip(ALL[1:5], ALL[:4], strict=True)) + tuple((arm, "U") for arm in ALL[:5])
 
 
-def ledger(name, source, target, cohort, registry, *, native=None, reused=None, count_cutoff=.30):
+def ledger(name, source, target, cohort, registry, *, native=None, reused=None, count_cutoff=.30, expected_images=316):
     items = [json.loads(line) for line in (source / "predictions.jsonl").read_text().splitlines()]
-    need(len(items) == len(cohort) == 316, f"{name}: incomplete official ledger")
+    need(len(items) == len(cohort) == expected_images, f"{name}: incomplete official ledger")
     source_csv = {}
     for policy in ("official", "cleaned"):
         with (source / f"{policy}_per_image.csv").open(newline="") as stream:
