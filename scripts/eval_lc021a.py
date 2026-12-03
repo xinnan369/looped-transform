@@ -55,10 +55,10 @@ def trained_models(run, frozen, *, destination=None, arms=ARMS, train_images=400
          and list(sealed) == list(arms)
          and bound["freeze"] == evidence_ref(destination / "freeze.json") and progress["status"] == "completed"
          and archive["files"]["sealed.json"] == evidence_ref(output / "sealed.json") ==
-         evidence_ref(destination / "training/sealed.json"), "official evaluation requires all published E40 seals")
+         evidence_ref(destination / "training/sealed.json"), "official evaluation requires all published endpoint seals")
     for arm in arms:
         model, facts = seal_checkpoint(output / arm, frozen, arm, bound["commit"], train_images=train_images)
-        need(all(sealed[arm][key] == value for key, value in facts.items()), f"{arm}: archived E40 seal differs")
+        need(all(sealed[arm][key] == value for key, value in facts.items()), f"{arm}: archived endpoint seal differs")
         yield arm, model, facts
 
 

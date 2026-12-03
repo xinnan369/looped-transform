@@ -34,16 +34,18 @@ def ledger(name, source, target, cohort, registry, *, native=None, reused=None, 
     for policy in ("official", "cleaned"):
         with (source / f"{policy}_per_image.csv").open(newline="") as stream:
             source_csv[policy] = list(csv.DictReader(stream))
-    target.mkdir()
-    candidates_out = target / "native"
-    candidates_out.mkdir()
+    if target is not None:
+        target.mkdir()
+        candidates_out = target / "native"
+        candidates_out.mkdir()
     rows, ranks = [], []
     for i, (entry, (record, original)) in enumerate(zip(items, cohort, strict=True), 1):
         path = (native or source) / f"{i:03}.npz"
         need(entry["image_id"] == record.image_id and entry["file"] == path.name
              and evidence_ref(path) == {key: entry[key] for key in ("sha256", "bytes")},
              f"{name} {record.image_id}: sealed prediction differs")
-        copyfile(path, candidates_out / path.name)
+        if target is not None:
+            copyfile(path, candidates_out / path.name)
         with np.load(path, allow_pickle=False) as saved:
             xy, own = (saved[key] for key in ("final_xy_score", "final_owned"))
             need(np.array_equal(saved["cleaned_gt"], record.points) and np.array_equal(saved["original_gt"], original)
@@ -63,22 +65,25 @@ def ledger(name, source, target, cohort, registry, *, native=None, reused=None, 
         rows.append({"image_id": record.image_id, "group": source_csv["cleaned"][i - 1]["density_group"],
                      "official_gt": raw["gt"], **clean, **match})
         ranks.append(SimpleNamespace(scores=xy[order, 2], matched=assignments >= 0, gt=clean["gt"]))
-    for path in source.iterdir():
-        if path.suffix in (".json", ".jsonl", ".csv") and path.name not in (
-            "recomputed_per_image.csv", "source.json"
-        ):
-            copyfile(path, target / path.name)
-    table(target / "recomputed_per_image.csv", rows)
-    write_json(target / "source.json", {"checkpoint": registry[name], "prediction_source": str(source),
-               "reused": name in REUSED if reused is None else reused,
-               "index_sha256": file_sha(source / "predictions.jsonl")})
+    if target is not None:
+        for path in source.iterdir():
+            if path.suffix in (".json", ".jsonl", ".csv") and path.name not in (
+                "recomputed_per_image.csv", "source.json"
+            ):
+                copyfile(path, target / path.name)
+        table(target / "recomputed_per_image.csv", rows)
+        write_json(target / "source.json", {"checkpoint": registry[name], "prediction_source": str(source),
+                   "reused": name in REUSED if reused is None else reused,
+                   "index_sha256": file_sha(source / "predictions.jsonl")})
     return rows, ranks
 
 
-def measured(data, models, output, *, arms=ALL, contrasts=None, write_internal=True, all_readout_column=False):
+def measured(data, models, output, *, arms=ALL, contrasts=None, write_internal=True, all_readout_column=False,
+             count_details=False):
     effects = contrasts if contrasts is not None else {
         f"{left}-{right}": {left: 1, right: -1} for left, right in CONTRASTS}
     readout_key = "nominal_dense_all_readout_flops_512" if all_readout_column else "nominal_dense_four_readout_flops_512"
+    metric_names = METRICS + (("official_bias",) if count_details else ())
     metrics, changes = [], []
     for group in GROUPS:
         aligned = None
@@ -100,13 +105,18 @@ def measured(data, models, output, *, arms=ALL, contrasts=None, write_internal=T
             draws[arm] = np.column_stack((np.abs(raw).mean(axis=1), np.sqrt((raw**2).mean(axis=1)),
                 np.abs(clean).mean(axis=1), np.sqrt((clean**2).mean(axis=1)),
                 *[np.asarray([row[f"game{i}"] for row in bucket])[samples].mean(axis=1) for i in range(4)], ap))
+            if count_details:
+                draws[arm] = np.column_stack((draws[arm], raw.mean(axis=1)))
             need(draws[arm][0, 2] == draws[arm][0, 4], "GAME(0) and MAE differ")
-            values = {key: float(value) for key, value in zip(METRICS, draws[arm][0], strict=True)}
+            values = {key: float(value) for key, value in zip(metric_names, draws[arm][0], strict=True)}
             metrics.append({"model": arm, "group": group, "images": n, "official_gt": sum(row["official_gt"] for row in bucket),
                 "cleaned_gt": sum(row["gt"] for row in bucket), "parameters": models[arm]["parameters"],
                 "nominal_dense_final_only_flops_512": models[arm]["dense_final_only"],
                 readout_key: models[arm]["dense_four_readout"],
                 **values, "official_bias": float(raw[0].mean()), "cleaned_bias": float(clean[0].mean()),
+                **({"official_mse": float((raw[0]**2).mean()), "predicted_heads": int(pred[0].sum()),
+                    "undercount_images": int((raw[0] < 0).sum()), "overcount_images": int((raw[0] > 0).sum()),
+                    "exact_count_images": int((raw[0] == 0).sum())} if count_details else {}),
                 **{k: sum(row[k] for row in bucket) for k in ("local_tp", "local_fp", "local_fn")}})
         for effect, weights in effects.items():
             delta = sum(weight * draws[arm] for arm, weight in weights.items())
@@ -114,7 +124,7 @@ def measured(data, models, output, *, arms=ALL, contrasts=None, write_internal=T
             if len(weights) != 2:
                 reference = None
             intervals = np.quantile(delta[1:], (.025, .975), axis=0)
-            for i, metric in enumerate(METRICS):
+            for i, metric in enumerate(metric_names):
                 changes.append({"group": group, "images": len(aligned), "contrast": effect,
                                 "metric": metric, "estimate": float(delta[0, i]),
                                 "relative_percent": float(100 * delta[0, i] / reference[i])

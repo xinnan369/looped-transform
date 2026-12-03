@@ -408,14 +408,19 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
     if train_only and train_only_dataset not in full_sizes:
         raise ValueError("unknown train-only dataset")
     full_size = full_sizes[train_only_dataset] if train_only else None
+    batch_size, epochs = config["batch_size"], config["epochs"]
+    full_train_recipe = (batch_size, epochs) == (2, 40) or (
+        train_only_dataset == "shanghaitech_a" and (batch_size, epochs) == (8, 80)
+    )
     if type(train_only) is not bool or train_only != full_shb_mode(config) or (train_only and (
         resume or stop_after is not None or expected is None or guard is None
         or expected.get("manifest_sha256") != file_sha(manifest)
         or any((capture_lcsr, capture_qacs, capture_dqs, capture_lcpr, capture_hqr, capture_paired,
                 capture_sha_development, capture_shb_ablation, capture_shb_factorial))
-        or (config["seed"], config["batch_size"], config["epochs"], config.get("ema_decay"),
+        or not full_train_recipe
+        or (config["seed"], config.get("ema_decay"),
             config.get("train_crop_size"), config["patience"], config["fixed_training_horizon"])
-           != (42, 2, 40, .99, 768, 0, True)
+           != (42, .99, 768, 0, True)
     )):
         raise ValueError("LC-021A requires a frozen fresh train-only run")
     if train_only and train_only_dataset == "shanghaitech_a" and (
@@ -428,10 +433,10 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         resume or stop_after is not None or guard is None
         or any((capture_lcsr, capture_qacs, capture_dqs, capture_lcpr, capture_hqr, capture_paired,
                 capture_sha_development, capture_shb_ablation, capture_shb_factorial))
-        or len(loop_schedule) != ((full_size + 1) // 2 * 40 if train_only else 7200)
+        or len(loop_schedule) != (((full_size + batch_size - 1) // batch_size) * epochs if train_only else 7200)
         or any(type(k) is not int or k not in ((4,) if train_only else DEPTHS) for k in loop_schedule)
-        or (config["seed"], config["batch_size"], config["epochs"], config.get("ema_decay"), config.get("train_crop_size"))
-           != (42, 2, 40, .99, 768)
+        or (not train_only and (config["seed"], batch_size, epochs, config.get("ema_decay"), config.get("train_crop_size"))
+            != (42, 2, 40, .99, 768))
     )):
         raise ValueError("continuous time requires the frozen fresh LC-017A schedule")
     if independent_final_mode(config) and any(k != 4 for k in loop_schedule):
@@ -510,7 +515,8 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
     run["planned_updates"] = schedule.total_updates
     run["warmup_updates"] = schedule.warmup_updates
     if train_only:
-        run.update(train_only=True, validation_sweeps=0, official_forwards=0, checkpoint_policy="fixed E40 EMA", resumable=False)
+        run.update(train_only=True, validation_sweeps=0, official_forwards=0,
+                   checkpoint_policy=f"fixed E{epochs} EMA", resumable=False)
     last_path, best_path = output / "last.pt", output / "best.pt"
     data_sha = run["data"]["sha256"]
     checkpoint_index = []
