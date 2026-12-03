@@ -275,12 +275,14 @@ class LoopCrowd(nn.Module):
 
     def forward_depth_stages(self, images, *, diagnostic=False, state_trace=None, channel_trace=None, point_valid=None,
                              refinement_trace=None, score_trace=None, quality=False, native_geometry=False, hqr_stats=False,
-                             qpr_teacher=False, loop_count=None):
+                             qpr_teacher=False, loop_count=None, block_trace=None, ordinary_final=False):
         """Read the midpoint and final state, or every state in one diagnostic forward."""
         stages = self.depth_readout_stages(diagnostic, loop_count=loop_count)
         return self(images, depth_stages=stages, state_trace=state_trace, channel_trace=channel_trace,
                     point_valid=point_valid, refinement_trace=refinement_trace, score_trace=score_trace,
                     **({"loop_count": loop_count} if loop_count is not None else {}),
+                    **({"trace": block_trace} if block_trace is not None else {}),
+                    **({"ordinary_final": True} if ordinary_final else {}),
                     **({"quality": True} if quality else {}),
                     **({"native_geometry": True} if native_geometry else {}), **({"hqr_stats": True} if hqr_stats else {}),
                     **({"qpr_teacher": True} if qpr_teacher else {}))
@@ -301,7 +303,7 @@ class LoopCrowd(nn.Module):
 
     def forward(self, images, *, loop_count=None, trace=None, return_stages=False, channel_trace=None,
                 depth_stages=None, state_trace=None, point_valid=None, refinement_trace=None, score_trace=None,
-                quality=False, native_geometry=False, hqr_stats=False, qpr_teacher=False):
+                quality=False, native_geometry=False, hqr_stats=False, qpr_teacher=False, ordinary_final=False):
         calls = self.loops if loop_count is None else loop_count
         timed = self.time_gates is not None
         if type(calls) is not int or not 0 <= calls <= self.loops:
@@ -331,6 +333,8 @@ class LoopCrowd(nn.Module):
             raise ValueError("native geometry requires a four-stage coordinate diagnostic")
         if hqr_stats and not self.hqr:
             raise ValueError("HQR residual statistics require the HQR head")
+        if ordinary_final and (not self.hqr or depth_stages is None or depth_stages.get(calls - 1) != "final"):
+            raise ValueError("ordinary final coordinates require the staged HQR final readout")
         if qpr_teacher and (timed or not self.training or not self.hqr or depth_stages != self.depth_readout_stages()):
             raise ValueError("QPR teacher requires the HQR midpoint/final training path")
         readouts = {}
@@ -395,6 +399,8 @@ class LoopCrowd(nn.Module):
                 elif selected or depth_stages is None:
                     native_fp32, residual, offsets = self._hqr_offsets(features, coordinate_state, native)
                     prediction = dict(logits=self.point_logits(features), offsets=offsets)
+                    if ordinary_final:
+                        prediction["ordinary_offsets"] = native.sigmoid().unflatten(1, (self.slots, 2))
                     if native_geometry:
                         prediction["native_offsets"] = native_fp32.sigmoid().unflatten(1, (self.slots, 2))
                         prediction["hqr_native_logits"] = native_fp32.unflatten(1, (self.slots, 2))

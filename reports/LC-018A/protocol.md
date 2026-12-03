@@ -1,0 +1,13 @@
+# LC-018A · Directional refinement diagnostic
+
+Use the locked E40 EMA with live BN buffers for F, A and U. Each model visits the 40 ordered SHB internal validation images once with four shifted block calls. Ownership uses the historical tile bounds. No optimizer is constructed.
+
+The detached observer retains five states per tile, their four increments and four endpoint residuals. It reduces their uncentered products in FP64. State RMS and update RMS divide squared norms by the number of token-channel elements before the square root. Relative updates use the previous state as primary denominator and the current state for comparability. Endpoint distance divides the residual norm by the final state norm. Ratios use epsilon 1e-12. Cosines with either norm at or below epsilon are undefined and counted. The final state self-comparison does not enter the monotonicity tally.
+
+For the stride-8 projected feature grid, the nominal center of receptive field j is input pixel center 0.5 + 8j. The odd, symmetrically padded stride-2 stem, max-pool and layer-two transition maintain that origin. Translate by the actual tile origin and restrict to its unpadded footprint and half-open ownership region. Nonaligned final tiles retain their own lattice. The primary estimate sums the tile dot products before reducing each image, then weights images equally. All-valid tokens and global pooled reductions are sensitivity analyses.
+
+The observer reads original native logits, decoded offsets, source slot and tile flags at all four stages. It records ordinary and HQR endpoints separately using the same final feature and logit from one traversal. All rows above the raw cutoff are retained before clipping so displacement, out-of-frame loss and ownership loss can be distinguished from score loss. The same decoder, ownership and strict thresholds drive historical count/AP parity.
+
+Local pooled AP uses the original deterministic score/GT matcher at strict spacing-normalized distances .05 through .50. Count TP, FP and FN use owned detections at score > .30 and strict .50 matches. FP subtypes use a .50 feasible neighbor for duplicate, a strict 1.0 neighbor outside .50 for near localization, and neither for background. The native candidate pool uses score > .05. Bootstrap uses 2,000 paired image resamples with seed 2000, equally within each density group. Late Spearman correlation relates owned k4 relative update to native k3→k4 absolute count error, FP and per-image local AP changes. The archived cosines are within trajectories and can neither prove contraction nor identify causal mechanisms.
+
+[Issue #91](https://github.com/xinnan369/looped-transform/issues/91) · [Déjà View](https://arxiv.org/html/2605.30215v1)
