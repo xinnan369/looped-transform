@@ -64,7 +64,9 @@ def ledger(name, source, target, cohort, registry, *, native=None, reused=None):
                      "official_gt": raw["gt"], **clean, **match})
         ranks.append(SimpleNamespace(scores=xy[order, 2], matched=assignments >= 0, gt=clean["gt"]))
     for path in source.iterdir():
-        if path.suffix in (".json", ".jsonl", ".csv"):
+        if path.suffix in (".json", ".jsonl", ".csv") and path.name not in (
+            "recomputed_per_image.csv", "source.json"
+        ):
             copyfile(path, target / path.name)
     table(target / "recomputed_per_image.csv", rows)
     write_json(target / "source.json", {"checkpoint": registry[name], "prediction_source": str(source),
