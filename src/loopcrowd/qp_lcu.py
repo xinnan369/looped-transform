@@ -87,12 +87,20 @@ def distance(points, head):
     return (points-head[:,:2]).square().sum(-1).sqrt()/head[:,2]
 
 
+def native_local(xy, crops, target):
+    """Map decoded output coordinates back to the original crop coordinate frame."""
+    scale = target.get("qp_native_side")
+    if scale is None:
+        return xy
+    return xy * (scale[crops].to(xy.dtype) / 768).unsqueeze(-1)
+
+
 def full_image_hits(xy,crops,target):
     """Query every conservatively indexed GT, then evaluate the strict FP64 predicate."""
     count, unique, overflow, outside = [], [], [], []
     for first in range(0,len(xy),QUERY_ROWS):
-        local = xy[first:first+QUERY_ROWS]
         b = crops[first:first+QUERY_ROWS]
+        local = native_local(xy[first:first+QUERY_ROWS], b, target)
         origin = target["qp_origin"][b]
         bins = torch.floor((local+origin)/BIN).long()
         ids = target["qp_bins"][b,bins[:,1]*target["qp_columns"][b]+bins[:,0]].long()
@@ -126,7 +134,7 @@ def selection(final, target):
     anchor = decode(final["offsets"],b,slot,row,col)
     gt = target["qp_heads"][b,head_id].clone()
     gt[:,:2] -= target["qp_origin"][b]
-    d_anchor = distance(anchor,gt)
+    d_anchor = distance(native_local(anchor, b, target), gt)
     neighbors = idx.new_tensor(NEIGHBORS)
     ny,nx = row[:,None]+neighbors[:,1],col[:,None]+neighbors[:,2]
     bounds = (ny >= 0) & (ny < rows) & (nx >= 0) & (nx < cols)
@@ -135,7 +143,7 @@ def selection(final, target):
     candidate = (ns*rows+ny)*cols+nx
     crop = b[:,None].expand_as(candidate)
     xy = decode(final["offsets"],crop,ns,ny,nx)
-    size = target["qp_size"][b]
+    size = target.get("qp_scaled_size", target["qp_size"])[b]
     p = z[b,idx].sigmoid()
     in_frame = ((anchor >= 0) & (anchor < size)).all(1)[:,None] & ((xy >= 0) & (xy < size[:,None])).all(2)
     valid = target["valid"][crop,0,ny,nx] & bounds
@@ -146,7 +154,7 @@ def selection(final, target):
     edge = active.nonzero(as_tuple=True)
     hit, id_found, overflow, outside = full_image_hits(xy[edge],crop[edge],target)
     anchor_hit = head_id[edge[0]]
-    d_j = distance(xy[edge],gt[edge[0]])
+    d_j = distance(native_local(xy[edge], crop[edge], target), gt[edge[0]])
     d_i = d_anchor[edge[0]]
     dq = (hit == 1) & (id_found == anchor_hit) & (d_i < d_j) & (d_j < .50)
     remaining = [hit == 0,hit > 1,(hit == 1) & (id_found != anchor_hit), d_i == d_j, d_i > d_j, dq]
@@ -169,7 +177,8 @@ def selection(final, target):
     identifiers = torch.where(selected,flattened,-1).sort().values
     torch._assert_async(~((identifiers[1:] == identifiers[:-1]) & (identifiers[1:] >= 0)).any(),
                         "QP-LCU selected a negative twice")
-    d_negative = distance(decode(final["offsets"],b,negatives//(rows*cols),(negatives//cols)%rows,negatives%cols),gt)
+    selected_xy = decode(final["offsets"], b, negatives//(rows*cols), (negatives//cols)%rows, negatives%cols)
+    d_negative = distance(native_local(selected_xy, b, target), gt)
     deltas = d_anchor.new_tensor(NAP_THRESHOLDS)
     torch._assert_async(~(selected[:,None] & (d_negative[:,None] < deltas) & ~(d_anchor[:,None] < deltas)).any(),
                         "QP-LCU specificity violates strict quality dominance")

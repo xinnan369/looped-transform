@@ -16,6 +16,7 @@ from torchvision.models import ResNet18_Weights
 
 from .ema import validate_decay
 from .data import PHOTOMETRIC
+from .scale_diversity import POLICY as SCALE_POLICY
 from .model import (
     CHANNEL_GATES, DEPTH8_VARIANTS, DEPTH_VARIANTS, SHIFTED_DEPTH4_VARIANTS, LoopCrowd, VARIANTS, WEIGHTS, pretrained_path,
 )
@@ -39,7 +40,7 @@ DEFAULT_CONFIG = {
 def read_config(path, variant=None):
     overrides = json.loads(path.read_text(encoding="utf-8"))
     optional = {"ema_decay", "depth_screen", "depth_readout_start_epoch", "refinement", "loop_norm", "train_crop_size",
-                "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr", "photometric"}
+                "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr", "photometric", "scale_diversity"}
     unknown = overrides.keys() - DEFAULT_CONFIG.keys() - optional
     if unknown:
         raise ValueError(f"unknown config keys: {sorted(unknown)}")
@@ -48,6 +49,10 @@ def read_config(path, variant=None):
         raise ValueError("unknown photometric policy")
     if config.get("photometric") is None:
         config.pop("photometric", None)
+    if config.get("scale_diversity") is None:
+        config.pop("scale_diversity", None)
+    elif config["scale_diversity"] != SCALE_POLICY or config.get("photometric") or config.get("train_crop_size") != 768:
+        raise ValueError("scale diversity requires native 768 training crops and no photometric policy")
     if variant is not None:
         config["variant"] = variant
     if config["variant"] not in VARIANTS:
