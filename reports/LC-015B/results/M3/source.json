@@ -1,0 +1,152 @@
+{
+  "checkpoint": {
+    "path": "/home/xinnan/loopcrowd-lc009a-run.50ibIf/result/run/train/42/S4-shift-768-LN-HQR/last.pt",
+    "checkpoint_sha256": "ef93a0b0d0ae69000b3fe0e79dad59d09235f82189742e2f3a3ebeba4ba5619e",
+    "run_manifest_sha256": "9bbb5b2434b3d6b4aa97b6ffec5dd76ab1618ff77ec491fc39aae2044da2cb31",
+    "config_sha256": "8b9f273fd267bda0a9ebf55e0dd48282aac833b94cb6f8f3fa56a7925487d054",
+    "model_state_sha256": "080542e2e4f5c540f5042f8b882a23b5ae595dacec7140e4b681c89b65d926f9",
+    "initial_sha256": "081beff655543a9eb96ad9a55139262d7bf7dc35ff58e22a85d59eafca7eeb6e",
+    "training_commit": "46e9267cc2ef2f6296adc662dbecbf7f9f27c3f8",
+    "internal_e40": {
+      "images": 40,
+      "count": {
+        "mae": 18.75,
+        "rmse": 23.720244518132606
+      },
+      "expected_heads": 4295,
+      "predicted_heads_on_labeled": 4903,
+      "signed_count_error": 608,
+      "nap_local_v1": {
+        "nap": 0.34637437904981605,
+        "ap_by_delta": {
+          "0.05": 0.056540593918535,
+          "0.1": 0.19803258990925493,
+          "0.15": 0.29479075415500566,
+          "0.2": 0.349331892413745,
+          "0.25": 0.382724502895544,
+          "0.3": 0.40518731447074685,
+          "0.35": 0.42090298098551787,
+          "0.4": 0.43572944754972426,
+          "0.45": 0.4519623586852884,
+          "0.5": 0.4685413555147979
+        }
+      },
+      "local_tp": 3099,
+      "local_fp": 1804,
+      "local_fn": 1196,
+      "local_precision": 0.6320620028553947,
+      "local_recall": 0.7215366705471479,
+      "nap_score_floor": 0.05,
+      "local_match_delta": 0.5,
+      "density_groups": {
+        "low": {
+          "images": 13,
+          "count": {
+            "mae": 12.307692307692308,
+            "rmse": 15.85026085686823
+          },
+          "expected_heads": 566,
+          "predicted_heads_on_labeled": 708,
+          "signed_count_error": 142,
+          "nap_local_v1": {
+            "nap": 0.4442681600443613,
+            "ap_by_delta": {
+              "0.05": 0.16490645691737243,
+              "0.1": 0.3406238893562588,
+              "0.15": 0.4260598615333213,
+              "0.2": 0.466140115598142,
+              "0.25": 0.4834828514546287,
+              "0.3": 0.4937163741194935,
+              "0.35": 0.49935847400136685,
+              "0.4": 0.5076166610592443,
+              "0.45": 0.5187661381040306,
+              "0.5": 0.5420107782997545
+            }
+          },
+          "local_tp": 442,
+          "local_fp": 266,
+          "local_fn": 124,
+          "local_precision": 0.6242937853107344,
+          "local_recall": 0.7809187279151943
+        },
+        "mid": {
+          "images": 16,
+          "count": {
+            "mae": 18.625,
+            "rmse": 23.01901387983421
+          },
+          "expected_heads": 1511,
+          "predicted_heads_on_labeled": 1803,
+          "signed_count_error": 292,
+          "nap_local_v1": {
+            "nap": 0.3504029194153474,
+            "ap_by_delta": {
+              "0.05": 0.06515095191351304,
+              "0.1": 0.22851069159113227,
+              "0.15": 0.3167269853643215,
+              "0.2": 0.3625257053281148,
+              "0.25": 0.383475737436649,
+              "0.3": 0.40218204148872033,
+              "0.35": 0.4154715263289759,
+              "0.4": 0.4294106984159719,
+              "0.45": 0.4436109753135625,
+              "0.5": 0.4569638809725129
+            }
+          },
+          "local_tp": 1151,
+          "local_fp": 652,
+          "local_fn": 360,
+          "local_precision": 0.6383804769828064,
+          "local_recall": 0.7617471872931834
+        },
+        "high": {
+          "images": 11,
+          "count": {
+            "mae": 26.545454545454547,
+            "rmse": 31.27880490625619
+          },
+          "expected_heads": 2218,
+          "predicted_heads_on_labeled": 2392,
+          "signed_count_error": 174,
+          "nap_local_v1": {
+            "nap": 0.3268945569075733,
+            "ap_by_delta": {
+              "0.05": 0.031300599113540585,
+              "0.1": 0.1445315736437051,
+              "0.15": 0.24924792987723535,
+              "0.2": 0.31459815188890383,
+              "0.25": 0.3639579805738689,
+              "0.3": 0.3935387309050661,
+              "0.35": 0.4154532899789452,
+              "0.4": 0.4329109253861803,
+              "0.45": 0.45274060578321224,
+              "0.5": 0.4706657819250756
+            }
+          },
+          "local_tp": 1506,
+          "local_fp": 886,
+          "local_fn": 712,
+          "local_precision": 0.6295986622073578,
+          "local_recall": 0.678990081154193
+        }
+      },
+      "state_update": {
+        "state_rms": 0.707004795229371,
+        "update_rms": 0.2802230186503663,
+        "relative_rms": 0.39635235933506585,
+        "nonfinite": 0
+      }
+    },
+    "parameters": 1599706,
+    "dense_final_only": 55690395648,
+    "dense_four_readout": 84769505280,
+    "internal_e36_40": {
+      "mae": 18.155,
+      "rmse": 23.22258827272926,
+      "local_nap": 0.3462013571881794
+    }
+  },
+  "prediction_source": "/home/xinnan/loopcrowd-lc015b.tnvfwL/results/official/M3",
+  "reused": false,
+  "index_sha256": "062cdab8cdbb13286635d4890a1ea1cc9dc12c0a1d35302fd4c22ca1c542647b"
+}

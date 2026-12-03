@@ -23,7 +23,7 @@ from .inference import autocast, predict_image, predict_image_stages
 from .grouped_validation import grouped_validation
 from .lcsr_diagnostic import (
     EPOCH as LEDGER_EPOCH, DQSLedger, HQRLedger, LCPRLedger, LCSRLedger, PairedHQRLedger,
-    PairedNativeLedger, QACSLedger, SHADevelopmentLedger, capture_due,
+    PairedNativeLedger, QACSLedger, SHADevelopmentLedger, SHBAblationLedger, capture_due,
 )
 from .manifest import read_manifest
 from .metrics import SCORE_THRESHOLDS, count_metrics, point_nap, score_threshold_sweep
@@ -305,7 +305,14 @@ def _phase(guard, name):
 
 def fit(config, manifest, output, device, resume=False, stop_after=None, *, guard=None, expected=None,
         capture_lcsr=False, capture_qacs=False, capture_dqs=False, capture_lcpr=False, capture_hqr=False,
-        capture_paired=False, capture_sha_development=False):
+        capture_paired=False, capture_sha_development=False, capture_shb_ablation=False):
+    if capture_shb_ablation and (any((capture_lcsr, capture_qacs, capture_dqs, capture_lcpr, capture_hqr, capture_paired,
+                                     capture_sha_development)) or resume or stop_after is not None
+                                 or not config.get("depth_screen")
+                                 or (config["variant"], config["seed"], config["batch_size"], config["epochs"],
+                                     config.get("ema_decay"), config.get("train_crop_size"))
+                                 != ("shared_4", 42, 2, 40, .99, 768)):
+        raise ValueError("SHB ablation capture requires the fresh frozen M0 recipe")
     if capture_sha_development and (any((capture_lcsr, capture_qacs, capture_dqs, capture_lcpr, capture_hqr, capture_paired))
                                     or resume or stop_after is not None or not config.get("depth_screen")
                                     or (config["seed"], config["batch_size"], config["epochs"], config.get("ema_decay"),
@@ -345,6 +352,8 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         raise ValueError("fit requires one dataset with nonempty train and validation splits")
     if capture_sha_development and (len(train), len(val), train[0].dataset) != (270, 30, "shanghaitech_a"):
         raise ValueError("SHA development capture requires the 270/30 development split")
+    if capture_shb_ablation and (len(train), len(val), train[0].dataset) != (360, 40, "shanghaitech_b"):
+        raise ValueError("SHB M0 capture requires the 360/40 split")
     end_epoch = config["epochs"] if stop_after is None else stop_after
     if not 1 <= end_epoch <= config["epochs"]:
         raise ValueError("stop-after must be inside the training horizon")
@@ -552,6 +561,10 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                                 ledger_key = "sha_native_ledger_index"
                                 candidate_ledger = SHADevelopmentLedger(output / "sha_e40_ema", val, run, ema.step)
                                 options = options | {"sha_development_ledger": candidate_ledger}
+                            if capture_shb_ablation and policy == "ema" and epoch == 40:
+                                ledger_key = "m0_native_ledger_index"
+                                candidate_ledger = SHBAblationLedger(output / "shb_e40_ema", val, run, ema.step)
+                                options = options | {"shb_ablation_ledger": candidate_ledger}
                             metrics, rows = grouped_validation(
                                 model, val, manifest.parent, config, device, staged=staged, boundaries=boundaries,
                                 check=(lambda: guard.check("validation_image")) if guard is not None else (lambda: None),
