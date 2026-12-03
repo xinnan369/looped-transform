@@ -136,7 +136,7 @@ class LoopCrowd(nn.Module):
     def __init__(
         self, variant, slots=2, pretrained=False, density=False,
         loop_embedding=False, gradient_checkpointing=False, freeze_backbone_bn=False, depth_screen=False,
-        refinement=None, loop_norm=False, lcsr=False, dqs=False, lcpr=False, hqr=False,
+        refinement=None, loop_norm=False, lcsr=False, dqs=False, lcpr=False, hqr=False, qp_lcu=False,
     ):
         super().__init__()
         self.loops, self.shared = VARIANTS[variant]
@@ -145,8 +145,12 @@ class LoopCrowd(nn.Module):
                                        or not depth_screen or density or loop_embedding or gradient_checkpointing):
             raise ValueError("confidence refinement requires an ungated shifted K=4 depth screen")
         self.refinement = refinement
+        qp_compatible = (variant in ("shared_4", "shifted_shared_4") and depth_screen and loop_norm
+                         and slots == 2 and not (lcsr or dqs or lcpr))
+        if type(qp_lcu) is not bool or (qp_lcu and not qp_compatible):
+            raise ValueError("QP-LCU requires a two-slot, shared K=4 depth screen with LoopNorm")
         if type(loop_norm) is not bool or (loop_norm and (
-            variant != "shifted_shared_4" or not depth_screen or refinement is not None
+            not (variant == "shifted_shared_4" or qp_lcu) or not depth_screen or refinement is not None
             or density or loop_embedding or gradient_checkpointing
         )):
             raise ValueError("loop_norm requires an ungated shifted shared K=4 depth screen")

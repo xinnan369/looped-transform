@@ -36,6 +36,13 @@ DEFAULT_CONFIG = {
 }
 
 
+def qp_architecture(config):
+    return (config.get("loop_norm") is True and config.get("depth_screen") is True
+            and config["variant"] in ("shared_4", "shifted_shared_4") and config["slots"] == 2
+            and config["early_loss_weight"] == .25 and not any(
+                config.get(key) for key in ("lcsr", "qacs", "dqs", "lcpr", "prs", "refinement")))
+
+
 def read_config(path, variant=None):
     overrides = json.loads(path.read_text(encoding="utf-8"))
     optional = {"ema_decay", "depth_screen", "depth_readout_start_epoch", "refinement", "loop_norm", "train_crop_size",
@@ -59,8 +66,9 @@ def read_config(path, variant=None):
                                    or not depth):
         raise ValueError("refinement requires the shifted K=4 depth screen")
     loop_norm = config.get("loop_norm", False)
-    if type(loop_norm) is not bool or (loop_norm and (config["variant"] != "shifted_shared_4" or not depth
-                                                     or refinement is not None)):
+    unshifted_qp = config["variant"] == "shared_4" and config.get("qp_lcu") is True and qp_architecture(config)
+    if type(loop_norm) is not bool or (loop_norm and (not (config["variant"] == "shifted_shared_4" or unshifted_qp)
+                                                     or not depth or refinement is not None)):
         raise ValueError("loop_norm requires an ungated shifted shared K=4 depth screen")
     lcsr = config.get("lcsr", False)
     if type(lcsr) is not bool or (lcsr and (not loop_norm or config["slots"] != 2)):
@@ -93,12 +101,12 @@ def read_config(path, variant=None):
     if not prs:
         config.pop("prs", None)
     qp_lcu = config.get("qp_lcu", False)
-    if type(qp_lcu) is not bool or (qp_lcu and (not hqr or prs)):
-        raise ValueError("QP-LCU requires HQR without PRS")
+    if type(qp_lcu) is not bool or (qp_lcu and not qp_architecture(config)):
+        raise ValueError("QP-LCU requires a two-slot, ungated shared K=4 depth screen with LoopNorm and without PRS")
     if not qp_lcu:
         config.pop("qp_lcu", None)
     qpr = config.get("qpr", False)
-    if type(qpr) is not bool or (qpr and not qp_lcu):
+    if type(qpr) is not bool or (qpr and (not (qp_lcu and hqr) or config["variant"] != "shifted_shared_4")):
         raise ValueError("QPR requires QP-LCU with HQR and without PRS")
     if not qpr:
         config.pop("qpr", None)
@@ -160,10 +168,11 @@ def read_config(path, variant=None):
 
 
 def make_model(config, initialize):
-    if config.get("qpr") and not config.get("qp_lcu"):
+    if config.get("qpr") and (not (config.get("qp_lcu") and config.get("hqr"))
+                              or config["variant"] != "shifted_shared_4"):
         raise ValueError("QPR requires QP-LCU with HQR and without PRS")
-    if config.get("qp_lcu") and (not config.get("hqr") or config.get("prs")):
-        raise ValueError("QP-LCU requires HQR without PRS")
+    if config.get("qp_lcu") and not qp_architecture(config):
+        raise ValueError("QP-LCU requires a two-slot, ungated shared K=4 depth screen with LoopNorm and without PRS")
     if config.get("prs") and not config.get("hqr"):
         raise ValueError("PRS requires HQR")
     if config.get("dqs") and (config.get("qacs") or config.get("early_loss_weight") != .25):
@@ -180,6 +189,7 @@ def make_model(config, initialize):
         depth_screen=config.get("depth_screen", False),
         refinement=config.get("refinement"), loop_norm=config.get("loop_norm", False), lcsr=config.get("lcsr", False),
         dqs=config.get("dqs", False), lcpr=config.get("lcpr", False), hqr=config.get("hqr", False),
+        qp_lcu=config.get("qp_lcu", False),
     )
 
 

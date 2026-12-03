@@ -140,7 +140,7 @@ def selection(final, target):
     in_frame = ((anchor >= 0) & (anchor < size)).all(1)[:,None] & ((xy >= 0) & (xy < size[:,None])).all(2)
     valid = target["valid"][crop,0,ny,nx] & bounds
     assigned = labels[crop,ns,ny,nx].bool()
-    # Adjacent cells to an assigned positive are in the HQR occupied exclusion.
+    # Keep adjacent slots unassigned and in-frame independently of HQR.
     checks = [~valid,assigned,~in_frame,(p <= .30)[:,None].expand_as(valid)]
     active = ~torch.stack(checks).any(0)
     edge = active.nonzero(as_tuple=True)
