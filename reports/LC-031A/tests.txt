@@ -1,0 +1,19 @@
+........................................................................ [ 14%]
+........................................................................ [ 28%]
+........................................................................ [ 43%]
+........................................................................ [ 57%]
+........................................................................ [ 72%]
+........................................................................ [ 86%]
+..................................................................       [100%]
+498 passed in 254.63s (0:04:14)
+Full suite used existing offline Conda cache for jsonschema 4.17.3, attrs 22.1.0 and pyrsistent 0.18.0.
+Reviewed legacy model, loss, targets and gradient fingerprints match byte for byte.
+Changed only the new LC-031A split loader after the full suite. Targeted verification:
+.....                                                                    [100%]
+5 passed in 33.02s
+Targeted LC-031A verification following the offline full suite:
+......                                                                   [100%]
+6 passed in 38.63s
+Targeted LC-031A verification following the offline full suite:
+.......                                                                  [100%]
+7 passed in 40.99s
