@@ -136,17 +136,18 @@ def load_deployment(run, models, recipes, official):
     return {"D": models["D"], "J": model}, {"D": recipes["D"], "J": recipes["D"]}
 
 
-def statistics(data):
+def statistics(data, *, labels=("D", "J"), total=TEST):
     rows, differences, per_image = [], [], []
     keys = ("image_id", "group", "width", "height", "official_gt", "gt", "tiles")
-    need([tuple(r[k] for k in keys) for r in data["D"]] == [tuple(r[k] for k in keys) for r in data["J"]],
+    reference, candidate = labels
+    need([tuple(r[k] for k in keys) for r in data[reference]] == [tuple(r[k] for k in keys) for r in data[candidate]],
          "paired SHB IDs or labels differ")
     for arm, values in data.items():
         per_image.extend({"arm": arm, **r, "signed_error": r["predicted"] - r["official_gt"],
                           "absolute_error": abs(r["predicted"] - r["official_gt"])} for r in values)
     for group in ("all", "low", "mid", "high"):
         draws, point = {}, {}
-        n = sum(group in ("all", r["group"]) for r in data["D"])
+        n = sum(group in ("all", r["group"]) for r in data[reference])
         need(n > 0, "empty SHB stratum")
         selected = np.vstack((np.arange(n), np.random.default_rng(2000).integers(n, size=(2000, n))))
         for arm, values in data.items():
@@ -162,15 +163,15 @@ def statistics(data):
             sse = float((error**2).sum())
             rows.append({"arm": arm, "group": group, "images": n, "predicted_total": float(pred.sum()),
                          "original_gt": int(gt.sum()), "cleaned_gt": int(clean.sum()), "mse": sse/n,
-                         "sse": sse, "global_mse_contribution": sse/TEST,
+                         "sse": sse, "global_mse_contribution": sse/total,
                          "clean_mae": float(np.abs(clean_error).mean()), "clean_rmse": float(np.sqrt((clean_error**2).mean())),
                          "clean_bias": float(clean_error.mean()), **dict(zip(METRICS, map(float, point[arm]), strict=True))})
-        delta = point["J"] - point["D"]
-        lo, hi = np.quantile((draws["J"] - draws["D"])[1:], (.025, .975), axis=0)
+        delta = point[candidate] - point[reference]
+        lo, hi = np.quantile((draws[candidate] - draws[reference])[1:], (.025, .975), axis=0)
         differences.extend({"group": group, "images": n, "metric": key, "j_minus_d": float(v),
                             "relative_percent": float(100*v/base) if base else None,
                             "ci025": float(low), "ci975": float(high), "draws": 2000, "seed": 2000}
-                           for key, v, base, low, high in zip(METRICS, delta, point["D"], lo, hi, strict=True))
+                           for key, v, base, low, high in zip(METRICS, delta, point[reference], lo, hi, strict=True))
     return rows, differences, per_image
 
 

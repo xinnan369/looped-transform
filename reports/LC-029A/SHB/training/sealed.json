@@ -1,0 +1,58 @@
+{
+  "F": {
+    "checkpoint": {
+      "sha256": "a4ac2c3d2549b94b201e4592fc7980c6bb533fd31e9559ae5e949359a0895578",
+      "bytes": 27496025
+    },
+    "epoch": 80,
+    "ema_step": 4000,
+    "checkpoint_path": "/home/xinnan/loopcrowd-lc029a.2fthUN/SHB/training/F/last.pt",
+    "config_sha256": "aaef57dfc5c792150f622b9cf484affe990d6f7a8b73b92a4b30c028f586dc06",
+    "model_state_sha256": "d199f6583a88d034976e61265e455987819a2890bf4de5ad3d1cbb6886ef51ba",
+    "training_commit": "c5566577c0abef1e286a5ab04a46a4dcea56fb12",
+    "run_manifest": {
+      "sha256": "c35c822691210b8b0381015c0aabfb9eceb021cc07d4bea89a8a77e4fd11d770",
+      "bytes": 3836
+    },
+    "history": {
+      "sha256": "f8eb4d5063ffbd924ccd72a0aac5c4dc7182e5c5e86e4288b6a2e94ac2ad2f33",
+      "bytes": 3383293
+    },
+    "parameters": 1639233,
+    "dense_final_only": 40420818944,
+    "dense_four_readout": 83926237184,
+    "dense_midpoint_final": 54922625024,
+    "peak_allocated_bytes": 5499541504,
+    "peak_reserved_bytes": 6132072448,
+    "seconds": 724.072534839,
+    "free_bytes_before_arm": 24436015104
+  },
+  "P": {
+    "checkpoint": {
+      "sha256": "4b550bfde885da8b625d2907be09bf7ad8a865bdd6e73ef592fd53fef8034122",
+      "bytes": 27496025
+    },
+    "epoch": 80,
+    "ema_step": 4000,
+    "checkpoint_path": "/home/xinnan/loopcrowd-lc029a.2fthUN/SHB/training/P/last.pt",
+    "config_sha256": "19c92e988c96bcb2ed6fe854d3d216132d285f0dd337fbb58202c6cd4e435368",
+    "model_state_sha256": "6e0a69cf98c99c903994d240c9dd14e3d437ee891000695c0f2e5c6c178fa378",
+    "training_commit": "c5566577c0abef1e286a5ab04a46a4dcea56fb12",
+    "run_manifest": {
+      "sha256": "8da6f50d1f9b3a8889262f6338948f970d96096e6800064d96752893b6453ca9",
+      "bytes": 3842
+    },
+    "history": {
+      "sha256": "806e110c74ac69aa32cbaade58928694dce2c62d727a69c1cdb99c13ac684fe2",
+      "bytes": 3381652
+    },
+    "parameters": 1639233,
+    "dense_final_only": 40420818944,
+    "dense_four_readout": 83926237184,
+    "dense_midpoint_final": 54922625024,
+    "peak_allocated_bytes": 5500131328,
+    "peak_reserved_bytes": 6142558208,
+    "seconds": 726.72178379,
+    "free_bytes_before_arm": 24048041984
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "model_images": 364,
+  "ordered_models": [
+    "F",
+    "P"
+  ],
+  "gpu_seconds": 21.46008613899994,
+  "training_updates": 0
+}

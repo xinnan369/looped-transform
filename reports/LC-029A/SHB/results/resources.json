@@ -1,0 +1,32 @@
+{
+  "B": {
+    "images": 316,
+    "ms_median": 63.530243500053984,
+    "ms_p95": 74.42786299998261,
+    "seconds": 24.65862535899987,
+    "peak_allocated_bytes": 180854272,
+    "peak_reserved_bytes": 224395264,
+    "parameters": 1637505,
+    "nominal_final_tile_flops": 40364195840
+  },
+  "F": {
+    "images": 316,
+    "ms_median": 63.62675449997823,
+    "ms_p95": 73.32990049991395,
+    "seconds": 24.623054523999826,
+    "peak_allocated_bytes": 182831616,
+    "peak_reserved_bytes": 224395264,
+    "parameters": 1639233,
+    "nominal_final_tile_flops": 40420818944
+  },
+  "P": {
+    "images": 316,
+    "ms_median": 63.734315000147035,
+    "ms_p95": 73.69461349998119,
+    "seconds": 24.48456327299982,
+    "peak_allocated_bytes": 182437888,
+    "peak_reserved_bytes": 224395264,
+    "parameters": 1639233,
+    "nominal_final_tile_flops": 40420818944
+  }
+}

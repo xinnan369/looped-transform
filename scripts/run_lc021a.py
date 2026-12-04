@@ -212,7 +212,7 @@ class DeadlineGuard(Guard):
 
     def check(self, operation=None):
         super().check(operation)
-        need(perf_counter() < self.deadline, "reached the shared three-hour GPU deadline")
+        need(perf_counter() < self.deadline, "reached the shared GPU deadline")
 
 
 def seal_checkpoint(folder, frozen, arm, revision, *, train_images=400):

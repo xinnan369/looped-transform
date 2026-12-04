@@ -28,6 +28,9 @@ def forward_costs(model, image, *, depth_staged=False, depth_midpoint=False, nat
     counts = []
     gate_adds, gate_multiplies = [], []
 
+    def count_spatial(index, dilation, residual, state):
+        counts.append(2 * residual.numel() * 9)
+
     def count_gates(stage, before, after, scales):
         gate_adds.append(sum(scale.numel() for scale in scales.values()))
         gate_multiplies.append(after.numel() * len(scales))
@@ -47,6 +50,8 @@ def forward_costs(model, image, *, depth_staged=False, depth_midpoint=False, nat
     try:
         with torch.no_grad():
             options = {"loop_count": loop_count} if loop_count is not None else {}
+            if getattr(model, "spatial_dilations", None):
+                options["spatial_trace"] = count_spatial
             if depth_staged or depth_midpoint:
                 if native_geometry:
                     options["native_geometry"] = True
