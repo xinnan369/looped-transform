@@ -47,7 +47,7 @@ def score(reference, new, real):
             def metric_draws(e, g):
                 return np.column_stack((np.abs(e).mean(-1), np.sqrt((e**2).mean(-1)), e.mean(-1), g.mean(-2)))
 
-            full = metric_draws(error, game)[0]
+            full = metric_draws(error[None], game[None])[0]
             arm_draws[arm] = full, metric_draws(error[resamples], game[resamples])
             sse = float((error**2).sum())
             summaries.append({"arm": arm, "group": group, "images": len(cohort),
