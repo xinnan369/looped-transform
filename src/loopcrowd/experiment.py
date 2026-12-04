@@ -98,7 +98,7 @@ def read_config(path, variant=None):
     overrides = json.loads(path.read_text(encoding="utf-8"))
     optional = {"ema_decay", "depth_screen", "depth_readout_start_epoch", "refinement", "loop_norm", "train_crop_size",
                 "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr", "photometric", "continuous_time",
-                "independent_final_block", "full_shb_train_only", "qpc", "density_regression"}
+                "independent_final_block", "full_shb_train_only", "qpc", "density_regression", "spatial_schedule"}
     unknown = overrides.keys() - DEFAULT_CONFIG.keys() - optional
     if unknown:
         raise ValueError(f"unknown config keys: {sorted(unknown)}")
@@ -256,6 +256,7 @@ def make_model(config, initialize):
         independent_final_block=independent_final_mode(config),
         full_shb_train_only=full_shb_mode(config),
         density_mode=density_regression_mode(config),
+        spatial_schedule=config.get("spatial_schedule"),
     )
 
 

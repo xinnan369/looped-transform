@@ -38,6 +38,7 @@ DEPTH4_VARIANTS = ("shared_4", "unshared_4", "shared_4_channel_residual_state", 
 SHIFTED_DEPTH4_VARIANTS = ("shifted_shared_4", "shifted_unshared_4")
 DEPTH8_VARIANTS = ("shared_8", "unshared_8", "shared_8_channel_residual_state", "unshared_8_channel_residual_state")
 DEPTH_VARIANTS = (*DEPTH4_VARIANTS, *DEPTH8_VARIANTS)
+SPATIAL_SCHEDULES = {"fixed": (2, 2, 2, 2), "progressive": (1, 2, 2, 3)}
 VARIANTS = {
     "cnn_only": (0, False),
     "shared_1": (1, True),
@@ -131,6 +132,11 @@ class WindowBlock(nn.Module):
         return tokens
 
 
+def spatial_residual(tokens, weight, dilation):
+    return F.conv2d(tokens.permute(0, 3, 1, 2), weight, padding=dilation,
+                    dilation=dilation, groups=192).permute(0, 2, 3, 1)
+
+
 class LoopCrowd(nn.Module):
     stride = 4
 
@@ -139,6 +145,7 @@ class LoopCrowd(nn.Module):
         loop_embedding=False, gradient_checkpointing=False, freeze_backbone_bn=False, depth_screen=False,
         refinement=None, loop_norm=False, lcsr=False, dqs=False, lcpr=False, hqr=False, qp_lcu=False,
         continuous_time=False, independent_final_block=False, full_shb_train_only=False, density_mode=None,
+        spatial_schedule=None,
     ):
         super().__init__()
         self.loops, self.shared = VARIANTS[variant]
@@ -153,6 +160,10 @@ class LoopCrowd(nn.Module):
         ):
             raise ValueError("invalid registered density or dual F4-B architecture")
         self.density_mode = density_mode
+        if spatial_schedule is not None and (density_mode != "density" or not isinstance(spatial_schedule, str)
+                                             or spatial_schedule not in SPATIAL_SCHEDULES):
+            raise ValueError("spatial schedule requires the registered pure shared density architecture")
+        self.spatial_dilations = SPATIAL_SCHEDULES.get(spatial_schedule)
         if refinement is not None and (refinement not in REFINEMENT_MODES or variant not in SHIFTED_DEPTH4_VARIANTS
                                        or not depth_screen or density or loop_embedding or gradient_checkpointing):
             raise ValueError("confidence refinement requires an ungated shifted K=4 depth screen")
@@ -257,6 +268,7 @@ class LoopCrowd(nn.Module):
             nn.init.constant_(self.density.bias, -4.59511985)
             if density_only:
                 del self.point_logits, self.point_offsets
+        self.spatial_kernel = nn.Parameter(torch.zeros(192, 1, 3, 3)) if self.spatial_dilations else None
         if self.freeze_backbone_bn:
             self.train()
 
@@ -305,7 +317,7 @@ class LoopCrowd(nn.Module):
 
     def forward_depth_stages(self, images, *, diagnostic=False, state_trace=None, channel_trace=None, point_valid=None,
                              refinement_trace=None, score_trace=None, quality=False, native_geometry=False, hqr_stats=False,
-                             qpr_teacher=False, loop_count=None, block_trace=None, ordinary_final=False):
+                             qpr_teacher=False, loop_count=None, block_trace=None, ordinary_final=False, spatial_trace=None):
         """Read the midpoint and final state, or every state in one diagnostic forward."""
         stages = self.depth_readout_stages(diagnostic, loop_count=loop_count)
         return self(images, depth_stages=stages, state_trace=state_trace, channel_trace=channel_trace,
@@ -313,6 +325,7 @@ class LoopCrowd(nn.Module):
                     **({"loop_count": loop_count} if loop_count is not None else {}),
                     **({"trace": block_trace} if block_trace is not None else {}),
                     **({"ordinary_final": True} if ordinary_final else {}),
+                    **({"spatial_trace": spatial_trace} if spatial_trace is not None else {}),
                     **({"quality": True} if quality else {}),
                     **({"native_geometry": True} if native_geometry else {}), **({"hqr_stats": True} if hqr_stats else {}),
                     **({"qpr_teacher": True} if qpr_teacher else {}))
@@ -333,7 +346,8 @@ class LoopCrowd(nn.Module):
 
     def forward(self, images, *, loop_count=None, trace=None, return_stages=False, channel_trace=None,
                 depth_stages=None, state_trace=None, point_valid=None, refinement_trace=None, score_trace=None,
-                quality=False, native_geometry=False, hqr_stats=False, qpr_teacher=False, ordinary_final=False):
+                quality=False, native_geometry=False, hqr_stats=False, qpr_teacher=False, ordinary_final=False,
+                spatial_trace=None):
         calls = self.loops if loop_count is None else loop_count
         timed = self.time_gates is not None
         if type(calls) is not int or not 0 <= calls <= self.loops:
@@ -406,6 +420,12 @@ class LoopCrowd(nn.Module):
                 tokens = block(tokens, shift, **block_args)
             if timed:
                 tokens = tokens * scales[2].to(dtype=tokens.dtype)
+                if self.spatial_dilations:
+                    dilation = self.spatial_dilations[index]
+                    residual = spatial_residual(tokens, self.spatial_kernel, dilation)
+                    tokens = tokens + residual
+                    if spatial_trace is not None:
+                        spatial_trace(index, dilation, residual, tokens)
                 if channel_trace is not None:
                     channel_trace(index, before, tokens, dict(zip(BRANCHES, scales, strict=True)))
             elif self.channel_gate_deltas is not None:

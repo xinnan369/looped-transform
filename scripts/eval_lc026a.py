@@ -82,7 +82,7 @@ def mass_rows(record, original, maps, bounds, ownership, density_group):
 
 
 def gpu(run, source, *, destination=DEST, derived=DERIVED, verify=verified_official,
-        train_images=IMAGES, test_images=182, load_models=None):
+        train_images=IMAGES, test_images=182, load_models=None, arms=ARMS, max_seconds=None):
     freeze, evaluation = destination / "freeze.json", destination / "evaluation_freeze.json"
     config, official = read(freeze), read(evaluation)
     commit = check_binding(config, derived=derived)
@@ -90,15 +90,15 @@ def gpu(run, source, *, destination=DEST, derived=DERIVED, verify=verified_offic
     cohort, assets = verify(source, config)
     need(official["training_freeze"] == evidence_ref(freeze) and official["source"] == evidence_ref(source)
          and official["training_evidence"] == evidence_ref(destination / "training/evidence.json")
-         and assets == official["test_assets"] and official["order"] == list(ARMS)
-         and len(cohort) == test_images and official["max_model_images"] == 2 * test_images
+         and assets == official["test_assets"] and official["order"] == list(arms)
+         and len(cohort) == test_images and official["max_model_images"] == len(arms) * test_images
          and 0 < official["remaining_gpu_seconds"] <= config["gpu_seconds_cap_including_evaluation"],
          "official freeze binding differs")
     models = {}
-    for arm, model, facts in trained_models(run, config, destination=destination, arms=ARMS, train_images=train_images):
+    for arm, model, facts in trained_models(run, config, destination=destination, arms=arms, train_images=train_images):
         need(all(official["models"][arm][k] == v for k, v in facts.items()), "bound E80 checkpoint differs")
         models[arm] = model
-    recipes = {arm: config["plans"][arm]["config"] for arm in ARMS}
+    recipes = {arm: config["plans"][arm]["config"] for arm in arms}
     if load_models is not None:
         models, recipes = load_models(run, models, recipes, official)
     check_headroom(min_gib=MIN_GIB)
@@ -106,12 +106,14 @@ def gpu(run, source, *, destination=DEST, derived=DERIVED, verify=verified_offic
     device = torch.device("cuda:0")
     output = run / "official"
     output.mkdir()
-    write_json(output / "binding.json", {"commit": commit, "freeze": evidence_ref(evaluation), "order": list(ARMS),
-               "max_model_images": 2 * test_images, "downloads": 0, "training_updates": 0,
+    write_json(output / "binding.json", {"commit": commit, "freeze": evidence_ref(evaluation), "order": list(arms),
+               "max_model_images": len(arms) * test_images, "downloads": 0, "training_updates": 0,
                "device": torch.cuda.get_device_name(0), "torch": torch.__version__, "cuda": torch.version.cuda})
 
+    budget = official["remaining_gpu_seconds"] if max_seconds is None else min(official["remaining_gpu_seconds"], max_seconds)
+
     def check():
-        need(perf_counter() - started < official["remaining_gpu_seconds"], "official GPU budget reached")
+        need(perf_counter() - started < budget, "official GPU budget reached")
 
     for arm, model in models.items():
         recipe = recipes[arm]
@@ -183,7 +185,7 @@ def gpu(run, source, *, destination=DEST, derived=DERIVED, verify=verified_offic
         need(state_sha(model) == expected["model_state_sha256"], "evaluation mutated trained state")
         print(f"{arm}: archived {len(density_rows)} official traversals", flush=True)
     check()
-    write_json(output / "scope.json", {"model_images": 2 * test_images, "ordered_models": list(models),
+    write_json(output / "scope.json", {"model_images": len(models) * test_images, "ordered_models": list(models),
                                       "gpu_seconds": perf_counter() - started, "training_updates": 0})
 
 
@@ -200,7 +202,8 @@ def archived_point(label, root, arm, cohort, model):
 
 
 def density_ledger(src, dst, cohort, freeze):
-    dst.mkdir()
+    if dst is not None:
+        dst.mkdir()
     index = [json.loads(line) for line in (src / "predictions.jsonl").read_text().splitlines()]
     with (src / "per_image.csv").open() as stream:
         prior = list(csv.DictReader(stream))
@@ -216,9 +219,11 @@ def density_ledger(src, dst, cohort, freeze):
         need(all(old[k] == v if isinstance(v, str) else float(old[k]) == v for k, v in row.items()),
              "reintegrated archived density metric differs")
         rows.append(row)
-        copyfile(path, dst / path.name)
-    for name in ("predictions.jsonl", "per_image.csv"):
-        copyfile(src / name, dst / name)
+        if dst is not None:
+            copyfile(path, dst / path.name)
+    if dst is not None:
+        for name in ("predictions.jsonl", "per_image.csv"):
+            copyfile(src / name, dst / name)
     return rows
 
 

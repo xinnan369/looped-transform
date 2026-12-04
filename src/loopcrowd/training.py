@@ -69,6 +69,15 @@ def supervised_point_loss(model, images, target, config, diagnostics=None, *, lo
             state_stats.append(torch.stack((previous.square().mean().sqrt(), delta.square().mean().sqrt())))
 
         options["channel_trace"] = record_time_step
+    if config.get("spatial_schedule") and diagnostics is not None:
+        residual_rms, spatial_state_rms = [], []
+
+        @torch.no_grad()
+        def record_spatial_step(index, dilation, residual, state):
+            residual_rms.append(residual.float().square().mean().sqrt())
+            spatial_state_rms.append(state.float().square().mean().sqrt())
+
+        options["spatial_trace"] = record_spatial_step
     if config.get("dqs"):
         options["quality"] = True
     if config.get("hqr") and diagnostics is not None:
@@ -78,6 +87,8 @@ def supervised_point_loss(model, images, target, config, diagnostics=None, *, lo
     predictions = (model.forward_depth_stages(images, **options) if config.get("depth_screen") else model.forward_stages(images))
     if config.get("continuous_time") and diagnostics is not None:
         diagnostics.update(time_gate_delta_rms=torch.stack(gate_stats), time_state_rms=torch.stack(state_stats))
+    if config.get("spatial_schedule") and diagnostics is not None:
+        diagnostics.update(spatial_residual_rms=torch.stack(residual_rms), spatial_state_rms=torch.stack(spatial_state_rms))
     mode = config.get("density_regression")
     if mode:
         density_early = density_loss(predictions["early"]["density"], target, "early", diagnostics)
@@ -138,6 +149,10 @@ def train_step(model, optimizer, scaler, images, target, config, device, diagnos
         grads = [p.grad.detach() for p in model.parameters() if p.grad is not None]
         norms = torch._foreach_norm(grads)
         diagnostics["gradient_l2"] = torch.linalg.vector_norm(torch.stack(norms))
+        if config.get("spatial_schedule"):
+            if model.spatial_kernel.grad is None:
+                raise ValueError("shared spatial residual is missing its gradient")
+            diagnostics["spatial_grad_l2"] = model.spatial_kernel.grad.detach().float().norm()
         if config.get("independent_final_block"):
             final_grads = [p.grad for p in model.final_block.parameters()]
             if any(value is None for value in final_grads):
@@ -273,6 +288,7 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
     qpc_records = [] if config.get("qpc") else None
     qpc_crops = [] if qpc_records is not None else None
     density_records = [] if config.get("density_regression") else None
+    spatial_records = [] if config.get("spatial_schedule") else None
     if loop_counts is not None and len(loop_counts) != len(loader):
         raise ValueError("frozen depth schedule does not match optimizer batches")
     scale = scaler.get_scale()
@@ -325,6 +341,9 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
                 qpc_crops.append(torch.stack((diagnostics["qpc_crop_numerator"], diagnostics["qpc_crop_denominator"]), dim=1))
             if density_records is not None:
                 density_records.append(torch.stack([diagnostics[key] for key in DENSITY_FIELDS]))
+            if spatial_records is not None:
+                spatial_records.append(torch.cat((diagnostics["spatial_grad_l2"].reshape(1),
+                                                  diagnostics["spatial_residual_rms"], diagnostics["spatial_state_rms"])))
             if guard is not None:
                 guard.record_update()
         else:
@@ -379,6 +398,8 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
             [len(batch) for batch in qpc_crops])]
     if density_records is not None:
         staged_metrics["density_updates"] = torch.stack(density_records).cpu().tolist()
+    if spatial_records is not None:
+        staged_metrics["spatial_updates"] = torch.stack(spatial_records).cpu().tolist()
     return {
         "loss": mean_loss, "classification_loss": float(class_losses / len(loader)),
         "offset_loss": float(offsets / len(loader)), "crops": images_seen,
