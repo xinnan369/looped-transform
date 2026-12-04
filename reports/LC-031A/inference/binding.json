@@ -1,0 +1,19 @@
+{
+  "commit": "b5df84d2c333af61a6f04ecb5e4f474edf3483ea",
+  "freeze": {
+    "sha256": "67ad4eaa7b996ea117481bdaf413b9df5f4993788f0e70e3b3bf81db9b92e389",
+    "bytes": 379099
+  },
+  "order": [
+    "BD",
+    "UD",
+    "BJ",
+    "UJ"
+  ],
+  "device": "NVIDIA GeForce RTX 3090",
+  "torch": "2.2.2+cu121",
+  "cuda": "12.1",
+  "max_model_images": 2000,
+  "optimizer_updates": 0,
+  "downloads": 0
+}
