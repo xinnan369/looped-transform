@@ -66,7 +66,7 @@ def write_manifest(path: Path, records):
         temporary.unlink(missing_ok=True)
 
 
-def read_manifest(path: Path, *, splits=None):
+def read_manifest(path: Path, *, splits=None, preserve_order=False):
     records = []
     excluded = set() if splits is None else {"train", "val", "test"} - set(splits)
     with path.open(encoding="utf-8") as stream:
@@ -84,4 +84,5 @@ def read_manifest(path: Path, *, splits=None):
             except (TypeError, ValueError) as error:
                 raise ValueError(f"{path}:{line_number}: {error}") from error
             records.append(record)
-    return ordered_records(records)
+    ordered = ordered_records(records)
+    return records if preserve_order else ordered

@@ -11,7 +11,7 @@ from torch.utils.data import DataLoader
 
 from .accuracy_diagnosis import density
 from .calibration import count_match_metrics, json_digest, summarize_counts
-from .data import TrainingCrops, load_rgb, photometric_enabled, training_spacings
+from .data import TrainingCrops, collate_crop_bins, load_rgb, photometric_enabled, training_spacings
 from .density_regression import FIELDS as DENSITY_FIELDS, density_loss
 from .diagnostics import LoopStatistics
 from .ema import ParameterEMA, preserve_training_context
@@ -461,12 +461,14 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                            or not (config.get("qpr") or config["variant"] == "shifted_unshared_4")):
         raise ValueError("paired capture requires the fresh LC-009G batch-8 recipe")
     config = DEFAULT_CONFIG | config
-    full_sizes = {"shanghaitech_a": 299, "shanghaitech_b": 400}
+    full_sizes = {"shanghaitech_a": 299, "shanghaitech_b": 400, "nwpu_crowd": 3109}
     if train_only and train_only_dataset not in full_sizes:
         raise ValueError("unknown train-only dataset")
     full_size = full_sizes[train_only_dataset] if train_only else None
     batch_size, epochs = config["batch_size"], config["epochs"]
     density_mode = density_regression_mode(config)
+    if train_only and train_only_dataset == "nwpu_crowd" and density_mode is None:
+        raise ValueError("NWPU train-only requires the registered density factorial recipes")
     if density_mode and not (train_only and (batch_size, epochs) == (8, 80)):
         raise ValueError("density regression requires an E80/batch-8 train-only recipe")
     full_train_recipe = (batch_size, epochs) == (2, 40) or (
@@ -528,10 +530,12 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                        or not config.get("depth_screen") or config.get("ema_decay") != .99
                        or config["epochs"] != LEDGER_EPOCH or resume or stop_after is not None):
         raise ValueError("HQR capture requires the fresh fixed E40 EMA screen")
-    records = read_manifest(manifest, splits=("train", "val"))
+    nwpu = train_only and train_only_dataset == "nwpu_crowd"
+    records = read_manifest(manifest, splits=None if nwpu else ("train", "val"), preserve_order=nwpu)
     train = [record for record in records if record.split == "train"]
     val = [record for record in records if record.split == "val"]
-    if train_only and (len(train) != full_size or val or any(r.dataset != train_only_dataset for r in train)):
+    if train_only and (len(train) != full_size or val or (nwpu and len(records) != len(train))
+                       or any(r.dataset != train_only_dataset for r in train)):
         raise ValueError(f"train-only requires exactly {full_size} {train_only_dataset} records and no validation")
     if not train_only and (not train or not val or len({record.dataset for record in train + val}) != 1):
         raise ValueError("fit requires one dataset with nonempty train and validation splits")
@@ -554,7 +558,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
     audited = staged or config["audit_training"] or ema_enabled
     with _phase(guard, "initialization"):
         spacings = training_spacings(train) if any(config.get(key) for key in ("dqs", "hqr", "qp_lcu")) else None
-        qp_scenes = build_scenes(train,spacings) if config.get("qp_lcu") else None
+        qp_scenes = build_scenes(train, spacings, crop_bins=nwpu) if config.get("qp_lcu") else None
         seed_all(config["seed"])
         model = make_model(config, initialize=not resume)
         initial_sha = state_sha(model) if audited and not resume else None
@@ -685,6 +689,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
             batch_size=config["batch_size"],
             shuffle=True, num_workers=config["workers"], pin_memory=device.type == "cuda",
             generator=torch.Generator().manual_seed(epoch_seed),
+            collate_fn=collate_crop_bins if nwpu and qp_scenes is not None else None,
         )
         if audited and device.type == "cuda":
             torch.cuda.reset_peak_memory_stats(device)
