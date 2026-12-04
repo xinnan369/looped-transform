@@ -32,6 +32,7 @@ from .model.continuous_time import DEPTHS, active_anchors
 from .prs import PRS_LOSS_FIELDS, SORT_WEIGHT
 from .qp_lcu import QP_FIELDS, WEIGHT as QP_WEIGHT, build_scenes, qp_loss
 from .qpr import QPR_FIELDS, WEIGHT as QPR_WEIGHT, qpr_loss
+from .qpc import FIELDS as QPC_FIELDS, WEIGHT as QPC_WEIGHT, qpc_loss
 from .scheduling import UpdateSchedule
 from .targets import DQS_AUXILIARY_WEIGHT, DQS_LOSS_FIELDS, dqs_quality_loss, point_loss
 
@@ -107,6 +108,8 @@ def supervised_point_loss(model, images, target, config, diagnostics=None, *, lo
         final = final + QPR_WEIGHT * qpr_loss(predictions["qpr_teacher"], predictions["final"], target, diagnostics)
         if diagnostics is not None:
             diagnostics["qpr_total_final_loss"] = final.detach()
+    if config.get("qpc"):
+        final = final + QPC_WEIGHT * qpc_loss(predictions["final"], target, diagnostics)
     return final + weight * early
 
 
@@ -253,6 +256,8 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
     observed_depths, depth_stats = [], {}
     final_update_records = [] if config.get("independent_final_block") else None
     full_shb_records = [] if config.get("full_shb_train_only") else None
+    qpc_records = [] if config.get("qpc") else None
+    qpc_crops = [] if qpc_records is not None else None
     if loop_counts is not None and len(loop_counts) != len(loader):
         raise ValueError("frozen depth schedule does not match optimizer batches")
     scale = scaler.get_scale()
@@ -299,6 +304,9 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
                 final_update_records.append(torch.stack([loss, *(diagnostics[key] for key in FINAL_UPDATE_FIELDS[1:])]))
             if full_shb_records is not None:
                 full_shb_records.append(torch.stack([loss, *(diagnostics[key] for key in FULL_SHB_UPDATE_FIELDS[1:])]))
+            if qpc_records is not None:
+                qpc_records.append(torch.stack([diagnostics[key] for key in QPC_FIELDS]))
+                qpc_crops.append(torch.stack((diagnostics["qpc_crop_numerator"], diagnostics["qpc_crop_denominator"]), dim=1))
             if guard is not None:
                 guard.record_update()
         else:
@@ -347,6 +355,10 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
         staged_metrics["independent_final_updates"] = torch.stack(final_update_records).cpu().tolist()
     if full_shb_records is not None:
         staged_metrics["full_shb_updates"] = torch.stack(full_shb_records).cpu().tolist()
+    if qpc_records is not None:
+        staged_metrics["qpc_updates"] = torch.stack(qpc_records).cpu().tolist()
+        staged_metrics["qpc_crop_terms"] = [batch.tolist() for batch in torch.cat(qpc_crops).cpu().split(
+            [len(batch) for batch in qpc_crops])]
     return {
         "loss": mean_loss, "classification_loss": float(class_losses / len(loader)),
         "offset_loss": float(offsets / len(loader)), "crops": images_seen,
@@ -428,6 +440,13 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         or (config["variant"] == "shared_4" and config.get("hqr") is not True)
     ):
         raise ValueError("SHA train-only requires frozen F4-B or U")
+    if type(config.get("qpc", False)) is not bool or (config.get("qpc") and not (
+        train_only and train_only_dataset == "shanghaitech_a" and (batch_size, epochs) == (8, 80)
+        and config["variant"] == "shared_4" and config.get("hqr") is True
+        and config.get("qp_lcu") is True and config.get("continuous_time") is True
+        and not any(config.get(k) for k in ("qacs", "dqs", "prs", "qpr"))
+    )):
+        raise ValueError("QPC requires the SHA E80/batch-8 F4-B train-only recipe")
     timed = continuous_time_mode(config)
     if timed != (loop_schedule is not None) or (timed and (
         resume or stop_after is not None or guard is None
