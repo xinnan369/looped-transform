@@ -1,0 +1,4 @@
+........................................................................ [ 87%]
+..........                                                               [100%]
+82 passed in 58.73s
+Reviewed legacy model, loss, targets and gradient fingerprints match byte for byte.
