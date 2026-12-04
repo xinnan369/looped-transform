@@ -133,8 +133,9 @@ def test_fit_routes_capture_only_to_e40_ema_without_any_optimizer_step(tmp_path,
     grouped = training.grouped_validation
     epoch = 0
 
-    def fake_epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema, guard):
+    def fake_epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema, guard, loop_counts=None):
         nonlocal epoch
+        assert loop_counts is None
         epoch += 1
         schedule.global_step += 180
         ema.step = schedule.global_step  # Metadata only. No parameter update.
