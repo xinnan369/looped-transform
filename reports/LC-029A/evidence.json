@@ -1,6 +1,10 @@
 {
-  "status": "TRAINING COMPLETE",
+  "status": "EVALUATION FROZEN",
   "files": {
+    "SHA/evaluation_freeze.json": {
+      "sha256": "fb81fc03a28dfbdc0784a9191cc71bbad25d54815aa1aaea20c326120a53a8ef",
+      "bytes": 63511
+    },
     "SHA/freeze.json": {
       "sha256": "8599876c3ad2e4402bf100233a5a2a87046e82fa5aeb8289af66b27fb7f17efc",
       "bytes": 222102
@@ -89,6 +93,10 @@
       "sha256": "5fb56ffeeedbf22be27a3bddd82131e627b37164c0a82d6eb51c3f3b19abd01f",
       "bytes": 709
     },
+    "SHB/evaluation_freeze.json": {
+      "sha256": "2f5731000aeee66d4017f977b707f04bef078e3ba777267d8fbd3d6c2b233bec",
+      "bytes": 107979
+    },
     "SHB/freeze.json": {
       "sha256": "bb66d01c21493616c1fef8b1b330e532ace3b4725fbb1113f4bc813ce5237550",
       "bytes": 360473
@@ -176,6 +184,10 @@
     "SHB/training.md": {
       "sha256": "6b7b432e74ab09e03c0e4cca6f8b217852f4c63514cf0f4807991e6611825096",
       "bytes": 717
+    },
+    "evaluation_freeze.json": {
+      "sha256": "ae55747a42e4f5b8b9e0b993bbe8f87e812ff5df0f4e41f39a09796da0cf04c2",
+      "bytes": 345
     },
     "freeze.json": {
       "sha256": "4ed9162807afa5627aafec6dd1615eb1172b87f9dde2e4bc4f3e1c70014b40db",
