@@ -109,9 +109,10 @@ def train(run, source):
              min_gib=MIN_GIB, freeze_path=FREEZE)
 
 
-def archive_training(run):
-    archive(run, destination=DEST, arms=ARMS, train_images=IMAGES, batch_size=BATCH, epochs=EPOCHS)
-    root = DEST / "training"
+def archive_training(run, *, destination=DEST, train_images=IMAGES):
+    archive(run, destination=destination, arms=ARMS, train_images=train_images, batch_size=BATCH, epochs=EPOCHS)
+    root = destination / "training"
+    steps = (train_images + BATCH - 1) // BATCH
     evidence = read(root / "evidence.json")
     updates, epochs = [], []
     for arm in ARMS:
@@ -120,10 +121,10 @@ def archive_training(run):
             continue
         for row in json.loads(gzip.decompress(file.read_bytes())):
             values = np.asarray(row["density_updates"])
-            need(values.shape == (STEPS, len(FIELDS)) and np.isfinite(values).all(),
+            need(values.shape == (steps, len(FIELDS)) and np.isfinite(values).all(),
                  f"{arm}: missing or nonfinite density update evidence")
             e = row["epoch"]
-            updates.extend({"arm": arm, "epoch": e, "batch": i, "update": (e - 1)*STEPS + i,
+            updates.extend({"arm": arm, "epoch": e, "batch": i, "update": (e - 1)*steps + i,
                             **dict(zip(FIELDS, v, strict=True))} for i, v in enumerate(values, 1))
             epochs.append({"arm": arm, "epoch": e, "crops": row["crops"], "updates": row["optimizer_updates"],
                            "loss": row["loss"], "point_early": row["early_loss"] if arm == "J" else None,
@@ -135,13 +136,13 @@ def archive_training(run):
                            "grad_l2": row["gradient_l2"]["mean"],
                            "crop_sha": row["crop_order_sha256"], "image_sha": row["image_order_sha256"],
                            "learning_rates_sha256": json_digest(row["learning_rates"]),
-                           "valid_pixels": row["valid_crop_pixels"], "padding_pixels": IMAGES * 768**2 - row["valid_crop_pixels"],
+                           "valid_pixels": row["valid_crop_pixels"], "padding_pixels": train_images * 768**2 - row["valid_crop_pixels"],
                            "sampled_gt": row["sampled_gt"], "overflow": row["overflow_gt"],
                            "peak_allocated_bytes": row["peak_train_allocated_bytes"],
                            "peak_reserved_bytes": row["peak_train_reserved_bytes"], "seconds": row["train_seconds"],
                            **{k: float(v) for k, v in zip(FIELDS, values.mean(0), strict=True)}})
     if evidence["status"] == "COMPLETE":
-        need(len(epochs) == 160 and len(updates) == 6080, "density archive coverage differs")
+        need(len(epochs) == 160 and len(updates) == 160 * steps, "density archive coverage differs")
     else:
         evidence["status"] = "BLOCKED"
     for name, rows in (("density_updates.csv", updates), ("epochs.csv", epochs)):
@@ -151,7 +152,7 @@ def archive_training(run):
     evidence["density_updates_archived"] = len(updates)
     write_json(root / "evidence.json", evidence)
     if rows:
-        with (DEST / "training.md").open("a", encoding="utf-8") as stream:
+        with (destination / "training.md").open("a", encoding="utf-8") as stream:
             stream.write("\n[Density updates](training/density_updates.csv) · [Epoch metrics and resources](training/epochs.csv)\n")
 
 

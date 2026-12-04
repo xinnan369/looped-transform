@@ -81,32 +81,41 @@ def mass_rows(record, original, maps, bounds, ownership, density_group):
             **{f"game{l}": float(np.abs(grid - point_grid(points, w, h, 2**l)).sum()) for l, grid in enumerate(grids)}}
 
 
-def gpu(run, source):
-    config, official = read(FREEZE), read(EVAL)
-    commit = check_binding(config, derived=DERIVED)
+def gpu(run, source, *, destination=DEST, derived=DERIVED, verify=verified_official,
+        train_images=IMAGES, test_images=182, load_models=None):
+    freeze, evaluation = destination / "freeze.json", destination / "evaluation_freeze.json"
+    config, official = read(freeze), read(evaluation)
+    commit = check_binding(config, derived=derived)
     git("merge-base", "--is-ancestor", official["training_archive_commit"], commit)
-    cohort, assets = verified_official(source, config)
-    need(official["training_freeze"] == evidence_ref(FREEZE) and official["source"] == evidence_ref(source)
-         and official["training_evidence"] == evidence_ref(DEST / "training/evidence.json")
+    cohort, assets = verify(source, config)
+    need(official["training_freeze"] == evidence_ref(freeze) and official["source"] == evidence_ref(source)
+         and official["training_evidence"] == evidence_ref(destination / "training/evidence.json")
          and assets == official["test_assets"] and official["order"] == list(ARMS)
-         and official["max_model_images"] == 364, "official freeze binding differs")
+         and len(cohort) == test_images and official["max_model_images"] == 2 * test_images
+         and 0 < official["remaining_gpu_seconds"] <= config["gpu_seconds_cap_including_evaluation"],
+         "official freeze binding differs")
     models = {}
-    for arm, model, facts in trained_models(run, config, destination=DEST, arms=ARMS, train_images=IMAGES):
+    for arm, model, facts in trained_models(run, config, destination=destination, arms=ARMS, train_images=train_images):
         need(all(official["models"][arm][k] == v for k, v in facts.items()), "bound E80 checkpoint differs")
         models[arm] = model
+    recipes = {arm: config["plans"][arm]["config"] for arm in ARMS}
+    if load_models is not None:
+        models, recipes = load_models(run, models, recipes, official)
     check_headroom(min_gib=MIN_GIB)
     started = perf_counter()
     device = torch.device("cuda:0")
     output = run / "official"
     output.mkdir()
-    write_json(output / "binding.json", {"commit": commit, "freeze": evidence_ref(EVAL), "order": list(ARMS),
-               "max_model_images": 364, "downloads": 0, "training_updates": 0,
+    write_json(output / "binding.json", {"commit": commit, "freeze": evidence_ref(evaluation), "order": list(ARMS),
+               "max_model_images": 2 * test_images, "downloads": 0, "training_updates": 0,
                "device": torch.cuda.get_device_name(0), "torch": torch.__version__, "cuda": torch.version.cuda})
 
     def check():
         need(perf_counter() - started < official["remaining_gpu_seconds"], "official GPU budget reached")
 
     for arm, model in models.items():
+        recipe = recipes[arm]
+        dual = recipe["density_regression"] == "dual"
         check()
         torch.cuda.empty_cache()
         check_headroom(allow_self=True, min_gib=MIN_GIB)
@@ -116,11 +125,11 @@ def gpu(run, source):
         root = output / arm
         maps_root, points_root = root / "density", root / "point"
         maps_root.mkdir(parents=True)
-        if arm == "J":
+        if dual:
             points_root.mkdir()
         density_rows, raw_rows, clean_rows, times = [], [], [], []
         with (maps_root / "predictions.jsonl").open("x") as density_log, (
-                (points_root / "predictions.jsonl") if arm == "J" else (root / "no_point_output.txt")).open("x") as point_log:
+                (points_root / "predictions.jsonl") if dual else (root / "no_point_output.txt")).open("x") as point_log:
             for i, (record, original) in enumerate(cohort, 1):
                 check()
                 maps, bounds, windows = [], [], []
@@ -134,8 +143,8 @@ def gpu(run, source):
                 t0 = perf_counter()
                 with load_rgb(record, source.parent) as image:
                     need(image.size == (record.image_width, record.image_height), "official native dimensions changed")
-                    point = predict_image(model, image, config["plans"][arm]["config"], device,
-                                          export_identity=arm == "J", require_finite=True, density_observer=observe)
+                    point = predict_image(model, image, recipe, device,
+                                          export_identity=dual, require_finite=True, density_observer=observe)
                 torch.cuda.synchronize(device)
                 check()
                 times.append(1000 * (perf_counter() - t0))
@@ -147,7 +156,7 @@ def gpu(run, source):
                 density_log.flush()
                 group = density_bin(density(record), config["density_tertiles"])
                 density_rows.append(mass_rows(record, original, np.asarray(maps), bounds, windows, group))
-                if arm == "J":
+                if dual:
                     p = points_root / name
                     np.savez_compressed(p, final_xy_score=point.candidates, final_owned=point.owned,
                                         final_ids=point.candidate_ids, tile_ids=point.tile_ids, tile_bounds=bounds,
@@ -163,17 +172,18 @@ def gpu(run, source):
                 else:
                     need(point is None, "density-only produced a point output")
         table(maps_root / "per_image.csv", density_rows)
-        if arm == "J":
+        if dual:
             table(points_root / "official_per_image.csv", raw_rows)
             table(points_root / "cleaned_per_image.csv", clean_rows)
         write_json(root / "resources.json", {"images": len(density_rows), "ms_median": float(np.median(times)),
             "ms_p95": float(np.quantile(times, .95)), "seconds": perf_counter() - t_arm,
             "peak_allocated_bytes": torch.cuda.max_memory_allocated(device), "peak_reserved_bytes": torch.cuda.max_memory_reserved(device)})
         model.cpu()
-        need(state_sha(model) == official["models"][arm]["model_state_sha256"], "evaluation mutated trained state")
+        expected = official.get("deployment", {}).get(arm, official["models"][arm])
+        need(state_sha(model) == expected["model_state_sha256"], "evaluation mutated trained state")
         print(f"{arm}: archived {len(density_rows)} official traversals", flush=True)
     check()
-    write_json(output / "scope.json", {"model_images": 364, "ordered_models": list(models),
+    write_json(output / "scope.json", {"model_images": 2 * test_images, "ordered_models": list(models),
                                       "gpu_seconds": perf_counter() - started, "training_updates": 0})
 
 

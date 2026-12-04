@@ -1,0 +1,18 @@
+{
+  "D": {
+    "images": 316,
+    "ms_median": 63.530243500053984,
+    "ms_p95": 74.42786299998261,
+    "seconds": 24.65862535899987,
+    "peak_allocated_bytes": 180854272,
+    "peak_reserved_bytes": 224395264
+  },
+  "J": {
+    "images": 316,
+    "ms_median": 63.36354500012931,
+    "ms_p95": 72.73092924981484,
+    "seconds": 25.280104001999916,
+    "peak_allocated_bytes": 180854272,
+    "peak_reserved_bytes": 220200960
+  }
+}

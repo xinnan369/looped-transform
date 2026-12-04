@@ -27,8 +27,10 @@ class _PointDecoder(nn.Module):
         self.point_logits = model.point_logits
         self.point_offsets = model.point_offsets
         self.density = model.density
+        self.density_mode = model.density_mode
         self.slots = model.slots
 
+    _decode_features = LoopCrowd._decode_features
     forward = LoopCrowd._decode
 
 
