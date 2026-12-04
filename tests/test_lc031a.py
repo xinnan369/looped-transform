@@ -4,7 +4,19 @@ import numpy as np
 import pytest
 
 from scripts.archive_lc031a import aggregate, bootstrap
-from scripts.run_lc031a import ARMS, metrics, native_tiles, parse_points
+from scripts.run_lc031a import ARMS, metrics, native_tiles, official_splits, parse_points
+
+
+def test_validation_preserves_official_order_and_uses_no_assumed_id_range(tmp_path):
+    ids = [str(i) for i in range(3110, 3610)]
+    ids[59] = "3098"
+    (tmp_path / "val.txt").write_text("".join(f"{i} 1 2\n" for i in ids))
+    train = tmp_path / "train.txt"
+    train.write_text("3169 1 4\n")
+    assert official_splits(tmp_path)[1] == ids
+    train.write_text("3098 1 4\n")
+    with pytest.raises(ValueError, match="cross-split IDs"):
+        official_splits(tmp_path)
 
 
 def test_official_annotation():

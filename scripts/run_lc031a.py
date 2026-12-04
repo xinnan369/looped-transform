@@ -1,7 +1,6 @@
 """Frozen, once-only SHA-trained density inference on public NWPU validation."""
 
 import argparse
-import gzip
 import hashlib
 from io import BytesIO
 import json
@@ -21,8 +20,7 @@ from loopcrowd.density_regression import integrate_tiles
 from loopcrowd.experiment import state_sha, write_json
 from loopcrowd.inference import predict_image, tile_axis
 from loopcrowd.lcsr_diagnostic import evidence_ref
-from loopcrowd.manifest import Record
-from scripts.archive_lc014a import save_gzip, table
+from scripts.archive_lc014a import table
 from scripts.eval_lc028a import POINT_KEYS, deploy, parity
 from scripts.prepare_lc014a import need
 from scripts.profile import forward_costs
@@ -84,7 +82,7 @@ def native_tiles(w, h, size=512, overlap=128):
             for y, y0, y1 in tile_axis(h, size, overlap) for x, x0, x1 in tile_axis(w, size, overlap)]
 
 
-def cohort(root, *, decode=False):
+def official_splits(root):
     splits, ordered = {}, None
     all_ids = set()
     for label in ("train", "val", "test"):
@@ -97,7 +95,12 @@ def cohort(root, *, decode=False):
         all_ids.update(ids)
         if label == "val":
             ordered = ids
-    need(ordered == [str(i) for i in range(3110, 3610)], "expected exact official 500-image validation order")
+    need(len(ordered) == 500, "expected exactly 500 official validation IDs")
+    return splits, ordered
+
+
+def cohort(root, *, decode=False):
+    splits, ordered = official_splits(root)
     by_id = {}
     for folder in sorted(root.glob("images*")):
         if not folder.is_dir():
