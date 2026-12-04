@@ -38,7 +38,9 @@ DEFAULT_CONFIG = {
 
 def qp_architecture(config):
     return (config.get("loop_norm") is True and config.get("depth_screen") is True
-            and config["variant"] in ("shared_4", "shifted_shared_4") and config["slots"] == 2
+            and (config["variant"] in ("shared_4", "shifted_shared_4") or (
+                 config["variant"] == "unshared_4" and density_regression_mode(config) == "dual"))
+            and config["slots"] == 2
             and config["early_loss_weight"] == .25 and not any(
                 config.get(key) for key in ("lcsr", "qacs", "dqs", "lcpr", "prs", "refinement")))
 
@@ -48,7 +50,7 @@ def density_regression_mode(config):
     if mode is None:
         return None
     dual = mode == "dual"
-    if (mode not in ("density", "dual") or config["variant"] != "shared_4" or config["slots"] != 2
+    if (mode not in ("density", "dual") or config["variant"] not in ("shared_4", "unshared_4") or config["slots"] != 2
             or config["early_loss_weight"] != .25 or config.get("backbone_bn") != "train"
             or not all(config.get(k) is True for k in ("loop_norm", "depth_screen", "continuous_time", "full_shb_train_only"))
             or any(config.get(k) for k in ("density_weight", "refinement", "lcsr", "qacs", "dqs", "lcpr", "prs",
@@ -120,7 +122,7 @@ def read_config(path, variant=None):
     loop_norm = config.get("loop_norm", False)
     unshifted_qp = config["variant"] == "shared_4" and config.get("qp_lcu") is True and qp_architecture(config)
     if type(loop_norm) is not bool or (loop_norm and (not (config["variant"] == "shifted_shared_4" or unshifted_qp
-                                                         or density_regression_mode(config) == "density")
+                                                         or density_regression_mode(config) in ("density", "dual"))
                                                      or not depth or refinement is not None)):
         raise ValueError("loop_norm requires an ungated shifted shared K=4 depth screen")
     lcsr = config.get("lcsr", False)

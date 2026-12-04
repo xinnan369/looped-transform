@@ -1,0 +1,235 @@
+{
+  "issue": 115,
+  "base": "429bd416a03d6be272607b0b9f28d7c25b409620",
+  "tests": {
+    "sha256": "2e81becb9040f7ff238c2948493e2155437e123a6eb9b9434795e3b594032ce1",
+    "bytes": 780
+  },
+  "datasets": {
+    "SHA": {
+      "sha256": "65e27c22900e43b0af8e2bab8b0ba88e78c887995ea7ab17083611fb9aa8d471",
+      "bytes": 223556
+    },
+    "SHB": {
+      "sha256": "d62e8f122df35dd0ee9359426d37d97435768989fb07a125e15c711c89e8103b",
+      "bytes": 363350
+    }
+  },
+  "sources": {
+    "src/loopcrowd/density_regression.py": {
+      "sha256": "4ca4f385a89f1f93aa89292576fbb5c6ffb70aa7119ccbd98690c49969fc1e98",
+      "bytes": 4485
+    },
+    "src/loopcrowd/data.py": {
+      "sha256": "f85950adf0d6b1f078a7f9c157034af6e544f7fc5867d84261291990ad482d04",
+      "bytes": 5950
+    },
+    "src/loopcrowd/targets.py": {
+      "sha256": "b4dd7ab03d9b235bddcab97b2547b97965d6efeb1b7ec878f20586d64c493e10",
+      "bytes": 6606
+    },
+    "src/loopcrowd/hqr.py": {
+      "sha256": "3fbd61b05f91504fe4940b313c4dc27a5b201b3a3917221a21a1b04119b05dae",
+      "bytes": 3062
+    },
+    "src/loopcrowd/qp_lcu.py": {
+      "sha256": "2a4259d14e0c45ed419bcff3df1cda3227220f4894b993b322063dd8f864029f",
+      "bytes": 10144
+    },
+    "src/loopcrowd/qpc.py": {
+      "sha256": "76e5d3b9dc5ee9102534aa4242dd1717cbfaa0a05d9ac3fabfaee7a3582caa9c",
+      "bytes": 1903
+    },
+    "src/loopcrowd/inference.py": {
+      "sha256": "b120fcf95fa4e23ac46485bb20dc7d8ef5745f2e13ce49cfa7ad2157b065742d",
+      "bytes": 17512
+    },
+    "src/loopcrowd/training.py": {
+      "sha256": "ffd841644b79340fa9257af28f87fa4811f1ce614336b3677bcd4dc6eeeb87cf",
+      "bytes": 53111
+    },
+    "src/loopcrowd/model/__init__.py": {
+      "sha256": "a055b8e54d4a5ce018bdfea5aa50a8b1444e9267485557cebfce6bbf5a91fe70",
+      "bytes": 31007
+    },
+    "src/loopcrowd/experiment.py": {
+      "sha256": "995133d21a691dc56d8c56b43b624f01d56f49f0d1504322144b01a3743ddf74",
+      "bytes": 18547
+    },
+    "scripts/run_lc030a.py": {
+      "sha256": "0350e18619abaa351c61a4bca0d27dc35fcbd3df0e7bce07e307f584eb57baac",
+      "bytes": 16471
+    },
+    "scripts/eval_lc030a.py": {
+      "sha256": "697b8b6d5cb898706de9292802a7745e423711cf48a0ff0faec23797583b513c",
+      "bytes": 15082
+    },
+    "scripts/eval_lc026a.py": {
+      "sha256": "df7d0e33c89e96d439ff03baaa14ca32b9b178c1ba3d7308e3eb434c7a4baaa5",
+      "bytes": 23151
+    },
+    "scripts/eval_lc028a.py": {
+      "sha256": "5c86d1341090951c0806e36f63db425c78fced3c9261d0d2c3d523344f15eac0",
+      "bytes": 16504
+    }
+  },
+  "memory": {
+    "B80_peak_reserved_bytes": 6671040512,
+    "free_bytes": 24388829184,
+    "min_gib": 12,
+    "estimate": "unchanged model plus a conservative 1 GiB for loss and diagnostics"
+  },
+  "order": [
+    "SHA UJ",
+    "SHB UJ",
+    "SHB UD"
+  ],
+  "total_updates": 11040,
+  "eval_images": 814,
+  "gpu_cap": 16200,
+  "prior_sha_joint_deployment": {
+    "available": true,
+    "official_replay": 0,
+    "source_checkpoint": {
+      "sha256": "260372d11e5617ba017b488b8d37034356b62c3309171a2b48724465e2989670",
+      "bytes": 28474332
+    },
+    "synthetic_parity": [
+      {
+        "precision": "fp32",
+        "shape": [
+          1,
+          3,
+          64,
+          64
+        ],
+        "max_abs": 0.0,
+        "max_relative": 0.0,
+        "calls": [
+          "block",
+          "block",
+          "block",
+          "block",
+          "decode",
+          "density"
+        ]
+      },
+      {
+        "precision": "fp32",
+        "shape": [
+          2,
+          3,
+          96,
+          128
+        ],
+        "max_abs": 0.0,
+        "max_relative": 0.0,
+        "calls": [
+          "block",
+          "block",
+          "block",
+          "block",
+          "decode",
+          "density"
+        ]
+      },
+      {
+        "precision": "fp32",
+        "shape": [
+          3,
+          3,
+          80,
+          72
+        ],
+        "max_abs": 0.0,
+        "max_relative": 0.0,
+        "calls": [
+          "block",
+          "block",
+          "block",
+          "block",
+          "decode",
+          "density"
+        ]
+      },
+      {
+        "precision": "fp32",
+        "synthetic_tiles": 4,
+        "mass_by_game_level": [
+          0.575688074248319,
+          0.575688074248319,
+          0.575688074248319,
+          0.575688074248319
+        ]
+      },
+      {
+        "precision": "bf16",
+        "shape": [
+          1,
+          3,
+          64,
+          64
+        ],
+        "max_abs": 0.0,
+        "max_relative": 0.0,
+        "calls": [
+          "block",
+          "block",
+          "block",
+          "block",
+          "decode",
+          "density"
+        ]
+      },
+      {
+        "precision": "bf16",
+        "shape": [
+          2,
+          3,
+          96,
+          128
+        ],
+        "max_abs": 0.0,
+        "max_relative": 0.0,
+        "calls": [
+          "block",
+          "block",
+          "block",
+          "block",
+          "decode",
+          "density"
+        ]
+      },
+      {
+        "precision": "bf16",
+        "shape": [
+          3,
+          3,
+          80,
+          72
+        ],
+        "max_abs": 0.0,
+        "max_relative": 0.0,
+        "calls": [
+          "block",
+          "block",
+          "block",
+          "block",
+          "decode",
+          "density"
+        ]
+      },
+      {
+        "precision": "bf16",
+        "synthetic_tiles": 4,
+        "mass_by_game_level": [
+          0.5845582782421843,
+          0.5845582782421843,
+          0.5845582782421843,
+          0.5845582782421843
+        ]
+      }
+    ]
+  },
+  "sha_ud_review_pending": true
+}

@@ -1,0 +1,17 @@
+{
+  "commit": "348f244eb732023b95f1679b60d4564a85d8ca21",
+  "freeze": {
+    "sha256": "65e27c22900e43b0af8e2bab8b0ba88e78c887995ea7ab17083611fb9aa8d471",
+    "bytes": 223556
+  },
+  "order": [
+    "UJ"
+  ],
+  "initial_free_bytes": 24436015104,
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "max_updates": 3040,
+  "validation_sweeps": 0,
+  "official_forwards": 0,
+  "downloads": 0,
+  "budget_seconds": 16200.0
+}

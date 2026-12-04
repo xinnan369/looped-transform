@@ -1,0 +1,8 @@
+{
+  "model_images": 182,
+  "ordered_models": [
+    "UJ"
+  ],
+  "gpu_seconds": 11.341031381999983,
+  "training_updates": 0
+}

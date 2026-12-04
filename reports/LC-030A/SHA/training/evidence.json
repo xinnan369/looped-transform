@@ -1,0 +1,66 @@
+{
+  "status": "COMPLETE",
+  "run": "/home/xinnan/loopcrowd-lc030a.8oeLws/SHA",
+  "updates_archived": 3040,
+  "validation_sweeps": 0,
+  "official_forwards": 0,
+  "files": {
+    "UJ/checkpoint_index.json.gz": {
+      "sha256": "c99901a219f4ec39d515c5414bb77dd4f75d4c4465e9181f9d46d19070a63efb",
+      "bytes": 3766
+    },
+    "UJ/history.json.gz": {
+      "sha256": "6e43d31a3adb277cbaf79170b2a89f6f7c4034df8cfb288e1790e989114ecb09",
+      "bytes": 1738687
+    },
+    "UJ/local_checkpoints.json": {
+      "sha256": "93edfb9d4fe64c6fa19a04d2ef5d2e112c3f4ea50720aac4274b5b92ec4acaa9",
+      "bytes": 127
+    },
+    "UJ/run_manifest.json.gz": {
+      "sha256": "6e838be1a0b094998c5a877e9d7faf885c335992d6116fe1c75ae8b70e83d8ed",
+      "bytes": 1768
+    },
+    "binding.json": {
+      "sha256": "75e0c8a456b2bae1315656d571f3c918b20808e57548a8344b4f096a974ade04",
+      "bytes": 402
+    },
+    "progress.json": {
+      "sha256": "c03c9c2a4b6bc261313cd118e5a51d13f493181801f872536428ce3925d0ad0f",
+      "bytes": 103
+    },
+    "sealed.json": {
+      "sha256": "7e81a352de2038cfa9c1090438da642a05ed59d8df4de3b349cea216ee3a070f",
+      "bytes": 1091
+    },
+    "train.ended_at": {
+      "sha256": "81efc2ae4e91946e3c223a5676b073ea1078fcfeb3db3d33e333f2a96bb6a0a0",
+      "bytes": 26
+    },
+    "train.exit": {
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    "train.log.gz": {
+      "sha256": "843ac0b4d5ad139dfbcbd5fd5f883c69dbd70be92ea7700e1bd2e0f5d957d55e",
+      "bytes": 1570875
+    },
+    "train.started_at": {
+      "sha256": "a941138d0eda79bc0386214dbecf60ae31d12b3650daa11fb731e06a4b176a14",
+      "bytes": 26
+    },
+    "updates.csv": {
+      "sha256": "9984ba7fb5b8723e981b66a3c21deb32f5f33806f3396a3d363d5ed5e8e37597",
+      "bytes": 341702
+    },
+    "density_updates.csv": {
+      "sha256": "08afb04e51181112fd816ad17a4bf9de91db42902e3f92848caf7d043a44e078",
+      "bytes": 596425
+    },
+    "epochs.csv": {
+      "sha256": "0a882a2c3187ee09c7e46519193325f05dcf1ce5c66f90034be9af971d5a7374",
+      "bytes": 55644
+    }
+  },
+  "density_updates_archived": 3040
+}
