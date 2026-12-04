@@ -1,0 +1,30 @@
+{
+  "UD": {
+    "checkpoint": {
+      "sha256": "9b0951be677afbb964b1d76321134f2e378321b97b5db8f4c3c29ec3131ff4cf",
+      "bytes": 48292314
+    },
+    "epoch": 80,
+    "ema_step": 3040,
+    "checkpoint_path": "/home/xinnan/loopcrowd-lc027a.pv5k4r/training/UD/last.pt",
+    "config_sha256": "14761a9a92aa5374a8d96af0558f516830f1f086c36f2175702f9f76f3601f4a",
+    "model_state_sha256": "6de2229ccc4a2f23456b3afbd62cd0b9042634df460931da6d4de089f0c45799",
+    "training_commit": "18a6e6470c73e0dfd422b9c022ad7f299d2bd97b",
+    "run_manifest": {
+      "sha256": "3336c4a55bab2c38cb792f13c495ed4567604d53799c60771b06e0698a501200",
+      "bytes": 3795
+    },
+    "history": {
+      "sha256": "001a9fb3851e8098f3c611fe92435922c3f9a5d0935b4cf040ea6ecb7834365d",
+      "bytes": 1835336
+    },
+    "parameters": 2969793,
+    "dense_final_only": 40364195840,
+    "dense_four_readout": 83869614080,
+    "dense_midpoint_final": 54866001920,
+    "peak_allocated_bytes": 5410196992,
+    "peak_reserved_bytes": 6077546496,
+    "seconds": 529.7645051970001,
+    "free_bytes_before_arm": 24436015104
+  }
+}

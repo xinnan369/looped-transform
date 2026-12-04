@@ -1,0 +1,16 @@
+{
+  "commit": "d2b92914434a84e41edfb0883188720c428a947e",
+  "freeze": {
+    "sha256": "872a3ef7dc5988e0ef50776fdecc0cdc61514e5f1a4e248ca15295f8a36a958f",
+    "bytes": 62488
+  },
+  "order": [
+    "UD"
+  ],
+  "max_model_images": 182,
+  "downloads": 0,
+  "training_updates": 0,
+  "device": "NVIDIA GeForce RTX 3090",
+  "torch": "2.2.2+cu121",
+  "cuda": "12.1"
+}

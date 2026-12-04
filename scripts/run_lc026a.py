@@ -109,12 +109,12 @@ def train(run, source):
              min_gib=MIN_GIB, freeze_path=FREEZE)
 
 
-def archive_training(run):
-    archive(run, destination=DEST, arms=ARMS, train_images=IMAGES, batch_size=BATCH, epochs=EPOCHS)
-    root = DEST / "training"
+def archive_training(run, *, destination=DEST, arms=ARMS):
+    archive(run, destination=destination, arms=arms, train_images=IMAGES, batch_size=BATCH, epochs=EPOCHS)
+    root = destination / "training"
     evidence = read(root / "evidence.json")
     updates, epochs = [], []
-    for arm in ARMS:
+    for arm in arms:
         file = root / arm / "history.json.gz"
         if not file.is_file():
             continue
@@ -141,7 +141,7 @@ def archive_training(run):
                            "peak_reserved_bytes": row["peak_train_reserved_bytes"], "seconds": row["train_seconds"],
                            **{k: float(v) for k, v in zip(FIELDS, values.mean(0), strict=True)}})
     if evidence["status"] == "COMPLETE":
-        need(len(epochs) == 160 and len(updates) == 6080, "density archive coverage differs")
+        need(len(epochs) == EPOCHS * len(arms) and len(updates) == UPDATES * len(arms), "density archive coverage differs")
     else:
         evidence["status"] = "BLOCKED"
     for name, rows in (("density_updates.csv", updates), ("epochs.csv", epochs)):
@@ -151,7 +151,7 @@ def archive_training(run):
     evidence["density_updates_archived"] = len(updates)
     write_json(root / "evidence.json", evidence)
     if rows:
-        with (DEST / "training.md").open("a", encoding="utf-8") as stream:
+        with (destination / "training.md").open("a", encoding="utf-8") as stream:
             stream.write("\n[Density updates](training/density_updates.csv) · [Epoch metrics and resources](training/epochs.csv)\n")
 
 

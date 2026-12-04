@@ -48,7 +48,8 @@ def density_regression_mode(config):
     if mode is None:
         return None
     dual = mode == "dual"
-    if (mode not in ("density", "dual") or config["variant"] != "shared_4" or config["slots"] != 2
+    variants = ("shared_4", "unshared_4") if mode == "density" else ("shared_4",)
+    if (mode not in ("density", "dual") or config["variant"] not in variants or config["slots"] != 2
             or config["early_loss_weight"] != .25 or config.get("backbone_bn") != "train"
             or not all(config.get(k) is True for k in ("loop_norm", "depth_screen", "continuous_time", "full_shb_train_only"))
             or any(config.get(k) for k in ("density_weight", "refinement", "lcsr", "qacs", "dqs", "lcpr", "prs",
