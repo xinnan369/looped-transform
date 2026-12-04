@@ -42,8 +42,9 @@ INITIAL = dict(zip(ARMS, (
 
 def plans():
     sha = read(Path("reports/LC-026A/freeze.json"))["plans"]
-    unshared = read(Path("reports/LC-030A/SHA/freeze.json"))["plans"]
-    registered = {"BD": sha["D"], "UD": unshared["UD"], "BJ": sha["J"], "UJ": unshared["UJ"]}
+    sha_unshared = read(Path("reports/LC-030A/SHA/freeze.json"))["plans"]
+    shb_unshared = read(Path("reports/LC-030A/SHB/freeze.json"))["plans"]
+    registered = {"BD": sha["D"], "UD": shb_unshared["UD"], "BJ": sha["J"], "UJ": sha_unshared["UJ"]}
     states, cores = {}, {}
     for arm, expected in registered.items():
         cfg = expected["config"]
