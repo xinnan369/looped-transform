@@ -109,17 +109,18 @@ def train(run, source):
              min_gib=MIN_GIB, freeze_path=FREEZE)
 
 
-def archive_training(run, *, destination=DEST, train_images=IMAGES):
-    archive(run, destination=destination, arms=ARMS, train_images=train_images, batch_size=BATCH, epochs=EPOCHS)
+def archive_training(run, *, destination=DEST, train_images=IMAGES, arms=ARMS):
+    archive(run, destination=destination, arms=arms, train_images=train_images, batch_size=BATCH, epochs=EPOCHS)
     root = destination / "training"
     steps = (train_images + BATCH - 1) // BATCH
     evidence = read(root / "evidence.json")
     updates, epochs = [], []
-    for arm in ARMS:
+    for arm in arms:
         file = root / arm / "history.json.gz"
         if not file.is_file():
             continue
         for row in json.loads(gzip.decompress(file.read_bytes())):
+            aux = "qpc_updates" in row
             values = np.asarray(row["density_updates"])
             need(values.shape == (steps, len(FIELDS)) and np.isfinite(values).all(),
                  f"{arm}: missing or nonfinite density update evidence")
@@ -127,12 +128,12 @@ def archive_training(run, *, destination=DEST, train_images=IMAGES):
             updates.extend({"arm": arm, "epoch": e, "batch": i, "update": (e - 1)*steps + i,
                             **dict(zip(FIELDS, v, strict=True))} for i, v in enumerate(values, 1))
             epochs.append({"arm": arm, "epoch": e, "crops": row["crops"], "updates": row["optimizer_updates"],
-                           "loss": row["loss"], "point_early": row["early_loss"] if arm == "J" else None,
-                           "point_final": row["final_loss"] if arm == "J" else None,
-                           "point_classification": row["classification_loss"] if arm == "J" else None,
-                           "point_offset": row["offset_loss"] if arm == "J" else None,
+                           "loss": row["loss"], "point_early": row["early_loss"] if aux else None,
+                           "point_final": row["final_loss"] if aux else None,
+                           "point_classification": row["classification_loss"] if aux else None,
+                           "point_offset": row["offset_loss"] if aux else None,
                            "point_hqr": row.get("hqr_rank_loss"), "point_qp_lcu": row.get("qp_loss"),
-                           "point_qpc_mean": float(np.mean(np.asarray(row["qpc_updates"])[:, 0])) if arm == "J" else None,
+                           "point_qpc_mean": float(np.mean(np.asarray(row["qpc_updates"])[:, 0])) if aux else None,
                            "grad_l2": row["gradient_l2"]["mean"],
                            "crop_sha": row["crop_order_sha256"], "image_sha": row["image_order_sha256"],
                            "learning_rates_sha256": json_digest(row["learning_rates"]),
@@ -142,7 +143,7 @@ def archive_training(run, *, destination=DEST, train_images=IMAGES):
                            "peak_reserved_bytes": row["peak_train_reserved_bytes"], "seconds": row["train_seconds"],
                            **{k: float(v) for k, v in zip(FIELDS, values.mean(0), strict=True)}})
     if evidence["status"] == "COMPLETE":
-        need(len(epochs) == 160 and len(updates) == 160 * steps, "density archive coverage differs")
+        need(len(epochs) == 80 * len(arms) and len(updates) == 80 * len(arms) * steps, "density archive coverage differs")
     else:
         evidence["status"] = "BLOCKED"
     for name, rows in (("density_updates.csv", updates), ("epochs.csv", epochs)):

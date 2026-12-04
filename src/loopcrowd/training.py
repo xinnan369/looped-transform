@@ -40,6 +40,12 @@ from .targets import DQS_AUXILIARY_WEIGHT, DQS_LOSS_FIELDS, dqs_quality_loss, po
 
 FINAL_UPDATE_FIELDS = ("loss", "gradient_l2", "independent_final_gradient_l2", "qp_selected", "hqr_rank_loss")
 FULL_SHB_UPDATE_FIELDS = ("loss", "gradient_l2", "early_loss", "final_loss")
+UNSHARED_POINT_FIELDS = ("early_classification_loss", "early_offset_loss", "classification_loss", "offset_loss",
+                         "hqr_rank_loss", "qp_loss", "qpc_loss")
+
+
+def _unshared_density(config):
+    return config.get("variant") == "unshared_4" and config.get("density_regression") in ("density", "dual")
 
 
 def gpu_scaler(device, precision):
@@ -138,6 +144,14 @@ def train_step(model, optimizer, scaler, images, target, config, device, diagnos
         grads = [p.grad.detach() for p in model.parameters() if p.grad is not None]
         norms = torch._foreach_norm(grads)
         diagnostics["gradient_l2"] = torch.linalg.vector_norm(torch.stack(norms))
+        if _unshared_density(config):
+            block_norms = []
+            for block in model.blocks:
+                grads = [p.grad for name, p in block.named_parameters() if name.startswith(("attn.", "ffn."))]
+                if any(g is None for g in grads):
+                    raise ValueError("unshared density block has a disconnected gradient")
+                block_norms.append(torch.linalg.vector_norm(torch.stack(torch._foreach_norm([g.detach() for g in grads]))))
+            diagnostics["density_block_grad_l2"] = torch.stack(block_norms)
         if config.get("independent_final_block"):
             final_grads = [p.grad for p in model.final_block.parameters()]
             if any(value is None for value in final_grads):
@@ -273,6 +287,9 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
     qpc_records = [] if config.get("qpc") else None
     qpc_crops = [] if qpc_records is not None else None
     density_records = [] if config.get("density_regression") else None
+    separate_blocks = _unshared_density(config)
+    block_records = [] if separate_blocks else None
+    point_records = [] if separate_blocks and config["density_regression"] == "dual" else None
     if loop_counts is not None and len(loop_counts) != len(loader):
         raise ValueError("frozen depth schedule does not match optimizer batches")
     scale = scaler.get_scale()
@@ -325,6 +342,10 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
                 qpc_crops.append(torch.stack((diagnostics["qpc_crop_numerator"], diagnostics["qpc_crop_denominator"]), dim=1))
             if density_records is not None:
                 density_records.append(torch.stack([diagnostics[key] for key in DENSITY_FIELDS]))
+            if block_records is not None:
+                block_records.append(diagnostics["density_block_grad_l2"])
+            if point_records is not None:
+                point_records.append(torch.stack([diagnostics[k] for k in UNSHARED_POINT_FIELDS]))
             if guard is not None:
                 guard.record_update()
         else:
@@ -379,6 +400,10 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
             [len(batch) for batch in qpc_crops])]
     if density_records is not None:
         staged_metrics["density_updates"] = torch.stack(density_records).cpu().tolist()
+    if block_records is not None:
+        staged_metrics["density_block_updates"] = torch.stack(block_records).cpu().tolist()
+    if point_records is not None:
+        staged_metrics["unshared_point_updates"] = torch.stack(point_records).cpu().tolist()
     return {
         "loss": mean_loss, "classification_loss": float(class_losses / len(loader)),
         "offset_loss": float(offsets / len(loader)), "crops": images_seen,
@@ -459,13 +484,14 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
     )):
         raise ValueError("LC-021A requires a frozen fresh train-only run")
     if train_only and train_only_dataset == "shanghaitech_a" and (
-        config["variant"] not in ("shared_4", "shifted_unshared_4")
+        (config["variant"] not in ("shared_4", "shifted_unshared_4") and not _unshared_density(config))
         or (config["variant"] == "shared_4" and config.get("hqr") is not True and density_mode != "density")
     ):
         raise ValueError("SHA train-only requires frozen F4-B or U")
     if type(config.get("qpc", False)) is not bool or (config.get("qpc") and not (
         train_only and (train_only_dataset == "shanghaitech_a" or density_mode == "dual") and (batch_size, epochs) == (8, 80)
-        and config["variant"] == "shared_4" and config.get("hqr") is True
+        and (config["variant"] == "shared_4" or (density_mode == "dual" and _unshared_density(config)))
+        and config.get("hqr") is True
         and config.get("qp_lcu") is True and config.get("continuous_time") is True
         and not any(config.get(k) for k in ("qacs", "dqs", "prs", "qpr"))
     )):

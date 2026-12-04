@@ -52,8 +52,8 @@ def parity(joint, model, config):
         for n, height, width in ((1, 64, 64), (2, 96, 128), (3, 80, 72)):
             image = torch.randn(n, 3, height, width, generator=rng)
             calls = []
-            hooks = [layer.register_forward_hook(lambda _m, _a, _r, k=name: calls.append(k))
-                     for name, layer in (("block", model.blocks[0]), ("decode", model.fuse), ("density", model.density))]
+            traced = [("block", block) for block in model.blocks] + [("decode", model.fuse), ("density", model.density)]
+            hooks = [layer.register_forward_hook(lambda _m, _a, _r, k=name: calls.append(k)) for name, layer in traced]
             try:
                 with torch.autocast("cpu", dtype=torch.bfloat16, enabled=precision == "bf16"):
                     a = joint(image)["density"]

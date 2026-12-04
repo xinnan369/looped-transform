@@ -38,6 +38,7 @@ DEPTH4_VARIANTS = ("shared_4", "unshared_4", "shared_4_channel_residual_state", 
 SHIFTED_DEPTH4_VARIANTS = ("shifted_shared_4", "shifted_unshared_4")
 DEPTH8_VARIANTS = ("shared_8", "unshared_8", "shared_8_channel_residual_state", "unshared_8_channel_residual_state")
 DEPTH_VARIANTS = (*DEPTH4_VARIANTS, *DEPTH8_VARIANTS)
+UNSHARED_DENSITY_SEEDS = (42002, 42003, 42004)
 VARIANTS = {
     "cnn_only": (0, False),
     "shared_1": (1, True),
@@ -144,8 +145,9 @@ class LoopCrowd(nn.Module):
         self.loops, self.shared = VARIANTS[variant]
         self.depth_screen = variant in DEPTH_VARIANTS or (depth_screen and variant in SHIFTED_DEPTH4_VARIANTS)
         density_only = density_mode == "density"
+        density_unshared = density_mode in ("density", "dual") and variant == "unshared_4"
         if density_mode is not None and (
-            density_mode not in ("density", "dual") or variant != "shared_4" or slots != 2
+            density_mode not in ("density", "dual") or (variant != "shared_4" and not density_unshared) or slots != 2
             or not all((depth_screen, loop_norm, continuous_time, full_shb_train_only))
             or any((density, refinement, loop_embedding, gradient_checkpointing, freeze_backbone_bn,
                     lcsr, dqs, lcpr, independent_final_block))
@@ -157,7 +159,8 @@ class LoopCrowd(nn.Module):
                                        or not depth_screen or density or loop_embedding or gradient_checkpointing):
             raise ValueError("confidence refinement requires an ungated shifted K=4 depth screen")
         self.refinement = refinement
-        qp_compatible = (variant in ("shared_4", "shifted_shared_4") and depth_screen and loop_norm
+        qp_compatible = ((variant in ("shared_4", "shifted_shared_4") or (density_unshared and density_mode == "dual"))
+                         and depth_screen and loop_norm
                          and slots == 2 and not (lcsr or dqs or lcpr))
         if type(qp_lcu) is not bool or (qp_lcu and not qp_compatible):
             raise ValueError("QP-LCU requires a two-slot, shared K=4 depth screen with LoopNorm")
@@ -211,7 +214,7 @@ class LoopCrowd(nn.Module):
         self.point_offsets = nn.Conv2d(192, slots * 2, 1)
         self.density = nn.Conv2d(192, 1, 1) if density else None
         self.embedding = nn.Parameter(torch.zeros(192)) if loop_embedding else None
-        self.blocks = nn.ModuleList(WindowBlock() for _ in range(1 if self.shared else self.loops))
+        self.blocks = nn.ModuleList(WindowBlock() for _ in range(1 if self.shared or density_unshared else self.loops))
         self.loop_norms = (nn.ModuleList(nn.ModuleList(deepcopy(norm) for norm in
                             (self.blocks[0].norm1, self.blocks[0].norm2)) for _ in range(self.loops - 1))
                            if loop_norm else None)
@@ -257,6 +260,14 @@ class LoopCrowd(nn.Module):
             nn.init.constant_(self.density.bias, -4.59511985)
             if density_only:
                 del self.point_logits, self.point_offsets
+        if density_unshared:
+            for seed in UNSHARED_DENSITY_SEEDS:
+                with torch.random.fork_rng(devices=[]):
+                    torch.random.default_generator.manual_seed(seed)
+                    block = WindowBlock()
+                # Step-specific external LoopNorms replace these unused affinities.
+                del block.norm1, block.norm2
+                self.blocks.append(block)
         if self.freeze_backbone_bn:
             self.train()
 
