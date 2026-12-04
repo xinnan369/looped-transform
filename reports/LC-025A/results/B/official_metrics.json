@@ -1,0 +1,48 @@
+{
+  "overall": {
+    "images": 182,
+    "mae": 131.35714285714286,
+    "rmse": 204.2554826627726,
+    "game0": 131.35714285714286,
+    "game1": null,
+    "game2": null,
+    "game3": null,
+    "gt_total": 78970,
+    "predicted_total": 65637
+  },
+  "groups": {
+    "low": {
+      "images": 64,
+      "mae": 84.625,
+      "rmse": 105.4583744896535,
+      "game0": 84.625,
+      "game1": null,
+      "game2": null,
+      "game3": null,
+      "gt_total": 14238,
+      "predicted_total": 10514
+    },
+    "mid": {
+      "images": 65,
+      "mae": 122.01538461538462,
+      "rmse": 181.67396833126855,
+      "game0": 122.01538461538462,
+      "game1": null,
+      "game2": null,
+      "game3": null,
+      "gt_total": 25786,
+      "predicted_total": 22633
+    },
+    "high": {
+      "images": 53,
+      "mae": 199.24528301886792,
+      "rmse": 298.927895641161,
+      "game0": 199.24528301886792,
+      "game1": null,
+      "game2": null,
+      "game3": null,
+      "gt_total": 38946,
+      "predicted_total": 32490
+    }
+  }
+}
