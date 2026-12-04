@@ -1,0 +1,9 @@
+# LC-027A · Matched unshared density control
+
+Train one U-Density model and compare with reviewed LC-026A B-Density from commit `bb60a6c38f1d4e5a34cc055570af40cb48f3d044`. B's saved weights and official arrays are verified by hash. They are used for provenance and the archived metrics. There is no B retraining or new B inference.
+
+U replaces the reuse of one WindowBlock with four blocks at the same steps. Block one follows the original seed 42 stream. Blocks two through four initialize in isolated CPU generator scopes at 42002, 42003 and 42004. Each extra block contributes only the attention and feed-forward weights. All steps use the same external step-specific LoopNorms and time gates as B. The decoder, backbone, projections, first block and density head must match B at initialization. The four calls remain unshifted. There are no point branches.
+
+Use the exact original density objective, Gaussian target, tile and fractional ownership integration. Both cohorts keep the same 299 training images and original 182 official test images. U trains from scratch with E80, physical batch 8, 3,040 updates, and every crop and LR digest matching B. The RTX 3090 run requires at least 12 GiB free and has a combined 5,400-second GPU cap including evaluation. The run stops on a training or resource mismatch and preserves evidence.
+
+One sealed EMA plus live BN endpoint performs one official sweep. Preserve raw density maps and tiles. Sum the ownership-weighted contributions over tile cells and verify equality with stitched mass and the GAME partition sums. Compare original-label MAE, RMSE and signed bias plus cleaned GAME0–3 using a 2,000-draw paired image bootstrap at seed 2000. Report performance alongside parameter count, nominal FLOPs, memory and latency. This is a one-seed comparison on an observed benchmark. Retain the current primary model pending review and start no automatic follow-up.

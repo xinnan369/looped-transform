@@ -459,7 +459,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
     )):
         raise ValueError("LC-021A requires a frozen fresh train-only run")
     if train_only and train_only_dataset == "shanghaitech_a" and (
-        config["variant"] not in ("shared_4", "shifted_unshared_4")
+        (config["variant"] not in ("shared_4", "shifted_unshared_4") and density_mode != "density")
         or (config["variant"] == "shared_4" and config.get("hqr") is not True and density_mode != "density")
     ):
         raise ValueError("SHA train-only requires frozen F4-B or U")
