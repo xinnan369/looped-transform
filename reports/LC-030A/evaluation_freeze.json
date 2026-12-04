@@ -1,0 +1,14 @@
+{
+  "datasets": {
+    "SHA": {
+      "sha256": "39f5092d34056bef6453a83a14014bc48a339782a1eab04edb4ac3f9a129dbe0",
+      "bytes": 70264
+    },
+    "SHB": {
+      "sha256": "d6a07df9ecadeb7732e9383e38782a78c3613f343a6f00575af95a2a20e196a1",
+      "bytes": 116163
+    }
+  },
+  "remaining_gpu_seconds": 14006.715859932,
+  "max_model_images": 814
+}
