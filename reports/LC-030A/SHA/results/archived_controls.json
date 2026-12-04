@@ -1,0 +1,71 @@
+{
+  "BD": {
+    "commit": "bb60a6c38f1d4e5a34cc055570af40cb48f3d044",
+    "freeze": {
+      "sha256": "8fd8f3222bfef7b6e99486583e334c32fa84eaaaecdbb86a11355e88b7a3e965",
+      "bytes": 221574
+    },
+    "evaluation": {
+      "sha256": "837b4f27877baba600803e7b2e35ea2bd0e7059389a94488567efdc56279b905",
+      "bytes": 63548
+    },
+    "inventory": {
+      "sha256": "e13516b26a9576cf8b16a1ac217eb64ebb7f5d7b656e6a7b6728268936d9f210",
+      "bytes": 84447
+    },
+    "checkpoint": {
+      "sha256": "4f5c2b350fcb0d79aac86244c8a115c331cdd783300e009ef95caf36f6529022",
+      "bytes": 26946226
+    },
+    "state_sha256": "b0d2557ce006f6afa149d31fbd18abd2b02844997e3a9f8ce05f9e707fe40090",
+    "config_sha256": "094c6a37bc7a3121100b8e200c3bc3c3947fe09e7870bc5271851f07dbca823e",
+    "mae": 79.59524921688877,
+    "rmse": 127.67086571896184
+  },
+  "BJ": {
+    "commit": "bb60a6c38f1d4e5a34cc055570af40cb48f3d044",
+    "freeze": {
+      "sha256": "8fd8f3222bfef7b6e99486583e334c32fa84eaaaecdbb86a11355e88b7a3e965",
+      "bytes": 221574
+    },
+    "evaluation": {
+      "sha256": "837b4f27877baba600803e7b2e35ea2bd0e7059389a94488567efdc56279b905",
+      "bytes": 63548
+    },
+    "inventory": {
+      "sha256": "e13516b26a9576cf8b16a1ac217eb64ebb7f5d7b656e6a7b6728268936d9f210",
+      "bytes": 84447
+    },
+    "checkpoint": {
+      "sha256": "260372d11e5617ba017b488b8d37034356b62c3309171a2b48724465e2989670",
+      "bytes": 28474332
+    },
+    "state_sha256": "366039fc8ae18f2c3a8079dab0a80e747c92fd8790af4e522060c1f3db4ba9be",
+    "config_sha256": "39c1dd73ef56dad307adc26f97f00e15d04fe1e22d8df936d84df11be1186cc2",
+    "mae": 73.46751247780854,
+    "rmse": 123.27903814807839
+  },
+  "UD": {
+    "commit": "025809ec311d7fb4cd8c1227f63ed088115eaa14",
+    "freeze": {
+      "sha256": "7b9f2810526c484792a21d2ee0e3e50fac212d91a2679143de570329e9978dcb",
+      "bytes": 221495
+    },
+    "evaluation": {
+      "sha256": "872a3ef7dc5988e0ef50776fdecc0cdc61514e5f1a4e248ca15295f8a36a958f",
+      "bytes": 62488
+    },
+    "inventory": {
+      "sha256": "dfe14c21a2a08c1aca91edcc11c3e17ec6013e55b792d67931b52d6baaceedf9",
+      "bytes": 31987
+    },
+    "checkpoint": {
+      "sha256": "9b0951be677afbb964b1d76321134f2e378321b97b5db8f4c3c29ec3131ff4cf",
+      "bytes": 48292314
+    },
+    "state_sha256": "6de2229ccc4a2f23456b3afbd62cd0b9042634df460931da6d4de089f0c45799",
+    "config_sha256": "14761a9a92aa5374a8d96af0558f516830f1f086c36f2175702f9f76f3601f4a",
+    "mae": 78.87477617277521,
+    "rmse": 128.2598365133819
+  }
+}

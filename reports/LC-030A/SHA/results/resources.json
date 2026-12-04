@@ -1,0 +1,47 @@
+{
+  "BD": {
+    "images": 182,
+    "ms_median": 60.31407099999342,
+    "ms_p95": 78.53780310010733,
+    "seconds": 10.835263442000041,
+    "peak_allocated_bytes": 180854272,
+    "peak_reserved_bytes": 226492416,
+    "trained_parameters": 1637505,
+    "scored_parameters": 1637505,
+    "nominal_final_tile_flops": 40364195840
+  },
+  "BJ": {
+    "images": 182,
+    "ms_median": 81.84052300009625,
+    "ms_p95": 98.6140530999023,
+    "seconds": 19.782397914000057,
+    "peak_allocated_bytes": 194335232,
+    "peak_reserved_bytes": 356515840,
+    "trained_parameters": 1639451,
+    "scored_parameters": 1639451,
+    "nominal_final_tile_flops": 54948315136
+  },
+  "UD": {
+    "images": 182,
+    "ms_median": 62.90488050001386,
+    "ms_p95": 73.98885275005682,
+    "seconds": 11.04173627099999,
+    "peak_allocated_bytes": 188852224,
+    "peak_reserved_bytes": 230686720,
+    "native_images_per_second": 16.482914963111796,
+    "trained_parameters": 2969793,
+    "scored_parameters": 2969793,
+    "nominal_final_tile_flops": 40364195840
+  },
+  "UJ": {
+    "images": 182,
+    "ms_median": 61.59196549992885,
+    "ms_p95": 86.76863445023173,
+    "seconds": 11.278268774000026,
+    "peak_allocated_bytes": 188852224,
+    "peak_reserved_bytes": 230686720,
+    "trained_parameters": 2971739,
+    "scored_parameters": 2969793,
+    "nominal_final_tile_flops": 40364195840
+  }
+}

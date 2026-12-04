@@ -1,0 +1,48 @@
+{
+  "BD": {
+    "commit": "429bd416a03d6be272607b0b9f28d7c25b409620",
+    "freeze": {
+      "sha256": "60fb9e328808271b5448e9fed9a3cda4d1e5c68ddab18b99411c5d7f58cd8073",
+      "bytes": 359944
+    },
+    "evaluation": {
+      "sha256": "365b2d75b15d91d9ff490ceaa223d6e62a0fc503444ae868f2464f355886fb83",
+      "bytes": 115767
+    },
+    "inventory": {
+      "sha256": "6f12993516387eb956d7b86f377bbdff026986e73330f2e76edda61b275ae51f",
+      "bytes": 90018
+    },
+    "checkpoint": {
+      "sha256": "fcee29f53a9ca8f31fba6907854f624d72419d0cfc42dc065403bcbe950c1d85",
+      "bytes": 27110066
+    },
+    "state_sha256": "1d41df84fe62521a953c51b2403e38c16ec995940338968af63e2f7aecf55c6d",
+    "config_sha256": "094c6a37bc7a3121100b8e200c3bc3c3947fe09e7870bc5271851f07dbca823e",
+    "mae": 9.94620823998582,
+    "rmse": 18.127997140934124
+  },
+  "BJ": {
+    "commit": "429bd416a03d6be272607b0b9f28d7c25b409620",
+    "freeze": {
+      "sha256": "60fb9e328808271b5448e9fed9a3cda4d1e5c68ddab18b99411c5d7f58cd8073",
+      "bytes": 359944
+    },
+    "evaluation": {
+      "sha256": "365b2d75b15d91d9ff490ceaa223d6e62a0fc503444ae868f2464f355886fb83",
+      "bytes": 115767
+    },
+    "inventory": {
+      "sha256": "6f12993516387eb956d7b86f377bbdff026986e73330f2e76edda61b275ae51f",
+      "bytes": 90018
+    },
+    "checkpoint": {
+      "sha256": "c0deb466d555cd2875b445ea858dd3917f0ef34243f0db8ee46bc0a004ff87d2",
+      "bytes": 29096860
+    },
+    "state_sha256": "5e95e6e1de8afafef5b4b9bff33556ad4e851c1f2673d7fbd62462163369d025",
+    "config_sha256": "39c1dd73ef56dad307adc26f97f00e15d04fe1e22d8df936d84df11be1186cc2",
+    "mae": 12.511604952618125,
+    "rmse": 24.144763517289526
+  }
+}
