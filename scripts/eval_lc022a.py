@@ -48,70 +48,72 @@ def verified_official(source, frozen):
     return cohort, assets
 
 
-def freeze_eval(source, run, *, destination=DEST, issue=99):
+def freeze_eval(source, run, *, destination=DEST, issue=99, arms=ARMS):
     train_freeze, eval_freeze = destination / "freeze.json", destination / "evaluation_freeze.json"
     frozen = read(train_freeze)
     revision = check_binding(frozen, derived=DERIVED)
     training = read(run / "training/progress.json")
-    remaining = BUDGET_SECONDS - training["gpu_budget_seconds_used"]
+    cap = frozen["gpu_seconds_cap_including_evaluation"]
+    remaining = cap - training["gpu_budget_seconds_used"]
     need(not eval_freeze.exists() and remaining > 0, "missing evaluation budget or existing freeze")
     _, assets = verified_official(source, frozen)
     models = {}
-    for arm, model, facts in trained_models(run, frozen, destination=destination, arms=ARMS, train_images=299):
+    for arm, model, facts in trained_models(run, frozen, destination=destination, arms=arms, train_images=299):
         proof = [synthetic(model, frozen["plans"][arm]["config"], "U" if arm == "U" else "F", precision)
                  for precision in ("fp32", "bf16")]
         models[arm] = facts | {"synthetic": proof}
-    need(list(models) == list(ARMS), "checkpoint registry is incomplete")
+    need(list(models) == list(arms), "checkpoint registry is incomplete")
     write_json(eval_freeze, {"issue": issue, "training_archive_commit": revision, "training_freeze": evidence_ref(train_freeze),
         "training_evidence": evidence_ref(destination / "training/evidence.json"), "source_manifest": evidence_ref(source),
-        "derived_manifest": frozen["derived_manifest"], "models": models, "order": list(ARMS), "test_assets": assets,
+        "derived_manifest": frozen["derived_manifest"], "models": models, "order": list(arms), "test_assets": assets,
         "raw_gt": 78970, "cleaned_gt": 78862, "oob": 108, "count_strict": CUTOFF, "raw_strict": .05,
         "density_tertiles": frozen["density_tertiles"], "tile": 512, "overlap": 128, "precision": "bf16",
-        "remaining_gpu_seconds": remaining, "max_model_images": 364,
+        "remaining_gpu_seconds": remaining, "max_model_images": IMAGES * len(arms),
         "bootstrap": {"draws": 2000, "seed": 2000}, "no_internal_evaluation": True, "sha_official": "182 authorized official images"})
-    print(f"Both E{models['B']['epoch']}/{models['B']['ema_step']} EMA checkpoints and 182 ordered test images frozen.", flush=True)
+    print(f"{len(models)} E{models['B']['epoch']}/{models['B']['ema_step']} EMA endpoints and 182 test images frozen.", flush=True)
 
 
-def evaluate(source, run, *, destination=DEST):
+def evaluate(source, run, *, destination=DEST, arms=ARMS, min_gib=8):
     train_freeze, eval_freeze = destination / "freeze.json", destination / "evaluation_freeze.json"
     training = read(train_freeze)
     revision = check_binding(training, derived=DERIVED)
     frozen = read(eval_freeze)
+    scope_images = IMAGES * len(arms)
     git("merge-base", "--is-ancestor", frozen["training_archive_commit"], revision)
     need(frozen["training_freeze"] == evidence_ref(train_freeze)
          and frozen["training_evidence"] == evidence_ref(destination / "training/evidence.json")
-         and frozen["order"] == list(ARMS) and frozen["max_model_images"] == 364
+         and frozen["order"] == list(arms) and frozen["max_model_images"] == scope_images
          and frozen["count_strict"] == CUTOFF, "official evaluation freeze differs")
     cohort, assets = verified_official(source, training)
     need(assets == frozen["test_assets"], "pre-evaluation official cohort changed")
     models = {}
-    for arm, model, facts in trained_models(run, training, destination=destination, arms=ARMS, train_images=299):
+    for arm, model, facts in trained_models(run, training, destination=destination, arms=arms, train_images=299):
         need(all(frozen["models"][arm][k] == v for k, v in facts.items()), f"{arm}: evaluation checkpoint differs")
         models[arm] = model, training["plans"][arm]["config"]
-    need(list(models) == list(ARMS), "evaluation cannot proceed without both bound models")
-    check_headroom()
+    need(list(models) == list(arms), "evaluation requires every bound model")
+    check_headroom(min_gib=min_gib)
     start = perf_counter()
     remaining = frozen["remaining_gpu_seconds"]
-    need(0 < remaining <= BUDGET_SECONDS, "invalid GPU time budget")
+    need(0 < remaining <= training["gpu_seconds_cap_including_evaluation"] <= BUDGET_SECONDS, "invalid GPU time budget")
 
     def check():
         need(perf_counter() - start < remaining, "reached the shared training/evaluation GPU time cap")
 
     output = run / "official"
     output.mkdir()
-    write_json(output / "binding.json", {"commit": revision, "freeze": evidence_ref(eval_freeze), "order": list(ARMS),
-        "max_model_images": 364, "training_updates": 0, "downloads": 0, "count_strict": CUTOFF})
+    write_json(output / "binding.json", {"commit": revision, "freeze": evidence_ref(eval_freeze), "order": list(arms),
+        "max_model_images": scope_images, "training_updates": 0, "downloads": 0, "count_strict": CUTOFF})
     for arm, pair in models.items():
         check()
         torch.cuda.empty_cache()
-        check_headroom(allow_self=True)
+        check_headroom(allow_self=True, min_gib=min_gib)
         one = output / arm
         one.mkdir()
         evaluate_models(one, source, revision, {arm: pair}, cohort, check=check,
                         density_boundaries=frozen["density_tertiles"], expected_images=IMAGES, expected_gt=EXPECTED_GT)
         need(state_sha(pair[0]) == frozen["models"][arm]["model_state_sha256"], f"{arm}: evaluation mutated state")
     check()
-    write_json(output / "scope.json", {"model_images": 364, "ordered_models": list(models),
+    write_json(output / "scope.json", {"model_images": scope_images, "ordered_models": list(models),
                                       "gpu_seconds": perf_counter() - start, "training_updates": 0})
 
 

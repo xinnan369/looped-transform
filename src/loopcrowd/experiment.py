@@ -82,7 +82,7 @@ def read_config(path, variant=None):
     overrides = json.loads(path.read_text(encoding="utf-8"))
     optional = {"ema_decay", "depth_screen", "depth_readout_start_epoch", "refinement", "loop_norm", "train_crop_size",
                 "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr", "photometric", "continuous_time",
-                "independent_final_block", "full_shb_train_only"}
+                "independent_final_block", "full_shb_train_only", "qpc"}
     unknown = overrides.keys() - DEFAULT_CONFIG.keys() - optional
     if unknown:
         raise ValueError(f"unknown config keys: {sorted(unknown)}")
@@ -206,6 +206,10 @@ def read_config(path, variant=None):
         config.pop("independent_final_block", None)
     if not full_shb_mode(config):
         config.pop("full_shb_train_only", None)
+    if type(config.get("qpc", False)) is not bool:
+        raise ValueError("qpc must be a boolean")
+    if not config.get("qpc", False):
+        config.pop("qpc", None)
     return config
 
 

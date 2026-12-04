@@ -284,7 +284,7 @@ def train(run):
 
 
 def run_arms(run, frozen, revision, *, derived=DERIVED, arms=ARMS, train_images=400,
-             dataset="shanghaitech_b", min_gib=8, freeze_path=None):
+             dataset="shanghaitech_b", min_gib=8, freeze_path=None, budget_seconds=BUDGET_SECONDS):
     config = frozen["plans"][arms[0]]["config"]
     batch, epochs = config["batch_size"], config["epochs"]
     updates = epochs * ((train_images + batch - 1) // batch)
@@ -292,13 +292,13 @@ def run_arms(run, frozen, revision, *, derived=DERIVED, arms=ARMS, train_images=
              (batch, epochs) for arm in arms), "train-only arm horizons differ")
     headroom = check_headroom(min_gib=min_gib)
     budget = perf_counter()
-    deadline = budget + BUDGET_SECONDS
+    deadline = budget + budget_seconds
     output = run / "training"
     output.mkdir()
     freeze_path = freeze_path or derived.parent / "freeze.json"
     write_json(output / "binding.json", {"commit": revision, "freeze": evidence_ref(freeze_path), "order": list(arms),
         "initial_free_bytes": headroom, "gpu": torch.cuda.get_device_name(0), "max_updates": len(arms) * updates,
-        "validation_sweeps": 0, "official_forwards": 0, "downloads": 0, "budget_seconds": BUDGET_SECONDS})
+        "validation_sweeps": 0, "official_forwards": 0, "downloads": 0, "budget_seconds": budget_seconds})
     sealed = {}
     for arm in arms:
         guard = DeadlineGuard(deadline, updates=updates)
@@ -322,7 +322,7 @@ def run_arms(run, frozen, revision, *, derived=DERIVED, arms=ARMS, train_images=
         sealed[arm] = facts | {"seconds": perf_counter() - begin, "free_bytes_before_arm": headroom}
         write_json(output / "sealed.json", sealed)
     used = perf_counter() - budget
-    need(used < BUDGET_SECONDS and list(sealed) == list(arms), "cannot close incomplete or over-budget training")
+    need(used < budget_seconds and list(sealed) == list(arms), "cannot close incomplete or over-budget training")
     write_json(output / "progress.json", {"status": "completed", "completed": list(sealed), "gpu_budget_seconds_used": used})
 
 
@@ -365,7 +365,8 @@ def archive(run, *, destination=DEST, arms=ARMS, train_images=400, batch_size=2,
              and read(folder / "progress.json")["status"] == "completed", "cannot publish incomplete training")
         lines = [f"# {destination.name} · Train-only execution", "",
             f"**COMPLETE**. All {len(arms)} endpoints completed at E{epochs} EMA step {epochs * steps} with zero validation sweeps.",
-            "", f"Training used {status['gpu_budget_seconds_used']:.1f} seconds of the shared 10,800 second GPU cap.",
+            "", f"Training used {status['gpu_budget_seconds_used']:.1f} seconds of the shared "
+                f"{read(folder / 'binding.json')['budget_seconds']:,} second GPU cap.",
             "", "| Arm | Updates | Checkpoint SHA-256 | Peak reserved bytes |", "|---|---:|---|---:|"]
         for arm, info in sealed.items():
             lines.append(f"| {arm} | {info['ema_step']} | {info['checkpoint']['sha256']} | {info['peak_reserved_bytes']:,} |")

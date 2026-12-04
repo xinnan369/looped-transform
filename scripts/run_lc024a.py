@@ -140,11 +140,11 @@ def train(run, source):
              min_gib=MIN_GIB, freeze_path=FREEZE)
 
 
-def archive_training(run):
-    archive(run, destination=DEST, arms=ARMS, train_images=IMAGES, batch_size=BATCH, epochs=EPOCHS)
-    target = DEST / "training"
+def archive_training(run, *, destination=DEST, arms=ARMS):
+    archive(run, destination=destination, arms=arms, train_images=IMAGES, batch_size=BATCH, epochs=EPOCHS)
+    target = destination / "training"
     rows = []
-    for arm in ARMS:
+    for arm in arms:
         history = target / arm / "history.json.gz"
         if history.is_file():
             for h in json.loads(gzip.decompress(history.read_bytes())):
@@ -165,7 +165,7 @@ def archive_training(run):
 
         table(target / "epochs.csv", rows)
         fig, axes = plt.subplots(1, 2, figsize=(9, 3.3), layout="constrained")
-        for arm in ARMS:
+        for arm in arms:
             selected = [r for r in rows if r["arm"] == arm]
             for ax, key, label in zip(axes, ("final_loss", "gradient_l2_mean"), ("Final point loss", "Mean gradient L2"), strict=True):
                 ax.plot([r["epoch"] for r in selected], [r[key] for r in selected], label=arm)
@@ -175,12 +175,12 @@ def archive_training(run):
             ax.legend()
         fig.savefig(target / "curves.png", dpi=150)
         plt.close(fig)
-        with (DEST / "training.md").open("a", encoding="utf-8") as stream:
+        with (destination / "training.md").open("a", encoding="utf-8") as stream:
             stream.write("\n[Epoch and resource records](training/epochs.csv) · [Training curves](training/curves.png)\n")
     evidence = read(target / "evidence.json")
     if evidence["status"] != "COMPLETE":
         evidence["status"] = "BLOCKED"
-        report = DEST / "training.md"
+        report = destination / "training.md"
         report.write_text(report.read_text().replace("PARTIAL / STOP", "BLOCKED"), encoding="utf-8")
     for name in ("epochs.csv", "curves.png"):
         if (target / name).is_file():

@@ -83,22 +83,22 @@ def report(target, rows, models):
     return decisions
 
 
-def historical(cohort, target):
-    root = PRIOR / "results"
+def historical(cohort, target, *, prior_root=PRIOR, epoch=40, base=BASE):
+    root = prior_root / "results"
     inventory = read(root / "evidence.json")
-    need(inventory["status"] == "COMPLETE / READY_FOR_REVIEW", "E40 evidence incomplete")
+    need(inventory["status"] == "COMPLETE / READY_FOR_REVIEW", f"E{epoch} evidence incomplete")
     needed = {f"{arm}/{name}" for arm in ARMS for name in (
         "predictions.jsonl", "official_per_image.csv", "cleaned_per_image.csv")}
     needed.update(f"{a}/native/{n:03}.npz" for a in ARMS for n in range(1, 183))
     needed.add("official_metrics.csv")
     for name in sorted(needed):
-        need(evidence_ref(root / name) == inventory["files"][name], f"E40 bytes differ: {name}")
-    prior = read(PRIOR / "evaluation_freeze.json")
-    models = {f"{a}40": prior["models"][a] for a in ARMS}
-    data = {f"{a}40": ledger(f"{a}40", root / a, None, cohort, models, native=root / a / "native", reused=True,
+        need(evidence_ref(root / name) == inventory["files"][name], f"E{epoch} bytes differ: {name}")
+    prior = read(prior_root / "evaluation_freeze.json")
+    models = {f"{a}{epoch}": prior["models"][a] for a in ARMS}
+    data = {f"{a}{epoch}": ledger(f"{a}{epoch}", root / a, None, cohort, models, native=root / a / "native", reused=True,
                             count_cutoff=.31, expected_images=182) for a in ARMS}
-    write_json(target / "historical_sources.json", {"reviewed_commit": BASE, "new_e40_forwards": 0,
-        "inventory": evidence_ref(root / "evidence.json"), "evaluation_freeze": evidence_ref(PRIOR / "evaluation_freeze.json"),
+    write_json(target / "historical_sources.json", {"reviewed_commit": base, f"new_e{epoch}_forwards": 0,
+        "inventory": evidence_ref(root / "evidence.json"), "evaluation_freeze": evidence_ref(prior_root / "evaluation_freeze.json"),
         "official_metrics": evidence_ref(root / "official_metrics.csv")})
     return data, models
 
