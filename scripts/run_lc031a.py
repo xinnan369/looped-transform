@@ -102,11 +102,11 @@ def official_splits(root):
 def verify_image_format(root, file, format_name, reference):
     if format_name == "JPEG":
         return None
-    need(format_name == "PNG", f"{file}: unsupported native image format {format_name}")
+    need(format_name in ("PNG", "MPO"), f"{file}: unsupported native image format {format_name}")
     archive = root / f"{file.relative_to(root).parts[0]}.zip"
     with ZipFile(archive) as source:
         need(source.namelist().count(file.name) == 1 and digest(source.read(file.name)) == reference,
-             f"{file}: PNG bytes differ from the original local image archive")
+             f"{file}: {format_name} bytes differ from the original local image archive")
     return archive.name
 
 
