@@ -4,7 +4,7 @@
 
 Original counts define MAE, RMSE, mathematical MSE, bias, NAE and strata. Valid in-frame points alone define GAME. Every excluded point is recorded in local CPU evidence. Exact JPEG-byte overlap against both SHA split manifests defines the sensitivity subset, when needed.
 
-The byte-hashed validation list fixes membership and ordering. In the supplied split, 3098 is a validation image and 3169 is a training image.
+The byte-hashed validation list fixes membership and ordering. In the supplied split, 3098 is a validation image and 3169 is a training image. The official 3265.jpg contains PNG data. Its extracted bytes match images_part4.zip and are decoded at native resolution.
 
 The four SHA E80/EMA3040 arms run serially on one RTX 3090 with at least 12 GiB free. The bound is 7,200 seconds, 2,000 model-image traversals and zero optimizer updates. Native 512-pixel BF16 tiles with overlap 128 use the reviewed decoder and fractional density ownership. Joint models deploy only the density graph after synthetic parity. Original checkpoints stay local and immutable. A failed gate or inference run stops execution.
 

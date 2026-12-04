@@ -1,10 +1,20 @@
 import json
+from zipfile import ZipFile
 
 import numpy as np
 import pytest
 
 from scripts.archive_lc031a import aggregate, bootstrap
-from scripts.run_lc031a import ARMS, metrics, native_tiles, official_splits, parse_points
+from scripts.run_lc031a import ARMS, digest, metrics, native_tiles, official_splits, parse_points, verify_image_format
+
+
+def test_png_with_official_jpg_name_must_match_local_archive(tmp_path):
+    file = tmp_path / "images_part4" / "3265.jpg"
+    with ZipFile(tmp_path / "images_part4.zip", "w") as archive:
+        archive.writestr(file.name, b"original PNG bytes")
+    assert verify_image_format(tmp_path, file, "PNG", digest(b"original PNG bytes")) == "images_part4.zip"
+    with pytest.raises(ValueError, match="bytes differ"):
+        verify_image_format(tmp_path, file, "PNG", digest(b"changed bytes"))
 
 
 def test_validation_preserves_official_order_and_uses_no_assumed_id_range(tmp_path):

@@ -99,6 +99,17 @@ def official_splits(root):
     return splits, ordered
 
 
+def verify_image_format(root, file, format_name, reference):
+    if format_name == "JPEG":
+        return None
+    need(format_name == "PNG", f"{file}: unsupported native image format {format_name}")
+    archive = root / f"{file.relative_to(root).parts[0]}.zip"
+    with ZipFile(archive) as source:
+        need(source.namelist().count(file.name) == 1 and digest(source.read(file.name)) == reference,
+             f"{file}: PNG bytes differ from the original local image archive")
+    return archive.name
+
+
 def cohort(root, *, decode=False):
     splits, ordered = official_splits(root)
     by_id = {}
@@ -125,15 +136,17 @@ def cohort(root, *, decode=False):
             file = by_id[image_id]
             with Image.open(file) as image:
                 w, h = image.size
-                need(image.format == "JPEG", f"{file}: expected JPEG")
+                format_name = image.format
                 if decode:
                     image.load()
             valid = in_frame(pts, w, h)
             original[image_id], cleaned[image_id] = pts, pts[valid]
             ref = evidence_ref(file)
+            container = verify_image_format(root, file, format_name, ref)
             rejected.extend({"image_id": image_id, "point_index": int(i), "point_xy": pts[i].tolist()}
                             for i in np.flatnonzero(~valid))
             info.append({"id": image_id, "image": file.relative_to(root).as_posix(), "image_file": ref,
+                         "image_format": format_name, "verified_source_archive": container,
                          "json": digest(raw), "mat": digest(mat), "width": w, "height": h,
                          "original_gt": len(pts), "cleaned_gt": int(valid.sum()), "oob": int((~valid).sum()),
                          "tiles": len(native_tiles(w, h)), "sha_exact_overlap": [s for s, hsh in sha_index.items() if ref["sha256"] in hsh]})
