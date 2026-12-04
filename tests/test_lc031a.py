@@ -21,7 +21,11 @@ def test_official_annotation():
 @pytest.mark.parametrize("width,height", [(517, 363), (8688, 5792)])
 def test_frozen_native_mass_and_game(width, height):
     boxes, ownership = zip(*native_tiles(width, height))
-    maps = np.ones((len(boxes), 128, 128), dtype=np.float32)
+    maps = np.zeros((len(boxes), 128, 128), dtype=np.float32)
+    for mass, (x0, y0, x1, y1) in zip(maps, boxes, strict=True):
+        widths = np.minimum(4, x1 - np.arange(x0, x1, 4))
+        heights = np.minimum(4, y1 - np.arange(y0, y1, 4))
+        mass[:len(heights), :len(widths)] = np.outer(heights, widths) / 16
     record = {"id": "3110", "width": width, "height": height, "original_gt": 0, "oob": 0, "sha_exact_overlap": []}
     result = metrics(record, np.empty((0, 2)), maps, boxes, ownership)
     assert result["group"] == "0"
