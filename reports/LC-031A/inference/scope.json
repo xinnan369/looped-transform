@@ -1,0 +1,11 @@
+{
+  "model_images": 2000,
+  "ordered_models": [
+    "BD",
+    "UD",
+    "BJ",
+    "UJ"
+  ],
+  "gpu_seconds": 1524.83066234,
+  "optimizer_updates": 0
+}
