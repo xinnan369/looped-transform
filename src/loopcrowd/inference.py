@@ -138,9 +138,10 @@ def coordinate_pair(decoded, cells, output, tile, floor, stride):
 
 @torch.inference_mode()
 def predict_image(model, image, config, device, *, loop_count=None, trace=None, require_finite=False,
-                  export_identity=False):
+                  export_identity=False, density_observer=None):
     return _predict_tiles(model, image, config, device, loop_count=loop_count, trace=trace,
-                          require_finite=require_finite, export_identity=export_identity)["final"]
+                          require_finite=require_finite, export_identity=export_identity,
+                          density_observer=density_observer)["final"]
 
 
 @torch.inference_mode()
@@ -164,7 +165,7 @@ def predict_image_depth(model, image, config, device, *, diagnostic=True, export
 def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None, staged=False, require_finite=False,
                    depth_norms=None, depth_diagnostic=True, export_identity=False, midpoint_maps=None,
                    refinement_gains=None, out_of_frame=None, native_final=None, paired_final=None, quality=False,
-                   coordinate_pairs=None, tile_observer=None):
+                   coordinate_pairs=None, tile_observer=None, density_observer=None):
     if out_of_frame is not None and not export_identity:
         raise ValueError("out-of-frame identities require export_identity")
     if paired_final is not None and (native_final is None or not export_identity):
@@ -174,6 +175,9 @@ def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None,
     if tile_observer is not None and (depth_norms is None or not depth_diagnostic or not export_identity):
         raise ValueError("tile observer requires diagnostic readouts and candidate identities")
     size, overlap = config["tile_size"], config["tile_overlap"]
+    density_only = config.get("density_regression") == "density"
+    if density_only and density_observer is None:
+        raise ValueError("density-only inference requires a tile sink")
     stages = ("early", "final") if staged else ("final",)
     if depth_norms is not None:
         selected = model.depth_readout_stages(depth_diagnostic, **({"loop_count": loop_count} if loop_count is not None else {}))
@@ -252,11 +256,19 @@ def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None,
                     scores, valid = midpoint_uncertainty(outputs["early"]["logits"], point_valid)
                     midpoint_maps.append((scores[0].cpu().numpy(), valid[0].cpu().numpy()))
             if require_finite:
-                finite = [torch.isfinite(output[key]).all() for output in outputs.values() for key in ("logits", "offsets")]
+                keys = ("density",) if density_only else ("logits", "offsets")
+                finite = [torch.isfinite(output[key]).all() for output in outputs.values() for key in keys]
                 if quality:
                     finite.append(torch.isfinite(outputs["final"]["quality_logits"]).all())
                 if not torch.stack(finite).all():
                     raise ValueError("nonfinite tiled logits or offsets")
+            if density_observer is not None:
+                mass = outputs["final"]["density"][0, 0]
+                if mass.dtype != torch.float32 or not (torch.isfinite(mass) & (mass >= 0)).all():
+                    raise ValueError("invalid native density tile")
+                density_observer(tiles[-1], mass.cpu().numpy())
+            if density_only:
+                continue
             if observer is not None:
                 observer.finish(outputs, config["localization_min_score"], model.stride)
             if paired_final is not None:
@@ -291,6 +303,8 @@ def _predict_tiles(model, image, config, device, *, loop_count=None, trace=None,
                     candidate_keys[stage].append(np.column_stack((source, cells[valid])))
                 if with_quality:
                     quality_scores.append(q[valid])
+    if density_only:
+        return {"final": None}
     results = {stage: TilePredictions(*(np.concatenate(values) for values in arrays), tiles,
                                       np.concatenate(candidate_keys[stage]) if export_identity else None,
                                       np.concatenate(quality_scores) if quality and stage == "final" else None)

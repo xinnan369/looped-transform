@@ -12,10 +12,11 @@ from torch.utils.data import DataLoader
 from .accuracy_diagnosis import density
 from .calibration import count_match_metrics, json_digest, summarize_counts
 from .data import TrainingCrops, load_rgb, photometric_enabled, training_spacings
+from .density_regression import FIELDS as DENSITY_FIELDS, density_loss
 from .diagnostics import LoopStatistics
 from .ema import ParameterEMA, preserve_training_context
 from .experiment import (
-    DEFAULT_CONFIG, checkpoint, continuous_time_mode, file_sha, full_shb_mode, independent_final_mode, load_checkpoint, make_model,
+    DEFAULT_CONFIG, checkpoint, continuous_time_mode, density_regression_mode, file_sha, full_shb_mode, independent_final_mode, load_checkpoint, make_model,
     provenance, seed_all,
     state_sha, weight_provenance, write_json,
 )
@@ -77,6 +78,18 @@ def supervised_point_loss(model, images, target, config, diagnostics=None, *, lo
     predictions = (model.forward_depth_stages(images, **options) if config.get("depth_screen") else model.forward_stages(images))
     if config.get("continuous_time") and diagnostics is not None:
         diagnostics.update(time_gate_delta_rms=torch.stack(gate_stats), time_state_rms=torch.stack(state_stats))
+    mode = config.get("density_regression")
+    if mode:
+        density_early = density_loss(predictions["early"]["density"], target, "early", diagnostics)
+        density_final = density_loss(predictions["final"]["density"], target, "final", diagnostics)
+        density_total = density_final + .25 * density_early
+        if mode == "density":
+            if diagnostics is not None:
+                zero = density_total.new_zeros(())
+                diagnostics.update(early_loss=density_early.detach(), final_loss=density_final.detach(),
+                                   classification_loss=zero, offset_loss=zero,
+                                   early_classification_loss=zero, early_offset_loss=zero)
+            return density_total
     early_parts = {} if diagnostics is not None else None
     early = point_loss(predictions["early"], target, config["density_weight"], early_parts)
     final = point_loss(predictions["final"], target, config["density_weight"], diagnostics,
@@ -110,7 +123,8 @@ def supervised_point_loss(model, images, target, config, diagnostics=None, *, lo
             diagnostics["qpr_total_final_loss"] = final.detach()
     if config.get("qpc"):
         final = final + QPC_WEIGHT * qpc_loss(predictions["final"], target, diagnostics)
-    return final + weight * early
+    total = final + weight * early
+    return total + density_total if mode else total
 
 
 def train_step(model, optimizer, scaler, images, target, config, device, diagnostics=None, *, require_finite=False,
@@ -258,6 +272,7 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
     full_shb_records = [] if config.get("full_shb_train_only") else None
     qpc_records = [] if config.get("qpc") else None
     qpc_crops = [] if qpc_records is not None else None
+    density_records = [] if config.get("density_regression") else None
     if loop_counts is not None and len(loop_counts) != len(loader):
         raise ValueError("frozen depth schedule does not match optimizer batches")
     scale = scaler.get_scale()
@@ -288,7 +303,8 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
             observed_depths.append(depth)
             keys = ("time_gate_delta_rms", "time_state_rms", "loop_norm_gradient_l2")
             keys += ("hqr_rank_loss",) if config.get("hqr") else ()
-            keys += ("qp_selected", "qp_total_final_loss")
+            if config.get("qp_lcu"):
+                keys += ("qp_selected", "qp_total_final_loss")
             if depth not in depth_stats:
                 depth_stats[depth] = {key: torch.zeros_like(diagnostics[key]) for key in keys} | {"loss": torch.zeros_like(loss)}
             totals = depth_stats[depth]
@@ -307,6 +323,8 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
             if qpc_records is not None:
                 qpc_records.append(torch.stack([diagnostics[key] for key in QPC_FIELDS]))
                 qpc_crops.append(torch.stack((diagnostics["qpc_crop_numerator"], diagnostics["qpc_crop_denominator"]), dim=1))
+            if density_records is not None:
+                density_records.append(torch.stack([diagnostics[key] for key in DENSITY_FIELDS]))
             if guard is not None:
                 guard.record_update()
         else:
@@ -359,6 +377,8 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
         staged_metrics["qpc_updates"] = torch.stack(qpc_records).cpu().tolist()
         staged_metrics["qpc_crop_terms"] = [batch.tolist() for batch in torch.cat(qpc_crops).cpu().split(
             [len(batch) for batch in qpc_crops])]
+    if density_records is not None:
+        staged_metrics["density_updates"] = torch.stack(density_records).cpu().tolist()
     return {
         "loss": mean_loss, "classification_loss": float(class_losses / len(loader)),
         "offset_loss": float(offsets / len(loader)), "crops": images_seen,
@@ -421,6 +441,9 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         raise ValueError("unknown train-only dataset")
     full_size = full_sizes[train_only_dataset] if train_only else None
     batch_size, epochs = config["batch_size"], config["epochs"]
+    density_mode = density_regression_mode(config)
+    if density_mode and not (train_only and train_only_dataset == "shanghaitech_a" and (batch_size, epochs) == (8, 80)):
+        raise ValueError("density regression requires the SHA E80/batch-8 train-only recipe")
     full_train_recipe = (batch_size, epochs) == (2, 40) or (
         train_only_dataset == "shanghaitech_a" and (batch_size, epochs) == (8, 80)
     )
@@ -437,7 +460,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         raise ValueError("LC-021A requires a frozen fresh train-only run")
     if train_only and train_only_dataset == "shanghaitech_a" and (
         config["variant"] not in ("shared_4", "shifted_unshared_4")
-        or (config["variant"] == "shared_4" and config.get("hqr") is not True)
+        or (config["variant"] == "shared_4" and config.get("hqr") is not True and density_mode != "density")
     ):
         raise ValueError("SHA train-only requires frozen F4-B or U")
     if type(config.get("qpc", False)) is not bool or (config.get("qpc") and not (

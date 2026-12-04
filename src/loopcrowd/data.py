@@ -11,6 +11,7 @@ from PIL import Image
 from torch.utils.data import Dataset
 
 from .crops import crop_origin, crop_points
+from .density_regression import gaussian_target
 from .metrics import point_spacing
 from .qp_lcu import build_scenes, crop_metadata
 from .targets import point_targets
@@ -107,7 +108,19 @@ class TrainingCrops(Dataset):
         if self.qp_scenes is not None:
             scene = self.qp_scenes[index]
             options.update(original_ids=indices,anchor_capacity=len(scene.heads))
-        target = point_targets(cropped, size, size, self.config["slots"], valid_width=width, valid_height=height, **options)
+        mode = self.config.get("density_regression")
+        if mode == "density":
+            side = (size + 3) // 4
+            axis = np.arange(side) * 4
+            cells = (cropped // 4).astype(int)
+            occupancy = np.bincount(cells[:, 1] * side + cells[:, 0])
+            target = {"valid": torch.from_numpy(((axis[:, None] < height) & (axis < width))[None]),
+                      "heads": torch.tensor(len(cropped)),
+                      "overflow": torch.tensor(np.maximum(occupancy - self.config["slots"], 0).sum())}
+        else:
+            target = point_targets(cropped, size, size, self.config["slots"], valid_width=width, valid_height=height, **options)
+        if mode:
+            target["gaussian_density"] = torch.from_numpy(gaussian_target(cropped, size, width, height))
         if self.qp_scenes is not None:
             target.update(crop_metadata(scene,indices,(left,top),(width,height),target))
         if draw is not None:
