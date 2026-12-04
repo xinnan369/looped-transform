@@ -442,10 +442,10 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
     full_size = full_sizes[train_only_dataset] if train_only else None
     batch_size, epochs = config["batch_size"], config["epochs"]
     density_mode = density_regression_mode(config)
-    if density_mode and not (train_only and train_only_dataset == "shanghaitech_a" and (batch_size, epochs) == (8, 80)):
-        raise ValueError("density regression requires the SHA E80/batch-8 train-only recipe")
+    if density_mode and not (train_only and (batch_size, epochs) == (8, 80)):
+        raise ValueError("density regression requires an E80/batch-8 train-only recipe")
     full_train_recipe = (batch_size, epochs) == (2, 40) or (
-        train_only_dataset == "shanghaitech_a" and (batch_size, epochs) == (8, 80)
+        (train_only_dataset == "shanghaitech_a" or density_mode is not None) and (batch_size, epochs) == (8, 80)
     )
     if type(train_only) is not bool or train_only != full_shb_mode(config) or (train_only and (
         resume or stop_after is not None or expected is None or guard is None
@@ -464,12 +464,12 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
     ):
         raise ValueError("SHA train-only requires frozen F4-B or U")
     if type(config.get("qpc", False)) is not bool or (config.get("qpc") and not (
-        train_only and train_only_dataset == "shanghaitech_a" and (batch_size, epochs) == (8, 80)
+        train_only and (train_only_dataset == "shanghaitech_a" or density_mode == "dual") and (batch_size, epochs) == (8, 80)
         and config["variant"] == "shared_4" and config.get("hqr") is True
         and config.get("qp_lcu") is True and config.get("continuous_time") is True
         and not any(config.get(k) for k in ("qacs", "dqs", "prs", "qpr"))
     )):
-        raise ValueError("QPC requires the SHA E80/batch-8 F4-B train-only recipe")
+        raise ValueError("QPC requires the registered E80/batch-8 F4-B train-only recipe")
     timed = continuous_time_mode(config)
     if timed != (loop_schedule is not None) or (timed and (
         resume or stop_after is not None or guard is None
