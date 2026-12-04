@@ -43,6 +43,22 @@ def qp_architecture(config):
                 config.get(key) for key in ("lcsr", "qacs", "dqs", "lcpr", "prs", "refinement")))
 
 
+def density_regression_mode(config):
+    mode = config.get("density_regression")
+    if mode is None:
+        return None
+    dual = mode == "dual"
+    if (mode not in ("density", "dual") or config["variant"] != "shared_4" or config["slots"] != 2
+            or config["early_loss_weight"] != .25 or config.get("backbone_bn") != "train"
+            or not all(config.get(k) is True for k in ("loop_norm", "depth_screen", "continuous_time", "full_shb_train_only"))
+            or any(config.get(k) for k in ("density_weight", "refinement", "lcsr", "qacs", "dqs", "lcpr", "prs",
+                                           "qpr", "loop_embedding", "gradient_checkpointing", "photometric",
+                                           "scale_diversity", "independent_final_block", "depth_readout_start_epoch"))
+            or not all(config.get(k, False) is dual for k in ("hqr", "qp_lcu", "qpc"))):
+        raise ValueError("invalid registered density or dual F4-B configuration")
+    return mode
+
+
 def full_shb_mode(config):
     enabled = config.get("full_shb_train_only", False)
     if type(enabled) is not bool:
@@ -53,7 +69,7 @@ def full_shb_mode(config):
         unshared = config["variant"] == "shifted_unshared_4" and not any(
             config.get(key) for key in ("loop_norm", "hqr", "qp_lcu", "continuous_time", "lcsr", "qacs", "dqs",
                                         "lcpr", "prs", "refinement"))
-        if not (shared or unshared) or any(config.get(key) for key in
+        if not (shared or unshared or density_regression_mode(config) == "density") or any(config.get(key) for key in
                 ("independent_final_block", "qpr", "photometric", "scale_diversity", "loop_embedding",
                  "gradient_checkpointing", "density_weight", "depth_readout_start_epoch")):
             raise ValueError("full SHB mode requires one of the registered LC-021A architectures")
@@ -62,7 +78,7 @@ def full_shb_mode(config):
 
 def continuous_time_mode(config):
     enabled = config.get("continuous_time", False)
-    if type(enabled) is not bool or (enabled and not (
+    if type(enabled) is not bool or (enabled and density_regression_mode(config) != "density" and not (
         qp_architecture(config) and config.get("qp_lcu") is True
         and (full_shb_mode(config) or (config["variant"] == "shifted_shared_4" and config.get("hqr") is True))
         and not any(config.get(key) for key in ("qpr", "photometric", "scale_diversity"))
@@ -82,7 +98,7 @@ def read_config(path, variant=None):
     overrides = json.loads(path.read_text(encoding="utf-8"))
     optional = {"ema_decay", "depth_screen", "depth_readout_start_epoch", "refinement", "loop_norm", "train_crop_size",
                 "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr", "photometric", "continuous_time",
-                "independent_final_block", "full_shb_train_only", "qpc"}
+                "independent_final_block", "full_shb_train_only", "qpc", "density_regression"}
     unknown = overrides.keys() - DEFAULT_CONFIG.keys() - optional
     if unknown:
         raise ValueError(f"unknown config keys: {sorted(unknown)}")
@@ -103,7 +119,8 @@ def read_config(path, variant=None):
         raise ValueError("refinement requires the shifted K=4 depth screen")
     loop_norm = config.get("loop_norm", False)
     unshifted_qp = config["variant"] == "shared_4" and config.get("qp_lcu") is True and qp_architecture(config)
-    if type(loop_norm) is not bool or (loop_norm and (not (config["variant"] == "shifted_shared_4" or unshifted_qp)
+    if type(loop_norm) is not bool or (loop_norm and (not (config["variant"] == "shifted_shared_4" or unshifted_qp
+                                                         or density_regression_mode(config) == "density")
                                                      or not depth or refinement is not None)):
         raise ValueError("loop_norm requires an ungated shifted shared K=4 depth screen")
     lcsr = config.get("lcsr", False)
@@ -238,6 +255,7 @@ def make_model(config, initialize):
         qp_lcu=config.get("qp_lcu", False), continuous_time=continuous_time_mode(config),
         independent_final_block=independent_final_mode(config),
         full_shb_train_only=full_shb_mode(config),
+        density_mode=density_regression_mode(config),
     )
 
 

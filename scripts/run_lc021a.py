@@ -252,7 +252,7 @@ def seal_checkpoint(folder, frozen, arm, revision, *, train_images=400):
         if arm != "U":
             time = item["continuous_time"]
             need(time["depths"] == [4] * batch_updates and time["sha256"] == json_digest(time["depths"])
-                 and ("hqr_rank_loss" in time["per_depth"]["4"]) == (arm in ("A", "B")),
+                 and ("hqr_rank_loss" in time["per_depth"]["4"]) == bool(config.get("hqr")),
                  f"{arm}: K4 or HQR diagnostics differ")
     need(index[-1]["sha256"] == reference["sha256"], f"{arm}: checkpoint index digest differs")
     endpoint = {"epoch": epochs, "ema_step": updates}

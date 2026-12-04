@@ -1,0 +1,31 @@
+{
+  "checkpoint": {
+    "checkpoint": {
+      "sha256": "260372d11e5617ba017b488b8d37034356b62c3309171a2b48724465e2989670",
+      "bytes": 28474332
+    },
+    "epoch": 80,
+    "ema_step": 3040,
+    "checkpoint_path": "/home/xinnan/loopcrowd-lc026a.HJY3rP/training/J/last.pt",
+    "config_sha256": "39c1dd73ef56dad307adc26f97f00e15d04fe1e22d8df936d84df11be1186cc2",
+    "model_state_sha256": "366039fc8ae18f2c3a8079dab0a80e747c92fd8790af4e522060c1f3db4ba9be",
+    "training_commit": "45778d397ec60e008c76649fa5cb7eb3b1c87e6a",
+    "run_manifest": {
+      "sha256": "973f95f535e0e1b91c559ab8820ba89529c133d4e53048ac79f2f2d8effaba58",
+      "bytes": 3843
+    },
+    "history": {
+      "sha256": "9993cc8bac6834e21e0f8a8e576e125f51c6502eda58629bcedaef844abfa78d",
+      "bytes": 5454716
+    },
+    "parameters": 1639451,
+    "dense_final_only": 54948315136,
+    "dense_four_readout": 84046299136,
+    "dense_midpoint_final": 54967189504,
+    "peak_allocated_bytes": 6007494144,
+    "peak_reserved_bytes": 6710886400
+  },
+  "prediction_source": "/home/xinnan/loopcrowd-lc026a.HJY3rP/official/J/point",
+  "reused": false,
+  "index_sha256": "b7ee8fb133a0fdb88e32ac99b5277b238e4fa4bb62c4eb64f9ed0c70741921b0"
+}

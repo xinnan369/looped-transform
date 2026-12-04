@@ -138,11 +138,21 @@ class LoopCrowd(nn.Module):
         self, variant, slots=2, pretrained=False, density=False,
         loop_embedding=False, gradient_checkpointing=False, freeze_backbone_bn=False, depth_screen=False,
         refinement=None, loop_norm=False, lcsr=False, dqs=False, lcpr=False, hqr=False, qp_lcu=False,
-        continuous_time=False, independent_final_block=False, full_shb_train_only=False,
+        continuous_time=False, independent_final_block=False, full_shb_train_only=False, density_mode=None,
     ):
         super().__init__()
         self.loops, self.shared = VARIANTS[variant]
         self.depth_screen = variant in DEPTH_VARIANTS or (depth_screen and variant in SHIFTED_DEPTH4_VARIANTS)
+        density_only = density_mode == "density"
+        if density_mode is not None and (
+            density_mode not in ("density", "dual") or variant != "shared_4" or slots != 2
+            or not all((depth_screen, loop_norm, continuous_time, full_shb_train_only))
+            or any((density, refinement, loop_embedding, gradient_checkpointing, freeze_backbone_bn,
+                    lcsr, dqs, lcpr, independent_final_block))
+            or (hqr, qp_lcu) != ((False, False) if density_only else (True, True))
+        ):
+            raise ValueError("invalid registered density or dual F4-B architecture")
+        self.density_mode = density_mode
         if refinement is not None and (refinement not in REFINEMENT_MODES or variant not in SHIFTED_DEPTH4_VARIANTS
                                        or not depth_screen or density or loop_embedding or gradient_checkpointing):
             raise ValueError("confidence refinement requires an ungated shifted K=4 depth screen")
@@ -152,7 +162,7 @@ class LoopCrowd(nn.Module):
         if type(qp_lcu) is not bool or (qp_lcu and not qp_compatible):
             raise ValueError("QP-LCU requires a two-slot, shared K=4 depth screen with LoopNorm")
         if type(loop_norm) is not bool or (loop_norm and (
-            not (variant == "shifted_shared_4" or qp_lcu) or not depth_screen or refinement is not None
+            not (variant == "shifted_shared_4" or qp_lcu or density_only) or not depth_screen or refinement is not None
             or density or loop_embedding or gradient_checkpointing
         )):
             raise ValueError("loop_norm requires an ungated shifted shared K=4 depth screen")
@@ -165,12 +175,12 @@ class LoopCrowd(nn.Module):
         if type(hqr) is not bool or (hqr and (not loop_norm or lcsr or dqs or lcpr or slots != 2)):
             raise ValueError("HQR requires the original two-slot loop-normalized depth screen")
         if type(full_shb_train_only) is not bool or (full_shb_train_only and (
-            independent_final_block or not ((continuous_time and qp_lcu)
+            independent_final_block or not ((continuous_time and (qp_lcu or density_only))
             or (variant == "shifted_unshared_4" and not any((loop_norm, hqr, qp_lcu, continuous_time, lcsr, dqs, lcpr, refinement))))
         )):
             raise ValueError("invalid LC-021A model")
         if type(continuous_time) is not bool or (continuous_time and not (
-            qp_lcu and (full_shb_train_only or (variant == "shifted_shared_4" and hqr))
+            density_only or (qp_lcu and (full_shb_train_only or (variant == "shifted_shared_4" and hqr)))
         )):
             raise ValueError("continuous time requires the original shifted HQR + QP-LCU architecture")
         if type(independent_final_block) is not bool or (independent_final_block and not continuous_time):
@@ -240,6 +250,13 @@ class LoopCrowd(nn.Module):
         if self.final_block is not None:
             # Call four uses its existing external LoopNorm anchor.
             del self.final_block.norm1, self.final_block.norm2
+        if density_mode is not None:
+            with torch.random.fork_rng(devices=[]):
+                self.density = nn.Conv2d(192, 1, 1)
+            nn.init.zeros_(self.density.weight)
+            nn.init.constant_(self.density.bias, -4.59511985)
+            if density_only:
+                del self.point_logits, self.point_offsets
         if self.freeze_backbone_bn:
             self.train()
 
@@ -413,9 +430,13 @@ class LoopCrowd(nn.Module):
                     if selected:
                         readouts[depth_stages[index]] = dict(logits=self.point_logits(features),
                                                            offsets=native.sigmoid().unflatten(1, (self.slots, 2)))
+                        if self.density_mode == "dual":
+                            readouts[depth_stages[index]]["density"] = F.softplus(self.density(features).float())
                 elif selected or depth_stages is None:
                     native_fp32, residual, offsets = self._hqr_offsets(features, coordinate_state, native)
                     prediction = dict(logits=self.point_logits(features), offsets=offsets)
+                    if self.density_mode == "dual":
+                        prediction["density"] = F.softplus(self.density(features).float())
                     if ordinary_final:
                         prediction["ordinary_offsets"] = native.sigmoid().unflatten(1, (self.slots, 2))
                     if native_geometry:
@@ -507,6 +528,8 @@ class LoopCrowd(nn.Module):
 
     def _decode(self, p2, tokens, *, quality=False):
         features = self._decode_features(p2, tokens)
+        if self.density_mode == "density":
+            return {"density": F.softplus(self.density(features).float())}
         batch, _, height, width = features.shape
         result = {
             "logits": self.point_logits(features),
