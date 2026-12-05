@@ -4,4 +4,13 @@
 
 One fresh seed-42 BD-R run uses the exact 3,109-image NWPU train split, E80, batch8 with a five-image last batch, crop768 and 31,120 optimizer updates. It seals the E80 EMA weights with live BN. A single local RTX 3090 attempt is bounded by 12,000 seconds for training and inference. The sole post-seal sweep uses the previously observed public validation cohort of 500 images at native resolution, tile512 overlap128 BF16. Archived BD and BJ predictions supply the comparisons. This run has no hidden-test phase.
 
-The practical recovery criteria are mass ratios of at least .60 at E40 and .80 at E80, lower validation MAE and RMSE than BD, and a smaller absolute bias. The archived report shows stratified and zero-count results and paired BD-R minus BD intervals. One source seed and the combined intervention limit mechanistic and generalizations claims.
+The practical recovery criteria are mass ratios of at least .60 at E40 and .80 at E80, lower validation MAE and RMSE than BD, and a smaller absolute bias. The archived report shows stratified and zero-count results and paired BD-R minus BD intervals. One source seed and the combined intervention limit causal and generalization claims.
+
+The WSL worker uses the existing /home/xinnan/.venvs/sigma-r1-cu121/bin/python. It sets CUDA_VISIBLE_DEVICES=0, PYTHONPATH=src:., TORCH_HOME=/home/xinnan/loopcrowd-lc002/torch, and OMP_NUM_THREADS=MKL_NUM_THREADS=OPENBLAS_NUM_THREADS=2. From the frozen checkout it runs:
+
+```sh
+/home/xinnan/.venvs/sigma-r1-cu121/bin/python -u -m scripts.run_lc033a train --run "$run"
+/home/xinnan/.venvs/sigma-r1-cu121/bin/python -u -m scripts.eval_lc033a infer --run "$run"
+```
+
+The second command requires a completed first command and a verified seal. Training records p05/p50/p95 of detached logits sampled every 16 cells on the output grid, the valid-cell fraction below 1e-6, and head bias and weight gradients from the same forward and backward pass. Crop totals are accumulated for empty, 1–58, 59–500 and over-500 targets.
