@@ -1,0 +1,10 @@
+{
+  "status": "completed",
+  "completed": [
+    "BD",
+    "UD",
+    "BJ",
+    "UJ"
+  ],
+  "gpu_budget_seconds_used": 30971.960478859
+}

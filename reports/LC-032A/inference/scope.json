@@ -1,0 +1,7 @@
+{
+  "test_model_images": 6000,
+  "val_model_images": 2000,
+  "combined_seconds": 37383.145732536,
+  "optimizer_updates": 0,
+  "official_scores": "PENDING_OWNER_SUBMISSION"
+}

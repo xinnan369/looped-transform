@@ -1,0 +1,490 @@
+{
+  "BD": {
+    "source_checkpoint": {
+      "sha256": "0ad58daa3d39e226c5a4d12b19d4e11d054d93a72cdf565456d49fb34438c5bc",
+      "bytes": 31748210
+    },
+    "source_state": "d67af9c31a3b51927e822a5ed6f267bdb2303a3ee009c1e231e4153a726fe1c3",
+    "source_config": "094c6a37bc7a3121100b8e200c3bc3c3947fe09e7870bc5271851f07dbca823e",
+    "config": {
+      "variant": "shared_4",
+      "seed": 42,
+      "slots": 2,
+      "pretrained": true,
+      "density_weight": 0,
+      "loop_embedding": false,
+      "gradient_checkpointing": false,
+      "tile_size": 512,
+      "tile_overlap": 128,
+      "crop_mode": "random",
+      "batch_size": 8,
+      "workers": 4,
+      "precision": "bf16",
+      "epochs": 80,
+      "patience": 0,
+      "lr": 0.0002,
+      "weight_decay": 0.01,
+      "count_threshold": 0.31,
+      "localization_min_score": 0.05,
+      "stage": "pilot",
+      "label_policy": "shanghaitech_lc001_drop_only_logged_out_of_bounds",
+      "lr_schedule": "warmup_cosine",
+      "min_lr": 2e-05,
+      "warmup_fraction": 0.05,
+      "fixed_training_horizon": true,
+      "backbone_bn": "train",
+      "early_loss_weight": 0.25,
+      "audit_training": true,
+      "depth_screen": true,
+      "ema_decay": 0.99,
+      "train_crop_size": 768,
+      "loop_norm": true,
+      "continuous_time": true,
+      "full_shb_train_only": true,
+      "density_regression": "density"
+    },
+    "deployed_state": "d67af9c31a3b51927e822a5ed6f267bdb2303a3ee009c1e231e4153a726fe1c3",
+    "parameters": 1637505,
+    "flops": 40364195840
+  },
+  "UD": {
+    "source_checkpoint": {
+      "sha256": "ae76c482a2f33dd17aa6501932127ddf3d62682882a466397c4b74f6c369d4ae",
+      "bytes": 54464666
+    },
+    "source_state": "23d7231767864137a5f6cdd91647cecf8da5fbc5b49c887f0a5fd050f1f7dc2a",
+    "source_config": "14761a9a92aa5374a8d96af0558f516830f1f086c36f2175702f9f76f3601f4a",
+    "config": {
+      "variant": "unshared_4",
+      "seed": 42,
+      "slots": 2,
+      "pretrained": true,
+      "density_weight": 0,
+      "loop_embedding": false,
+      "gradient_checkpointing": false,
+      "tile_size": 512,
+      "tile_overlap": 128,
+      "crop_mode": "random",
+      "batch_size": 8,
+      "workers": 4,
+      "precision": "bf16",
+      "epochs": 80,
+      "patience": 0,
+      "lr": 0.0002,
+      "weight_decay": 0.01,
+      "count_threshold": 0.31,
+      "localization_min_score": 0.05,
+      "stage": "pilot",
+      "label_policy": "shanghaitech_lc001_drop_only_logged_out_of_bounds",
+      "lr_schedule": "warmup_cosine",
+      "min_lr": 2e-05,
+      "warmup_fraction": 0.05,
+      "fixed_training_horizon": true,
+      "backbone_bn": "train",
+      "early_loss_weight": 0.25,
+      "audit_training": true,
+      "depth_screen": true,
+      "ema_decay": 0.99,
+      "train_crop_size": 768,
+      "loop_norm": true,
+      "continuous_time": true,
+      "full_shb_train_only": true,
+      "density_regression": "density"
+    },
+    "deployed_state": "23d7231767864137a5f6cdd91647cecf8da5fbc5b49c887f0a5fd050f1f7dc2a",
+    "parameters": 2969793,
+    "flops": 40364195840
+  },
+  "BJ": {
+    "source_checkpoint": {
+      "sha256": "3def4f932496527fb84a0c9029070d027e168f148d85551a0d5f09c61b46929b",
+      "bytes": 46393884
+    },
+    "source_state": "6cf28c0bfdee12b93e89594ab2cfdf8485351352a0ba16e13edef6dfa4993f45",
+    "source_config": "39c1dd73ef56dad307adc26f97f00e15d04fe1e22d8df936d84df11be1186cc2",
+    "synthetic_parity": [
+      {
+        "precision": "fp32",
+        "shape": [
+          1,
+          3,
+          64,
+          64
+        ],
+        "max_abs": 0.0,
+        "max_relative": 0.0,
+        "calls": [
+          "block",
+          "block",
+          "block",
+          "block",
+          "decode",
+          "density"
+        ]
+      },
+      {
+        "precision": "fp32",
+        "shape": [
+          2,
+          3,
+          96,
+          128
+        ],
+        "max_abs": 0.0,
+        "max_relative": 0.0,
+        "calls": [
+          "block",
+          "block",
+          "block",
+          "block",
+          "decode",
+          "density"
+        ]
+      },
+      {
+        "precision": "fp32",
+        "shape": [
+          3,
+          3,
+          80,
+          72
+        ],
+        "max_abs": 0.0,
+        "max_relative": 0.0,
+        "calls": [
+          "block",
+          "block",
+          "block",
+          "block",
+          "decode",
+          "density"
+        ]
+      },
+      {
+        "precision": "fp32",
+        "synthetic_tiles": 4,
+        "mass_by_game_level": [
+          0.0005479191554909058,
+          0.0005479191554909058,
+          0.0005479191554909058,
+          0.0005479191554909058
+        ]
+      },
+      {
+        "precision": "bf16",
+        "shape": [
+          1,
+          3,
+          64,
+          64
+        ],
+        "max_abs": 0.0,
+        "max_relative": 0.0,
+        "calls": [
+          "block",
+          "block",
+          "block",
+          "block",
+          "decode",
+          "density"
+        ]
+      },
+      {
+        "precision": "bf16",
+        "shape": [
+          2,
+          3,
+          96,
+          128
+        ],
+        "max_abs": 0.0,
+        "max_relative": 0.0,
+        "calls": [
+          "block",
+          "block",
+          "block",
+          "block",
+          "decode",
+          "density"
+        ]
+      },
+      {
+        "precision": "bf16",
+        "shape": [
+          3,
+          3,
+          80,
+          72
+        ],
+        "max_abs": 0.0,
+        "max_relative": 0.0,
+        "calls": [
+          "block",
+          "block",
+          "block",
+          "block",
+          "decode",
+          "density"
+        ]
+      },
+      {
+        "precision": "bf16",
+        "synthetic_tiles": 4,
+        "mass_by_game_level": [
+          0.0005479386323408164,
+          0.0005479386323408164,
+          0.0005479386323408164,
+          0.0005479386323408164
+        ]
+      }
+    ],
+    "removed_keys": [
+      "coordinate_update.bias",
+      "coordinate_update.weight",
+      "point_logits.bias",
+      "point_logits.weight",
+      "point_offsets.bias",
+      "point_offsets.weight"
+    ],
+    "local_export": {
+      "sha256": "4d308bf843ec35ce580b148db16cc9622f41d1d2ee5272de625bf5a638a672e3",
+      "bytes": 6589602
+    },
+    "config": {
+      "variant": "shared_4",
+      "seed": 42,
+      "slots": 2,
+      "pretrained": true,
+      "density_weight": 0,
+      "loop_embedding": false,
+      "gradient_checkpointing": false,
+      "tile_size": 512,
+      "tile_overlap": 128,
+      "crop_mode": "random",
+      "batch_size": 8,
+      "workers": 4,
+      "precision": "bf16",
+      "epochs": 80,
+      "patience": 0,
+      "lr": 0.0002,
+      "weight_decay": 0.01,
+      "count_threshold": 0.31,
+      "localization_min_score": 0.05,
+      "stage": "pilot",
+      "label_policy": "shanghaitech_lc001_drop_only_logged_out_of_bounds",
+      "lr_schedule": "warmup_cosine",
+      "min_lr": 2e-05,
+      "warmup_fraction": 0.05,
+      "fixed_training_horizon": true,
+      "backbone_bn": "train",
+      "early_loss_weight": 0.25,
+      "audit_training": true,
+      "depth_screen": true,
+      "ema_decay": 0.99,
+      "train_crop_size": 768,
+      "loop_norm": true,
+      "continuous_time": true,
+      "full_shb_train_only": true,
+      "density_regression": "density"
+    },
+    "deployed_state": "905e9b7d1cadf9ae606fc256c5579b302afca4181b735850931824408a86cb44",
+    "parameters": 1637505,
+    "flops": 40364195840
+  },
+  "UJ": {
+    "source_checkpoint": {
+      "sha256": "1ddc97618e7dd0819fc061fa046ec967ca9f5b1d574edbff847eb044f15224de",
+      "bytes": 71320900
+    },
+    "source_state": "0058983c57abe650b16bdf6bb43b9bcebda4b3d45e74c012d4f2d8a6e40b6a92",
+    "source_config": "8b5550d3d988af8150e8ea8e79334db90d781e7670c24a2893eac29c391dc636",
+    "synthetic_parity": [
+      {
+        "precision": "fp32",
+        "shape": [
+          1,
+          3,
+          64,
+          64
+        ],
+        "max_abs": 0.0,
+        "max_relative": 0.0,
+        "calls": [
+          "block",
+          "block",
+          "block",
+          "block",
+          "decode",
+          "density"
+        ]
+      },
+      {
+        "precision": "fp32",
+        "shape": [
+          2,
+          3,
+          96,
+          128
+        ],
+        "max_abs": 0.0,
+        "max_relative": 0.0,
+        "calls": [
+          "block",
+          "block",
+          "block",
+          "block",
+          "decode",
+          "density"
+        ]
+      },
+      {
+        "precision": "fp32",
+        "shape": [
+          3,
+          3,
+          80,
+          72
+        ],
+        "max_abs": 0.0,
+        "max_relative": 0.0,
+        "calls": [
+          "block",
+          "block",
+          "block",
+          "block",
+          "decode",
+          "density"
+        ]
+      },
+      {
+        "precision": "fp32",
+        "synthetic_tiles": 4,
+        "mass_by_game_level": [
+          0.0008206450334053983,
+          0.0008206450334053983,
+          0.0008206450334053983,
+          0.0008206450334053983
+        ]
+      },
+      {
+        "precision": "bf16",
+        "shape": [
+          1,
+          3,
+          64,
+          64
+        ],
+        "max_abs": 0.0,
+        "max_relative": 0.0,
+        "calls": [
+          "block",
+          "block",
+          "block",
+          "block",
+          "decode",
+          "density"
+        ]
+      },
+      {
+        "precision": "bf16",
+        "shape": [
+          2,
+          3,
+          96,
+          128
+        ],
+        "max_abs": 0.0,
+        "max_relative": 0.0,
+        "calls": [
+          "block",
+          "block",
+          "block",
+          "block",
+          "decode",
+          "density"
+        ]
+      },
+      {
+        "precision": "bf16",
+        "shape": [
+          3,
+          3,
+          80,
+          72
+        ],
+        "max_abs": 0.0,
+        "max_relative": 0.0,
+        "calls": [
+          "block",
+          "block",
+          "block",
+          "block",
+          "decode",
+          "density"
+        ]
+      },
+      {
+        "precision": "bf16",
+        "synthetic_tiles": 4,
+        "mass_by_game_level": [
+          0.0008167226138056094,
+          0.0008167226138056094,
+          0.0008167226138056094,
+          0.0008167226138056094
+        ]
+      }
+    ],
+    "removed_keys": [
+      "coordinate_update.bias",
+      "coordinate_update.weight",
+      "point_logits.bias",
+      "point_logits.weight",
+      "point_offsets.bias",
+      "point_offsets.weight"
+    ],
+    "local_export": {
+      "sha256": "dd39fcbec5d5298c3aa3456a4838bc0e9848931da77625c86465f7d1909936b4",
+      "bytes": 11926838
+    },
+    "config": {
+      "variant": "unshared_4",
+      "seed": 42,
+      "slots": 2,
+      "pretrained": true,
+      "density_weight": 0,
+      "loop_embedding": false,
+      "gradient_checkpointing": false,
+      "tile_size": 512,
+      "tile_overlap": 128,
+      "crop_mode": "random",
+      "batch_size": 8,
+      "workers": 4,
+      "precision": "bf16",
+      "epochs": 80,
+      "patience": 0,
+      "lr": 0.0002,
+      "weight_decay": 0.01,
+      "count_threshold": 0.31,
+      "localization_min_score": 0.05,
+      "stage": "pilot",
+      "label_policy": "shanghaitech_lc001_drop_only_logged_out_of_bounds",
+      "lr_schedule": "warmup_cosine",
+      "min_lr": 2e-05,
+      "warmup_fraction": 0.05,
+      "fixed_training_horizon": true,
+      "backbone_bn": "train",
+      "early_loss_weight": 0.25,
+      "audit_training": true,
+      "depth_screen": true,
+      "ema_decay": 0.99,
+      "train_crop_size": 768,
+      "loop_norm": true,
+      "continuous_time": true,
+      "full_shb_train_only": true,
+      "density_regression": "density"
+    },
+    "deployed_state": "4cba574e8589500b7de5a76a9a92fa8c2acac9afcc15c79650480583e03cbbb6",
+    "parameters": 2969793,
+    "flops": 40364195840
+  }
+}

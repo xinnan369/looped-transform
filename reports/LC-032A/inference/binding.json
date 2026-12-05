@@ -1,0 +1,18 @@
+{
+  "commit": "157c49a119d901ab9c75237f2b5227d870ddbd90",
+  "freeze": {
+    "sha256": "02b01054edfa37dc7949864a509a67832da4078a34aa073af33f2f4c6d82daae",
+    "bytes": 54516
+  },
+  "order": [
+    "BD",
+    "UD",
+    "BJ",
+    "UJ"
+  ],
+  "max_test_images": 6000,
+  "max_val_images": 2000,
+  "optimizer_updates": 0,
+  "downloads": 0,
+  "device": "NVIDIA GeForce RTX 3090"
+}
