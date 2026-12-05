@@ -16,7 +16,7 @@ from torchvision.models import ResNet18_Weights
 
 from .ema import validate_decay
 from .data import PHOTOMETRIC
-from .density_regression import RECOVERY
+from .density_regression import BACKGROUND, RECOVERY
 from .model import (
     CHANNEL_GATES, DEPTH8_VARIANTS, DEPTH_VARIANTS, SHIFTED_DEPTH4_VARIANTS, LoopCrowd, VARIANTS, WEIGHTS, pretrained_path,
 )
@@ -50,6 +50,9 @@ def density_regression_mode(config):
     mode = config.get("density_regression")
     recovery = config.get("density_recovery")
     bias = config.get("density_initial_bias")
+    background = config.get("density_background")
+    if background is not None and (background != BACKGROUND or recovery != RECOVERY):
+        raise ValueError("invalid LC-034A empty-crop recovery configuration")
     if recovery is not None or bias is not None:
         if (recovery != RECOVERY or mode != "density" or config["variant"] != "shared_4"
                 or type(bias) not in (int, float) or not math.isfinite(bias)):
@@ -108,7 +111,7 @@ def read_config(path, variant=None):
     optional = {"ema_decay", "depth_screen", "depth_readout_start_epoch", "refinement", "loop_norm", "train_crop_size",
                 "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr", "photometric", "continuous_time",
                 "independent_final_block", "full_shb_train_only", "qpc", "density_regression",
-                "density_recovery", "density_initial_bias"}
+                "density_recovery", "density_initial_bias", "density_background"}
     unknown = overrides.keys() - DEFAULT_CONFIG.keys() - optional
     if unknown:
         raise ValueError(f"unknown config keys: {sorted(unknown)}")

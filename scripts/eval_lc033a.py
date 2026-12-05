@@ -22,16 +22,16 @@ from scripts.run_lc032a import ROOT, bound
 from scripts.run_lc033a import ARM, CAP, DEST, EPOCHS, FREEZE, PREV, UPDATES, read_csv
 
 
-def infer(run):
-    frozen = read(FREEZE)
+def infer(run, *, freeze_path=FREEZE, arm=ARM):
+    frozen = read(freeze_path)
     _, revision, assets = bound(frozen, ("val",))
     rows = assets["records"]["val"]
     assert len(rows) == 500 and len({r["id"] for r in rows}) == 500
     gt = labels(rows)
-    meta = read(run / "training/sealed.json")[ARM]
+    meta = read(run / "training/sealed.json")[arm]
     assert read(run / "training/progress.json")["status"] == "completed" and meta["training_commit"] == revision
     endpoint = {"epoch": 80, "ema_step": UPDATES}
-    cfg = frozen["plans"][ARM]["config"]
+    cfg = frozen["plans"][arm]["config"]
     model, _ = reconstruct({"path": meta["checkpoint_path"], "config_sha256": meta["config_sha256"],
                             **meta["checkpoint"], **endpoint}, cfg, frozen["derived_manifest"]["sha256"],
                            revision, endpoint, require_validation=False)
@@ -43,13 +43,13 @@ def infer(run):
 
     def check():
         if perf_counter() - start >= CAP:
-            raise TimeoutError("LC-033A combined 12000-second limit reached")
+            raise TimeoutError("Combined 12000-second training and validation limit reached")
 
     check()
     device = torch.device("cuda:0")
     case = run / "official"
     case.mkdir()
-    write_json(case / "binding.json", {"commit": revision, "freeze": evidence_ref(FREEZE),
+    write_json(case / "binding.json", {"commit": revision, "freeze": evidence_ref(freeze_path),
                "source_checkpoint": meta["checkpoint"], "source_state": before, "device": torch.cuda.get_device_name(0)})
     model.to(device)
     torch.cuda.reset_peak_memory_stats(device)
@@ -83,7 +83,7 @@ def infer(run):
             index.flush()
             scores.append(score | {"batch1_ms": times[-1]})
             if i % 50 == 0:
-                print(f"{ARM} public validation {i}/500", flush=True)
+                print(f"{arm} public validation {i}/500", flush=True)
     check()
     table(case / "per_image.csv", scores)
     model.cpu()

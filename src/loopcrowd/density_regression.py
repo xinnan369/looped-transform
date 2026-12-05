@@ -41,6 +41,10 @@ def gaussian_target(points, size, width, height):
 
 
 RECOVERY = "lc033a_log1p_v1"
+BACKGROUND = "lc034a_empty_sqrt_v1"
+RECOVERY_GROUPS = ("empty", "1_58", "59_500", "over_500")
+BACKGROUND_FIELDS = tuple(f"{stage}_{group}_{name}" for stage in ("early", "final")
+                          for group in RECOVERY_GROUPS for name in ("count_loss_sum", "absolute_error_sum"))
 RECOVERY_FIELDS = ("head_bias_gradient", "head_weight_gradient_l2") + tuple(
     f"{stage}_{field}" for stage in ("early", "final") for field in (
         "logit_p05", "logit_p50", "logit_p95", "near_zero_fraction",
@@ -50,7 +54,11 @@ RECOVERY_FIELDS = ("head_bias_gradient", "head_weight_gradient_l2") + tuple(
 )
 
 
-def density_loss(prediction, target, stage, diagnostics=None, *, log_count=False, logits=None):
+def empty_count_residual(mass):
+    return 2 * mass / (torch.sqrt(1 + mass) + 1)
+
+
+def density_loss(prediction, target, stage, diagnostics=None, *, log_count=False, logits=None, empty_sqrt=False):
     valid = target["valid"]
     pred = prediction.float()
     truth = target["gaussian_density"].float()
@@ -62,12 +70,16 @@ def density_loss(prediction, target, stage, diagnostics=None, *, log_count=False
     spatial = ((pred - truth).square() * valid).flatten(1).sum(1) / normalizer
     delta = observed - expected
     count_delta = torch.log1p(observed) - torch.log1p(expected) if log_count else delta / normalizer
+    if empty_sqrt:
+        count_delta = torch.where(expected == 0, empty_count_residual(observed), count_delta)
     count = F.smooth_l1_loss(count_delta, torch.zeros_like(delta), reduction="none", beta=1.)
     if diagnostics is not None:
         with torch.no_grad():
             error = (expected - target["heads"]).abs()
             # A failed mass check becomes nonfinite and is rejected by the guarded optimizer.
             error = torch.where(error <= 1e-4 + 2e-7 * target["heads"], error, torch.inf)
+            if empty_sqrt:
+                error = torch.where((expected == 0) == (target["heads"] == 0), error, torch.inf)
             values = (spatial.mean(), count.mean(), delta.mean(), expected.mean(), observed.mean(), error.max())
             diagnostics.update({f"density_{stage}_{k}": v.detach() for k, v in zip(COMPONENTS, values, strict=True)})
             if logits is not None:
@@ -82,6 +94,9 @@ def density_loss(prediction, target, stage, diagnostics=None, *, log_count=False
                     diagnostics[f"{stage}_{group}_crops"] = mask.sum()
                     diagnostics[f"{stage}_{group}_true_mass"] = (expected * mask).sum()
                     diagnostics[f"{stage}_{group}_predicted_mass"] = (observed * mask).sum()
+                    if empty_sqrt:
+                        diagnostics[f"{stage}_{group}_count_loss_sum"] = (count * mask).sum()
+                        diagnostics[f"{stage}_{group}_absolute_error_sum"] = (delta.abs() * mask).sum()
     return (spatial + .1 * count).mean()
 
 
