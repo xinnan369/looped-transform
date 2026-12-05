@@ -12,7 +12,7 @@ from torch.utils.data import DataLoader
 from .accuracy_diagnosis import density
 from .calibration import count_match_metrics, json_digest, summarize_counts
 from .data import TrainingCrops, collate_crop_bins, load_rgb, photometric_enabled, training_spacings
-from .density_regression import FIELDS as DENSITY_FIELDS, density_loss
+from .density_regression import FIELDS as DENSITY_FIELDS, RECOVERY, RECOVERY_FIELDS, density_loss
 from .diagnostics import LoopStatistics
 from .ema import ParameterEMA, preserve_training_context
 from .experiment import (
@@ -81,13 +81,24 @@ def supervised_point_loss(model, images, target, config, diagnostics=None, *, lo
         options["hqr_stats"] = True
     if config.get("qpr"):
         options["qpr_teacher"] = True
-    predictions = (model.forward_depth_stages(images, **options) if config.get("depth_screen") else model.forward_stages(images))
+    recovery = config.get("density_recovery") == RECOVERY
+    logits = []
+    hook = (model.density.register_forward_hook(lambda _module, _args, out: logits.append(out.detach()))
+            if recovery and diagnostics is not None else None)
+    try:
+        predictions = (model.forward_depth_stages(images, **options) if config.get("depth_screen") else model.forward_stages(images))
+    finally:
+        if hook is not None:
+            hook.remove()
     if config.get("continuous_time") and diagnostics is not None:
         diagnostics.update(time_gate_delta_rms=torch.stack(gate_stats), time_state_rms=torch.stack(state_stats))
     mode = config.get("density_regression")
     if mode:
-        density_early = density_loss(predictions["early"]["density"], target, "early", diagnostics)
-        density_final = density_loss(predictions["final"]["density"], target, "final", diagnostics)
+        early_logits, final_logits = logits if hook is not None else (None, None)
+        density_early = density_loss(predictions["early"]["density"], target, "early", diagnostics,
+                                     log_count=recovery, logits=early_logits)
+        density_final = density_loss(predictions["final"]["density"], target, "final", diagnostics,
+                                     log_count=recovery, logits=final_logits)
         density_total = density_final + .25 * density_early
         if mode == "density":
             if diagnostics is not None:
@@ -144,6 +155,9 @@ def train_step(model, optimizer, scaler, images, target, config, device, diagnos
         grads = [p.grad.detach() for p in model.parameters() if p.grad is not None]
         norms = torch._foreach_norm(grads)
         diagnostics["gradient_l2"] = torch.linalg.vector_norm(torch.stack(norms))
+        if config.get("density_recovery") == RECOVERY:
+            diagnostics["head_bias_gradient"] = model.density.bias.grad.detach().float().sum()
+            diagnostics["head_weight_gradient_l2"] = model.density.weight.grad.detach().float().norm()
         if _unshared_density(config):
             block_norms = []
             for block in model.blocks:
@@ -287,6 +301,7 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
     qpc_records = [] if config.get("qpc") else None
     qpc_crops = [] if qpc_records is not None else None
     density_records = [] if config.get("density_regression") else None
+    recovery_records = [] if config.get("density_recovery") == RECOVERY else None
     separate_blocks = _unshared_density(config)
     block_records = [] if separate_blocks else None
     point_records = [] if separate_blocks and config["density_regression"] == "dual" else None
@@ -342,6 +357,8 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
                 qpc_crops.append(torch.stack((diagnostics["qpc_crop_numerator"], diagnostics["qpc_crop_denominator"]), dim=1))
             if density_records is not None:
                 density_records.append(torch.stack([diagnostics[key] for key in DENSITY_FIELDS]))
+            if recovery_records is not None:
+                recovery_records.append(torch.stack([diagnostics[key] for key in RECOVERY_FIELDS]))
             if block_records is not None:
                 block_records.append(diagnostics["density_block_grad_l2"])
             if point_records is not None:
@@ -400,6 +417,8 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
             [len(batch) for batch in qpc_crops])]
     if density_records is not None:
         staged_metrics["density_updates"] = torch.stack(density_records).cpu().tolist()
+    if recovery_records is not None:
+        staged_metrics["density_recovery_updates"] = torch.stack(recovery_records).cpu().tolist()
     if block_records is not None:
         staged_metrics["density_block_updates"] = torch.stack(block_records).cpu().tolist()
     if point_records is not None:
@@ -467,6 +486,8 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
     full_size = full_sizes[train_only_dataset] if train_only else None
     batch_size, epochs = config["batch_size"], config["epochs"]
     density_mode = density_regression_mode(config)
+    if config.get("density_recovery") == RECOVERY and (not train_only or train_only_dataset != "nwpu_crowd"):
+        raise ValueError("LC-033A density recovery requires the frozen NWPU train-only run")
     if train_only and train_only_dataset == "nwpu_crowd" and density_mode is None:
         raise ValueError("NWPU train-only requires the registered density factorial recipes")
     if density_mode and not (train_only and (batch_size, epochs) == (8, 80)):
