@@ -8,7 +8,7 @@ import struct
 import numpy as np
 import torch
 from PIL import Image
-from torch.utils.data import Dataset
+from torch.utils.data import Dataset, default_collate
 
 from .crops import crop_origin, crop_points
 from .density_regression import gaussian_target
@@ -63,6 +63,24 @@ def training_spacings(records):
     if any(record.split != "train" for record in records):
         raise ValueError("DQS spacing requires original training records")
     return tuple(point_spacing(np.asarray(record.points, dtype=float).reshape(-1, 2)) for record in records)
+
+
+def collate_crop_bins(batch):
+    """Pad native QP-LCU targets only to the maxima within the current batch."""
+    items = [target for _, target in batch]
+    heads = max(len(item["qp_heads"]) for item in items)
+    bins = max(item["qp_bins"].shape[0] for item in items)
+    overlaps = max(item["qp_bins"].shape[1] for item in items)
+    for item in items:
+        padded = item["qp_heads"].new_zeros((heads, 3))
+        padded[:, 2] = 1.
+        padded[:len(item["qp_heads"])] = item["qp_heads"]
+        item["qp_heads"] = padded
+        for field, fill in (("qp_kind", 0), ("qp_anchor_slots", -1), ("qp_anchor_ids", -1)):
+            item[field] = torch.nn.functional.pad(item[field], (0, heads - len(item[field])), value=fill)
+        height, width = item["qp_bins"].shape
+        item["qp_bins"] = torch.nn.functional.pad(item["qp_bins"], (0, overlaps - width, 0, bins - height), value=-1)
+    return default_collate(batch)
 
 
 class TrainingCrops(Dataset):

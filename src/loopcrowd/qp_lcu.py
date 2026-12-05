@@ -31,7 +31,31 @@ class Scene:
     count: int
 
 
-def build_scenes(records, spacings):
+@dataclass(frozen=True)
+class CropScene:
+    heads: torch.Tensor
+    low: np.ndarray
+    high: np.ndarray
+
+    def bins_for(self, origin, size):
+        first = np.asarray(origin) // BIN
+        last = (np.asarray(origin) + size - 1) // BIN
+        columns, rows = last - first + 1
+        low, high = np.maximum(self.low, first) - first, np.minimum(self.high, last) - first
+        selected = np.flatnonzero((low <= high).all(axis=1))
+        incidence = [[] for _ in range(columns * rows)]
+        for i in selected.tolist():
+            (x0, y0), (x1, y1) = low[i], high[i]
+            for y in range(y0, y1 + 1):
+                for x in range(x0, x1 + 1):
+                    incidence[y * columns + x].append(i)
+        table = np.full((len(incidence), max(1, max(map(len, incidence)))), -1, dtype=np.int32)
+        for i, ids in enumerate(incidence):
+            table[i, :len(ids)] = ids
+        return torch.from_numpy(table), torch.tensor(columns), torch.from_numpy(first)
+
+
+def build_scenes(records, spacings, *, crop_bins=False):
     """Index full-image disks by conservative square bounds over image-space bins."""
     raw = []
     for record, spacing in zip(records, spacings, strict=True):
@@ -42,15 +66,23 @@ def build_scenes(records, spacings):
                 or np.any(points < 0) or np.any(points >= [width,height])):
             raise ValueError("QP-LCU requires complete cleaned original training GT with positive spacing")
         columns,rows = (width+BIN-1)//BIN,(height+BIN-1)//BIN
-        incidence = [[] for _ in range(columns*rows)]
         radius = .5*spacing[:,None]
         lo = np.maximum(np.floor(np.nextafter(points-radius,-np.inf)/BIN).astype(int),0)
         hi = np.minimum(np.floor(np.nextafter(points+radius,np.inf)/BIN).astype(int),[columns-1,rows-1])
+        heads = np.column_stack((points, spacing))
+        if crop_bins:
+            if not len(heads):
+                heads = np.array([[0., 0., 1.]])
+            raw.append(CropScene(torch.from_numpy(heads), lo, hi))
+            continue
+        incidence = [[] for _ in range(columns*rows)]
         for i, ((x0,y0),(x1,y1)) in enumerate(zip(lo,hi,strict=True)):
             for y in range(y0,y1+1):
                 for x in range(x0,x1+1):
                     incidence[y*columns+x].append(i)
-        raw.append((np.column_stack((points,spacing)),columns,incidence))
+        raw.append((heads,columns,incidence))
+    if crop_bins:
+        return tuple(raw)
     capacity = max(1,max(len(x[0]) for x in raw))
     max_bins = max(len(x[2]) for x in raw)
     overlap = max(1,max(len(ids) for _,_,bins in raw for ids in bins))
@@ -74,8 +106,12 @@ def crop_metadata(scene, crop_ids, origin, size, target):
     kinds = torch.zeros(len(scene.heads),dtype=torch.int8)
     kinds[crop_ids] = 1
     kinds[anchors[anchors >= 0].long()] = 2
-    return dict(qp_heads=scene.heads,qp_bins=scene.bins,qp_columns=torch.tensor(scene.columns),
-                qp_kind=kinds,qp_origin=torch.tensor(origin),qp_size=torch.tensor(size))
+    if isinstance(scene, CropScene):
+        table, columns, start = scene.bins_for(origin, size)
+        geometry = {"qp_bins": table, "qp_columns": columns, "qp_bin_origin": start}
+    else:
+        geometry = {"qp_bins": scene.bins, "qp_columns": torch.tensor(scene.columns)}
+    return dict(qp_heads=scene.heads, qp_kind=kinds, qp_origin=torch.tensor(origin), qp_size=torch.tensor(size)) | geometry
 
 
 def decode(offsets,batch,slot,row,col):
@@ -95,6 +131,8 @@ def full_image_hits(xy,crops,target):
         b = crops[first:first+QUERY_ROWS]
         origin = target["qp_origin"][b]
         bins = torch.floor((local+origin)/BIN).long()
+        if "qp_bin_origin" in target:
+            bins -= target["qp_bin_origin"][b]
         ids = target["qp_bins"][b,bins[:,1]*target["qp_columns"][b]+bins[:,0]].long()
         heads = target["qp_heads"][b[:,None],ids.clamp_min(0)]
         relative = heads[:,:,:2]-origin[:,None]
