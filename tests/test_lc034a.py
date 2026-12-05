@@ -43,7 +43,7 @@ def test_mixed_crops_preserve_positive_objective_and_mask(dtype):
     assert new_grad[0, 0, 0, 0] > old_grad[0, 0, 0, 0] > 0
     empty = values[0].float()
     h = torch.nn.functional.smooth_l1_loss
-    assert new-old == pytest.approx(.1 * (h(empty_count_residual(empty), torch.zeros_like(empty)) -
+    assert (new-old).item() == pytest.approx(.1 * (h(empty_count_residual(empty), torch.zeros_like(empty)) -
                                           h(torch.log1p(empty), torch.zeros_like(empty))).item()/5, abs=2e-5)
     old_positive, new_positive = [density_loss(pred[1:], {k: v[1:] for k,v in target.items()}, "final",
                                    log_count=True, empty_sqrt=use) for use in (False, True)]
