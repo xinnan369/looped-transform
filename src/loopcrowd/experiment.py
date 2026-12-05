@@ -16,6 +16,7 @@ from torchvision.models import ResNet18_Weights
 
 from .ema import validate_decay
 from .data import PHOTOMETRIC
+from .density_regression import RECOVERY
 from .model import (
     CHANNEL_GATES, DEPTH8_VARIANTS, DEPTH_VARIANTS, SHIFTED_DEPTH4_VARIANTS, LoopCrowd, VARIANTS, WEIGHTS, pretrained_path,
 )
@@ -47,6 +48,12 @@ def qp_architecture(config):
 
 def density_regression_mode(config):
     mode = config.get("density_regression")
+    recovery = config.get("density_recovery")
+    bias = config.get("density_initial_bias")
+    if recovery is not None or bias is not None:
+        if (recovery != RECOVERY or mode != "density" or config["variant"] != "shared_4"
+                or type(bias) not in (int, float) or not math.isfinite(bias)):
+            raise ValueError("invalid LC-033A density recovery configuration")
     if mode is None:
         return None
     dual = mode == "dual"
@@ -100,7 +107,8 @@ def read_config(path, variant=None):
     overrides = json.loads(path.read_text(encoding="utf-8"))
     optional = {"ema_decay", "depth_screen", "depth_readout_start_epoch", "refinement", "loop_norm", "train_crop_size",
                 "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr", "photometric", "continuous_time",
-                "independent_final_block", "full_shb_train_only", "qpc", "density_regression"}
+                "independent_final_block", "full_shb_train_only", "qpc", "density_regression",
+                "density_recovery", "density_initial_bias"}
     unknown = overrides.keys() - DEFAULT_CONFIG.keys() - optional
     if unknown:
         raise ValueError(f"unknown config keys: {sorted(unknown)}")
@@ -246,7 +254,7 @@ def make_model(config, initialize):
         raise ValueError("LCPR requires the original midpoint loss and excludes QACS")
     if config.get("hqr") and (config.get("qacs") or config.get("early_loss_weight") != .25):
         raise ValueError("HQR requires the original midpoint loss and excludes QACS")
-    return LoopCrowd(
+    model = LoopCrowd(
         config["variant"], slots=config["slots"], pretrained=config["pretrained"] and initialize,
         density=config["density_weight"] > 0, loop_embedding=config["loop_embedding"],
         gradient_checkpointing=config["gradient_checkpointing"],
@@ -259,6 +267,9 @@ def make_model(config, initialize):
         full_shb_train_only=full_shb_mode(config),
         density_mode=density_regression_mode(config),
     )
+    if initialize and config.get("density_recovery") == RECOVERY:
+        torch.nn.init.constant_(model.density.bias, config["density_initial_bias"])
+    return model
 
 
 def seed_all(seed):

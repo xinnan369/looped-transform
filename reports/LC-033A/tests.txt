@@ -1,0 +1,16 @@
+........................................................................ [ 14%]
+........................................................................ [ 28%]
+........................................................................ [ 42%]
+........................................................................ [ 56%]
+........................................................................ [ 71%]
+........................................................................ [ 85%]
+........................................................................ [ 99%]
+..                                                                       [100%]
+=============================== warnings summary ===============================
+tests/test_lc033a.py::test_bf16_same_forward_telemetry_and_no_gradient_through_padding
+  /mnt/c/Users/xinnan/Documents/ChatGPT/looped transform/artifacts/lc033a-worktree/tests/test_lc033a.py:35: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at ../torch/csrc/utils/tensor_new.cpp:275.)
+    target = {"valid": valid, "gaussian_density": torch.tensor(masses), "heads": torch.tensor([0, 58])}
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+506 passed, 1 warning in 173.33s (0:02:53)
+Legacy model/loss/target/gradient fingerprints are byte identical.

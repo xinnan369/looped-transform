@@ -1,0 +1,13 @@
+{
+  "commit": "2c89e2d42f6f0773990db15a650f91387181faf8",
+  "freeze": {
+    "sha256": "5126c5b53206a7aeaadc927d707f983cd46ad5bbcc49ca7b97cedf7fc467a83d",
+    "bytes": 48475
+  },
+  "source_checkpoint": {
+    "sha256": "094fdf0983d5d08a153c5113631844133e9a7b669abb74d947fd8dc3564b2b96",
+    "bytes": 41521074
+  },
+  "source_state": "fe40556cf43bbbb59360ebce31535e2db5ebb6e2a9c5a6651c605ac9b85fabc2",
+  "device": "NVIDIA GeForce RTX 3090"
+}

@@ -40,16 +40,29 @@ def gaussian_target(points, size, width, height):
     return target[None].astype(np.float32)
 
 
-def density_loss(prediction, target, stage, diagnostics=None):
+RECOVERY = "lc033a_log1p_v1"
+RECOVERY_FIELDS = ("head_bias_gradient", "head_weight_gradient_l2") + tuple(
+    f"{stage}_{field}" for stage in ("early", "final") for field in (
+        "logit_p05", "logit_p50", "logit_p95", "near_zero_fraction",
+        *(f"{group}_{name}" for group in ("empty", "1_58", "59_500", "over_500")
+          for name in ("crops", "true_mass", "predicted_mass")),
+    )
+)
+
+
+def density_loss(prediction, target, stage, diagnostics=None, *, log_count=False, logits=None):
     valid = target["valid"]
     pred = prediction.float()
     truth = target["gaussian_density"].float()
+    if log_count:
+        truth = truth.detach()
     observed = (pred * valid).flatten(1).sum(1)
     expected = (truth * valid).flatten(1).sum(1)
     normalizer = expected.clamp_min(1.)
     spatial = ((pred - truth).square() * valid).flatten(1).sum(1) / normalizer
     delta = observed - expected
-    count = F.smooth_l1_loss(delta / normalizer, torch.zeros_like(delta), reduction="none", beta=1.)
+    count_delta = torch.log1p(observed) - torch.log1p(expected) if log_count else delta / normalizer
+    count = F.smooth_l1_loss(count_delta, torch.zeros_like(delta), reduction="none", beta=1.)
     if diagnostics is not None:
         with torch.no_grad():
             error = (expected - target["heads"]).abs()
@@ -57,6 +70,18 @@ def density_loss(prediction, target, stage, diagnostics=None):
             error = torch.where(error <= 1e-4 + 2e-7 * target["heads"], error, torch.inf)
             values = (spatial.mean(), count.mean(), delta.mean(), expected.mean(), observed.mean(), error.max())
             diagnostics.update({f"density_{stage}_{k}": v.detach() for k, v in zip(COMPONENTS, values, strict=True)})
+            if logits is not None:
+                sample = logits[:, :, ::16, ::16].float()[valid[:, :, ::16, ::16]]
+                quantiles = torch.quantile(sample, sample.new_tensor([.05, .5, .95]))
+                for name, value in zip(("p05", "p50", "p95"), quantiles, strict=True):
+                    diagnostics[f"{stage}_logit_{name}"] = value
+                diagnostics[f"{stage}_near_zero_fraction"] = ((pred < 1e-6) & valid).sum() / valid.sum()
+                heads = target["heads"]
+                for group, mask in (("empty", heads == 0), ("1_58", (heads > 0) & (heads <= 58)),
+                                    ("59_500", (heads > 58) & (heads <= 500)), ("over_500", heads > 500)):
+                    diagnostics[f"{stage}_{group}_crops"] = mask.sum()
+                    diagnostics[f"{stage}_{group}_true_mass"] = (expected * mask).sum()
+                    diagnostics[f"{stage}_{group}_predicted_mass"] = (observed * mask).sum()
     return (spatial + .1 * count).mean()
 
 
