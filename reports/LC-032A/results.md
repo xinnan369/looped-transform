@@ -1,9 +1,11 @@
 # LC-032A · COMPLETE / READY_FOR_REVIEW
 
-Hidden-test server metrics are **PENDING_OWNER_SUBMISSION**. The four submission TXT files are in the [inference archive](inference/).
+Official NWPU-Crowd hidden-test server scores are **archived**. The four submission TXT files are in the [inference archive](inference/).
 Each file contains 1,500 predictions in official test order. The held-out public validation cohort contains 500 images per arm.
 
 Combined training and inference scope was 37383.15 seconds. One source seed, four fixed E80 checkpoints.
+
+## Public validation
 
 | Arm | MAE | RMSE | GAME(0) | GAME(1) | GAME(2) | GAME(3) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -14,3 +16,18 @@ Combined training and inference scope was 37383.15 seconds. One source seed, fou
 
 [Validation metrics and strata](val_metrics.csv) · [Paired 95% intervals](val_paired_bootstrap.csv) · [Training](training.md)
 The held-out validation estimates and intervals apply to this one seed and validation cohort.
+
+## Official hidden test
+
+CrowdBenchmark Counting returned the following scores on 2026-12-05. The owner confirmed the upload order, which binds the four consecutive submission IDs to BD, UD, BJ and UJ. The server's metric labels are retained.
+
+| Arm | Submission ID | O_MAE | O_MSE | O_NAE | Avg. MAE[S] | Avg. MAE[L] |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| BD | 3587 | 303.027 | 944.63 | 0.550072 | 1699.6 | 283.615 |
+| UD | 3588 | 159.721 | 623.789 | 0.310912 | 1051.78 | 172.507 |
+| BJ | 3589 | 374.265 | 1017.88 | 0.763964 | 1800.31 | 331.794 |
+| UJ | 3590 | 145.191 | 587.45 | 0.289423 | 981.291 | 157.333 |
+
+UJ had the lowest O_MAE, O_MSE and O_NAE among these four submissions. Adding the auxiliary head reduced O_MAE for the unshared model (159.721 to 145.191) and increased it for the shared model (303.027 to 374.265). These are descriptive comparisons for one training seed from the platform's aggregate results.
+
+[Server CSV export](official_test/table_3.csv) · [Submission ID and prediction SHA-256 binding](official_test/submission_binding.json)

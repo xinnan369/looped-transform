@@ -1,0 +1,42 @@
+{
+  "benchmark": "NWPU-Crowd Counting hidden test",
+  "platform_export": {
+    "filename": "table_3.csv",
+    "sha256": "35acdc2e933b24f7b9d45047d6cdce5676f98e9560f917afd763636f4144edda",
+    "bytes": 375,
+    "archived_copy": "official_test/table_3.csv",
+    "archived_copy_normalization": "CRLF to LF only"
+  },
+  "model_inference_commit": "fc1e4012dab4d234652d6d76c8520a696111a8dc",
+  "association": "Owner confirmed upload order BD, UD, BJ, UJ. The export supplies consecutive submission IDs in chronological order and contains no model names.",
+  "submissions": [
+    {
+      "arm": "BD",
+      "sid": 3587,
+      "prediction": "inference/BD/test/submission.txt",
+      "sha256": "3a8a58f4f583eb5853a554e054601991ef9f2879ce369f4f6f4e91eaaa29edc3",
+      "bytes": 35104
+    },
+    {
+      "arm": "UD",
+      "sid": 3588,
+      "prediction": "inference/UD/test/submission.txt",
+      "sha256": "c6e27330653e26dc0bdb89d1b003e9da91ec8787bbc63619dc70924c5ada4de8",
+      "bytes": 35063
+    },
+    {
+      "arm": "BJ",
+      "sid": 3589,
+      "prediction": "inference/BJ/test/submission.txt",
+      "sha256": "253562070fa97aa14e09caf55d2456e90819e73ca58ecff26617e32d7ec471f5",
+      "bytes": 35198
+    },
+    {
+      "arm": "UJ",
+      "sid": 3590,
+      "prediction": "inference/UJ/test/submission.txt",
+      "sha256": "979c9a500aedb6bacfbedc7b4f43a30449eac3023e150116bd29916b87380c6c",
+      "bytes": 35211
+    }
+  ]
+}

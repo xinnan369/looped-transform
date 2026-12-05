@@ -171,8 +171,8 @@
       "bytes": 2217
     },
     "results.md": {
-      "sha256": "995017cd102144eb87a1e98b5c60fa6f23cf145b24dc6915458488163aa1f3d9",
-      "bytes": 1036
+      "sha256": "0e64bc89378c832a14f2131e3cf3a881e3eb2b69c58cfbca2abbdd69ffd4f040",
+      "bytes": 2137
     },
     "tests.txt": {
       "sha256": "5cb5d5df0982f8e3fdc656d06decba7ef76d86e478c87ca6d9337c67e33ae52a",
@@ -297,6 +297,15 @@
     "val_paired_bootstrap.csv": {
       "sha256": "d6ba5dd3342a5ec6f19c78a5ea8db764458e6c56e66afeca0c2c0f4fb3069971",
       "bytes": 1045
+    },
+    "official_test/table_3.csv": {
+      "sha256": "60de863e3bd595bfd68985aa3ca0a4c53755db2d8dc38aebac85d1aeed5d9084",
+      "bytes": 370
+    },
+    "official_test/submission_binding.json": {
+      "sha256": "0bbb632da1676a6b26123c292ed040a820e4eaecad20ad3729da49dc236f3745",
+      "bytes": 1422
     }
-  }
+  },
+  "official_test_scores": "ARCHIVED"
 }
