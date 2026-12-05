@@ -12,7 +12,7 @@ from torch.utils.data import DataLoader
 from .accuracy_diagnosis import density
 from .calibration import count_match_metrics, json_digest, summarize_counts
 from .data import TrainingCrops, collate_crop_bins, load_rgb, photometric_enabled, training_spacings
-from .density_regression import FIELDS as DENSITY_FIELDS, RECOVERY, RECOVERY_FIELDS, density_loss
+from .density_regression import BACKGROUND, BACKGROUND_FIELDS, FIELDS as DENSITY_FIELDS, RECOVERY, RECOVERY_FIELDS, density_loss
 from .diagnostics import LoopStatistics
 from .ema import ParameterEMA, preserve_training_context
 from .experiment import (
@@ -82,6 +82,7 @@ def supervised_point_loss(model, images, target, config, diagnostics=None, *, lo
     if config.get("qpr"):
         options["qpr_teacher"] = True
     recovery = config.get("density_recovery") == RECOVERY
+    empty_sqrt = config.get("density_background") == BACKGROUND
     logits = []
     hook = (model.density.register_forward_hook(lambda _module, _args, out: logits.append(out.detach()))
             if recovery and diagnostics is not None else None)
@@ -96,9 +97,9 @@ def supervised_point_loss(model, images, target, config, diagnostics=None, *, lo
     if mode:
         early_logits, final_logits = logits if hook is not None else (None, None)
         density_early = density_loss(predictions["early"]["density"], target, "early", diagnostics,
-                                     log_count=recovery, logits=early_logits)
+                                     log_count=recovery, logits=early_logits, empty_sqrt=empty_sqrt)
         density_final = density_loss(predictions["final"]["density"], target, "final", diagnostics,
-                                     log_count=recovery, logits=final_logits)
+                                     log_count=recovery, logits=final_logits, empty_sqrt=empty_sqrt)
         density_total = density_final + .25 * density_early
         if mode == "density":
             if diagnostics is not None:
@@ -302,6 +303,7 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
     qpc_crops = [] if qpc_records is not None else None
     density_records = [] if config.get("density_regression") else None
     recovery_records = [] if config.get("density_recovery") == RECOVERY else None
+    recovery_fields = RECOVERY_FIELDS + BACKGROUND_FIELDS if config.get("density_background") == BACKGROUND else RECOVERY_FIELDS
     separate_blocks = _unshared_density(config)
     block_records = [] if separate_blocks else None
     point_records = [] if separate_blocks and config["density_regression"] == "dual" else None
@@ -358,7 +360,7 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
             if density_records is not None:
                 density_records.append(torch.stack([diagnostics[key] for key in DENSITY_FIELDS]))
             if recovery_records is not None:
-                recovery_records.append(torch.stack([diagnostics[key] for key in RECOVERY_FIELDS]))
+                recovery_records.append(torch.stack([diagnostics[key] for key in recovery_fields]))
             if block_records is not None:
                 block_records.append(diagnostics["density_block_grad_l2"])
             if point_records is not None:

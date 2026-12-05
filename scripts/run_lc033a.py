@@ -192,27 +192,27 @@ def freeze(tests):
     print("Frozen single BD-R with exact NWPU trajectories and a train-only density prior.", flush=True)
 
 
-def train(run):
-    frozen = read(FREEZE)
+def train(run, *, freeze_path=FREEZE, arm=ARM):
+    frozen = read(freeze_path)
     manifest, commit, _ = bound(frozen, ("train",))
     (run / "budget.start").write_text(str(perf_counter()) + "\n", encoding="ascii")
-    run_arms(run, frozen, commit, derived=manifest, arms=(ARM,), train_images=3109,
-             dataset="nwpu_crowd", min_gib=12, freeze_path=FREEZE, budget_seconds=CAP)
+    run_arms(run, frozen, commit, derived=manifest, arms=(arm,), train_images=3109,
+             dataset="nwpu_crowd", min_gib=12, freeze_path=freeze_path, budget_seconds=CAP)
 
 
-def archive_train(run):
-    archive_training(run, destination=DEST, train_images=3109, arms=(ARM,))
-    path = run / "training" / ARM / "history.json"
+def archive_train(run, *, destination=DEST, arm=ARM, fields=RECOVERY_FIELDS):
+    archive_training(run, destination=destination, train_images=3109, arms=(arm,))
+    path = run / "training" / arm / "history.json"
     if not path.is_file():
         return
     rows = []
     for epoch in read(path):
         values = np.asarray(epoch["density_recovery_updates"])
-        assert values.shape == (389, len(RECOVERY_FIELDS)) and np.isfinite(values).all()
+        assert values.shape == (389, len(fields)) and np.isfinite(values).all()
         for i, update in enumerate(values, 1):
-            rows.append({"epoch": epoch["epoch"], "batch": i, **dict(zip(RECOVERY_FIELDS, update, strict=True))})
+            rows.append({"epoch": epoch["epoch"], "batch": i, **dict(zip(fields, update, strict=True))})
     if rows:
-        table(DEST / "training/recovery_updates.csv", rows)
+        table(destination / "training/recovery_updates.csv", rows)
 
 
 if __name__ == "__main__":
