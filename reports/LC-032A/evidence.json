@@ -171,8 +171,8 @@
       "bytes": 2217
     },
     "results.md": {
-      "sha256": "0e64bc89378c832a14f2131e3cf3a881e3eb2b69c58cfbca2abbdd69ffd4f040",
-      "bytes": 2137
+      "sha256": "eb86678f8224f0666c7dbb8599936e70a5fe822f323c02583991f8784a63158c",
+      "bytes": 2217
     },
     "tests.txt": {
       "sha256": "5cb5d5df0982f8e3fdc656d06decba7ef76d86e478c87ca6d9337c67e33ae52a",
@@ -303,8 +303,8 @@
       "bytes": 370
     },
     "official_test/submission_binding.json": {
-      "sha256": "0bbb632da1676a6b26123c292ed040a820e4eaecad20ad3729da49dc236f3745",
-      "bytes": 1422
+      "sha256": "171173d6f07d783bffb7aea539e018b928f12a1f32715d9c7481f3595c1dd7b9",
+      "bytes": 1482
     }
   },
   "official_test_scores": "ARCHIVED"

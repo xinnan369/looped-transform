@@ -19,15 +19,15 @@ The held-out validation estimates and intervals apply to this one seed and valid
 
 ## Official hidden test
 
-CrowdBenchmark Counting returned the following scores on 2026-12-05. The owner confirmed the upload order, which binds the four consecutive submission IDs to BD, UD, BJ and UJ. The server's metric labels are retained.
+CrowdBenchmark Counting returned these scores on 2026-12-05. The owner corrected the upload order to match the Windows folder listing. In submission ID order, the arms are BD, BJ, UD and UJ. The server's metric labels are retained.
 
 | Arm | Submission ID | O_MAE | O_MSE | O_NAE | Avg. MAE[S] | Avg. MAE[L] |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | BD | 3587 | 303.027 | 944.63 | 0.550072 | 1699.6 | 283.615 |
-| UD | 3588 | 159.721 | 623.789 | 0.310912 | 1051.78 | 172.507 |
-| BJ | 3589 | 374.265 | 1017.88 | 0.763964 | 1800.31 | 331.794 |
+| UD | 3589 | 374.265 | 1017.88 | 0.763964 | 1800.31 | 331.794 |
+| BJ | 3588 | 159.721 | 623.789 | 0.310912 | 1051.78 | 172.507 |
 | UJ | 3590 | 145.191 | 587.45 | 0.289423 | 981.291 | 157.333 |
 
-UJ had the lowest O_MAE, O_MSE and O_NAE among these four submissions. Adding the auxiliary head reduced O_MAE for the unshared model (159.721 to 145.191) and increased it for the shared model (303.027 to 374.265). These are descriptive comparisons for one training seed from the platform's aggregate results.
+UJ had the lowest O_MAE, O_MSE and O_NAE among the four submissions. Point localization auxiliary supervision reduced O_MAE in both matched pairs. For shared weights, O_MAE fell from 303.027 (BD) to 159.721 (BJ). For independent weights, it fell from 374.265 (UD) to 145.191 (UJ). These are descriptive comparisons for one training seed using the platform's aggregate scores.
 
 [Server CSV export](official_test/table_3.csv) · [Submission ID and prediction SHA-256 binding](official_test/submission_binding.json)
