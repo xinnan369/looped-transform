@@ -114,6 +114,7 @@ def freeze(tests):
     audit, _ = gather()
     cached = weight_binding()
     memory = memory_preflight()
+    need(memory["free_bytes"] >= 12 * 2**30, "requires at least 12 GiB free on the RTX 3090")
     records = {}
     for ds in DATASETS:
         print(f"{ds.tag} CPU preflight", flush=True)
@@ -143,7 +144,8 @@ def freeze(tests):
             "source_manifest": evidence_ref(ds.source), "train_cohort": ds.train_images, "test_cohort": ds.test_images}
         print(f"{ds.tag} paired initialization, synthetic FP32/BF16 parity, assets and 80-epoch trajectories verified", flush=True)
     write_json(DEST / "freeze.json", {"status": "FROZEN", "implementation_commit": revision,
-        "reviewed_base": BASE, "previous_blocked_audit": BLOCKED, "corrected_issue": "https://github.com/xinnan369/looped-transform/issues/131",
+        "reviewed_base": BASE, "previous_blocked_audit": BLOCKED,
+        "corrected_issue": "https://github.com/xinnan369/looped-transform/issues/131#issuecomment-7458579893",
         "read_only_cohort_audit": audit, "tests": evidence_ref(tests), "memory": memory, "datasets": records,
         "order": [f"{ds.tag}/{arm}" for ds in DATASETS for arm in ARMS], "updates": 28160,
         "crop_exposures": 223680, "model_images": 1992, "gpu_cap_seconds": CAP, "min_free_gib": 12,
@@ -355,7 +357,9 @@ def archive(run):
         table(target / "per_image.csv", data)
         rows.extend(summarize(data, ds, complete))
     deltas, summary = seed_statistics(rows)
-    table(DEST / "seed_metrics.csv", rows)
+    metrics = run / "seed_metrics.csv"
+    table(metrics, rows)
+    copyfile(metrics, DEST / metrics.name)
     table(DEST / "paired_seed_deltas.csv", deltas)
     table(DEST / "seed_summary.csv", summary)
     indexed = {(r["dataset"], r["metric"], r["series"]): r for r in summary if r["group"] == "all"}
