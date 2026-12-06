@@ -1,0 +1,7 @@
+# Limitations and claim boundaries
+
+The matched factorial is single-seed evidence. Sharing and point supervision can help or hurt depending on dataset and metric. NWPU official server aggregates carry the owner's model-to-submission binding and give no paired image errors or uncertainty. Its public validation and the SHA→NWPU transfer sweep are distinct protocols. The exact-byte overlap audit cannot rule out near-duplicate imagery.
+
+Iteration 2 and iteration 4 are two readouts from the same fixed K4 schedule. This is evidence about the trained model's intermediate predictions. It cannot establish separately trained depth effects or runtime early exit. SHA parity is specific to these checkpoints, native data and observed runtime. Published baseline scores must be labeled as published, with their input sizes, data, objectives and metric definitions verified. This archive does not support broad speed, first-recursive-model, novelty or state-of-the-art claims.
+
+Archived LC-012A SHB mainstream and point-model materials provide context but do not establish a matched final density objective or an equal-parameter CNN/Transformer comparison. Earlier LC-015B, LC-017A, LC-018A, LC-021A and LC-024A/025A screens were run before the final BJ recipe or with changed scales, objectives or output protocols. They belong in exploratory history when their differences matter. Related-work checking should cover shared-depth/recursive Transformers, time conditioning, supervision at intermediate iterations, counting transformers and training-only localization aids.

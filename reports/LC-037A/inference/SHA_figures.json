@@ -1,0 +1,26 @@
+[
+  {
+    "dataset": "SHA",
+    "id": "test/IMG_1",
+    "group": "low",
+    "local_path": "/home/xinnan/loopcrowd-lc037a.utcnVH/official/figures/SHA-low.png",
+    "sha256": "3286adfd8d9aeb4de3023c3344e7fe494a136759e8fb2fb122ffba9c08296509",
+    "bytes": 379527
+  },
+  {
+    "dataset": "SHA",
+    "id": "test/IMG_158",
+    "group": "mid",
+    "local_path": "/home/xinnan/loopcrowd-lc037a.utcnVH/official/figures/SHA-mid.png",
+    "sha256": "ed4ba2e01338669e1c3b15e684971e91b7208c5440be1e3e8f4ad8e118a5e7fb",
+    "bytes": 363757
+  },
+  {
+    "dataset": "SHA",
+    "id": "test/IMG_21",
+    "group": "high",
+    "local_path": "/home/xinnan/loopcrowd-lc037a.utcnVH/official/figures/SHA-high.png",
+    "sha256": "5eaee01c90f4ceced5494df7b359ba90e77450936736224ed7def71531d10393",
+    "bytes": 351796
+  }
+]

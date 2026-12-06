@@ -1,0 +1,14 @@
+{
+  "gpu_seconds": 437.36609179500005,
+  "real_model_images": 1180,
+  "native_model_tile_forwards": 33829,
+  "native_tile_counts_by_dataset": {
+    "SHA": 790,
+    "SHB": 1896,
+    "NWPU": 30353
+  },
+  "synthetic_profile_forwards": 2160,
+  "optimizer_updates": 0,
+  "hidden_test_images": 0,
+  "downloads": 0
+}

@@ -1,0 +1,11 @@
+dataset,id,group,local_path,sha256,bytes
+SHA,test/IMG_1,low,/home/xinnan/loopcrowd-lc037a.utcnVH/official/figures/SHA-low.png,3286adfd8d9aeb4de3023c3344e7fe494a136759e8fb2fb122ffba9c08296509,379527
+SHA,test/IMG_158,mid,/home/xinnan/loopcrowd-lc037a.utcnVH/official/figures/SHA-mid.png,ed4ba2e01338669e1c3b15e684971e91b7208c5440be1e3e8f4ad8e118a5e7fb,363757
+SHA,test/IMG_21,high,/home/xinnan/loopcrowd-lc037a.utcnVH/official/figures/SHA-high.png,5eaee01c90f4ceced5494df7b359ba90e77450936736224ed7def71531d10393,351796
+SHB,test/IMG_279,high,/home/xinnan/loopcrowd-lc037a.utcnVH/official/figures/SHB-high.png,b4d09d0ca72a43518b90b2c3f878ce4192bfa77013b41334b0ca9193d1467e81,301201
+SHB,test/IMG_292,mid,/home/xinnan/loopcrowd-lc037a.utcnVH/official/figures/SHB-mid.png,da605a82a2638e4c44a47add0027808071b0be20a9d40c5ae12981734cc391fb,338088
+SHB,test/IMG_39,low,/home/xinnan/loopcrowd-lc037a.utcnVH/official/figures/SHB-low.png,fa9b61868a733b80ab7111573041d43b0fe1aeeeff7004f08e8177100551adee,350980
+NWPU,3143,empty,/home/xinnan/loopcrowd-lc037a.utcnVH/official/figures/NWPU-empty.png,1306d13cbaac31a7e313bae1a5ff005d61a386e04c4adbef9acee052efbc60c6,158213
+NWPU,3236,mid,/home/xinnan/loopcrowd-lc037a.utcnVH/official/figures/NWPU-mid.png,9c454fab5a0741ba51d9e99062f987696157a43cfb026e86e30b299067612914,281390
+NWPU,3443,high,/home/xinnan/loopcrowd-lc037a.utcnVH/official/figures/NWPU-high.png,0694a2114429da68e63198b7ef1b6d537c5bf8e3816e8a322117cade4975528c,301054
+NWPU,3506,low,/home/xinnan/loopcrowd-lc037a.utcnVH/official/figures/NWPU-low.png,b7d7f7865eda96a4b56e6a3e580681756ef1e11cbacbcb538708037dcb09838b,211461

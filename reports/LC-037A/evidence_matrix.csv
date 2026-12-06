@@ -1,0 +1,14 @@
+claim,source_pr,commit,path,protocol,metrics,limitation
+SHA BD/BJ and original dual-scored BJ,108,bb60a6c38f1d4e5a34cc055570af40cb48f3d044,reports/LC-026A,archived seed42 E80,MAE/RMSE/GAME and exact seals; official NWPU as exported,"one seed, protocol-specific"
+SHA UD archive and frozen endpoint,110,025809ec311d7fb4cd8c1227f63ed088115eaa14,reports/LC-027A,archived seed42 E80,MAE/RMSE/GAME and exact seals; official NWPU as exported,independent review pending
+SHB BD/BJ and strict density deployment,112,429bd416a03d6be272607b0b9f28d7c25b409620,reports/LC-028A,archived seed42 E80,MAE/RMSE/GAME and exact seals; official NWPU as exported,"one seed, protocol-specific"
+SHA/SHB matched factorial and UJ/UD provenance,116,cc769b97e7a8b818fb9275050b5b6ce563a5160b,reports/LC-030A,archived seed42 E80,MAE/RMSE/GAME and exact seals; official NWPU as exported,"one seed, protocol-specific"
+SHA-trained NWPU zero-shot,119,cf4c46758208e71ff7763e52680c71d11cac0b7f,reports/LC-031A,archived seed42 E80,MAE/RMSE/GAME and exact seals; official NWPU as exported,"one seed, protocol-specific"
+NWPU trained factorial and official SID scores,120,f5d647af56851831ba472b56c3163ed125604a5d,reports/LC-032A,archived seed42 E80,MAE/RMSE/GAME and exact seals; official NWPU as exported,"one seed, protocol-specific"
+LC-012A exploratory context,,60571b1e999f8d7a22bfb6dfe428e2dd993cda1b,reports/LC-012A/official_test_report.md,historical non-matched,see source report,E40 point-regression comparisons across different architecture/protocol
+LC-015B exploratory context,,60571b1e999f8d7a22bfb6dfe428e2dd993cda1b,reports/LC-015B/results.md,historical non-matched,see source report,K/readout comparisons without a matched BJ density-plus-point checkpoint
+LC-017A exploratory context,,60571b1e999f8d7a22bfb6dfe428e2dd993cda1b,reports/LC-017A/training.md,historical non-matched,see source report,variable-depth/time schedule predates the fixed K4 BJ objective
+LC-018A exploratory context,,60571b1e999f8d7a22bfb6dfe428e2dd993cda1b,reports/LC-018A/results.md,historical non-matched,see source report,S3+U1 refinement alters both structure and objective
+LC-021A exploratory context,,60571b1e999f8d7a22bfb6dfe428e2dd993cda1b,reports/LC-021A/results.md,historical non-matched,see source report,SHB architecture selection precedes the final BJ recipe
+LC-024A exploratory context,,60571b1e999f8d7a22bfb6dfe428e2dd993cda1b,reports/LC-024A/results.md,historical non-matched,see source report,SHA E80 point results use an earlier objective
+LC-025A exploratory context,,60571b1e999f8d7a22bfb6dfe428e2dd993cda1b,reports/LC-025A/results.md,historical non-matched,see source report,"QPC evidence on point-only configurations, not a factorial density-plus-point ablation"
