@@ -212,7 +212,7 @@ def execute(run):
                 try:
                     run_arms(case, frozen["datasets"][ds.tag], revision, derived=ds.derived, arms=ARMS,
                              train_images=ds.train_images, dataset=ds.name, min_gib=12, freeze_path=DEST / "freeze.json",
-                             budget_seconds=deadline - perf_counter())
+                             shared_deadline=deadline)
                     result = 0
                 except Exception:
                     traceback.print_exc()

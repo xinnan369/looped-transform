@@ -285,15 +285,18 @@ def train(run):
 
 
 def run_arms(run, frozen, revision, *, derived=DERIVED, arms=ARMS, train_images=400,
-             dataset="shanghaitech_b", min_gib=8, freeze_path=None, budget_seconds=BUDGET_SECONDS):
+             dataset="shanghaitech_b", min_gib=8, freeze_path=None, budget_seconds=BUDGET_SECONDS,
+             shared_deadline=None):
     config = frozen["plans"][arms[0]]["config"]
     batch, epochs = config["batch_size"], config["epochs"]
     updates = epochs * ((train_images + batch - 1) // batch)
     need(all((frozen["plans"][arm]["config"]["batch_size"], frozen["plans"][arm]["config"]["epochs"]) ==
              (batch, epochs) for arm in arms), "train-only arm horizons differ")
-    headroom = check_headroom(min_gib=min_gib)
+    headroom = check_headroom(allow_self=shared_deadline is not None, min_gib=min_gib)
     budget = perf_counter()
-    deadline = budget + budget_seconds
+    deadline = budget + budget_seconds if shared_deadline is None else shared_deadline
+    budget_seconds = deadline - budget
+    need(budget_seconds > 0, "training GPU deadline has already expired")
     output = run / "training"
     output.mkdir()
     freeze_path = freeze_path or derived.parent / "freeze.json"
