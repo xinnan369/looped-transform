@@ -1,0 +1,12 @@
+{
+  "seconds": 383.7261239150001,
+  "images": 500,
+  "staged_tiles": 30353,
+  "full_tiles": 0,
+  "median_native_image_ms": 487.8729250000333,
+  "p95_native_image_ms": 1861.3953602999711,
+  "pruned_state": "905e9b7d1cadf9ae606fc256c5579b302afca4181b735850931824408a86cb44",
+  "full_state": null,
+  "peak_allocated_bytes": 182164992,
+  "peak_reserved_bytes": 220200960
+}

@@ -1,0 +1,15 @@
+{
+  "commit": "0f076a0bf87cb0fa4fdb68f1e59f78cd454f4af2",
+  "freeze": {
+    "sha256": "8ef333e6998c61526c5e678b99cccf3652735df1086e6451cb57b6ecab1e7a72",
+    "bytes": 220784
+  },
+  "torch": "2.2.2+cu121",
+  "device": "NVIDIA GeForce RTX 3090",
+  "cuda": "12.1",
+  "sha_export": {
+    "sha256": "482ae964b805034a2d917f91f93bdc22a4c7bfaca1fcc0abe84f175f8e2e8314",
+    "bytes": 6590702
+  },
+  "sha_export_state": "43644a0f4188b2195908d9881d3cf2f5c5f187334eef25ab228890c31f8d8ac1"
+}
