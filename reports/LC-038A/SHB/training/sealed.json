@@ -1,0 +1,114 @@
+{
+  "BJ43": {
+    "checkpoint": {
+      "sha256": "cc225845a0cc373d58a69c4047ddb6655820ce515b2af0c18c29e703e0bc22ab",
+      "bytes": 29096924
+    },
+    "epoch": 80,
+    "ema_step": 4000,
+    "checkpoint_path": "/home/xinnan/loopcrowd-lc038a.SiyrD4/SHB/training/BJ43/last.pt",
+    "config_sha256": "e4ee975640b11e9da9734a93d90a1e0c5157c9a4d57e7360a7f5750b32cae9a9",
+    "model_state_sha256": "cd7e88815df41d975c22da0ef77a5771cd7159d7bbc7bd9a5893bbd30926f6f8",
+    "training_commit": "8972f651eb6db763e536599ef95e98ecd90d6e4b",
+    "run_manifest": {
+      "sha256": "431e37a22a62744aec7164b567819ffc3611f23fc3c86786827881819116ee4f",
+      "bytes": 3877
+    },
+    "history": {
+      "sha256": "ab7d52cb88f0fd4d252d8c3dfb3263c29ec3ea96e820ae8bd1cabd2d9de2bd6a",
+      "bytes": 6893081
+    },
+    "parameters": 1639451,
+    "dense_final_only": 54948315136,
+    "dense_four_readout": 84046299136,
+    "dense_midpoint_final": 54967189504,
+    "peak_allocated_bytes": 6006879744,
+    "peak_reserved_bytes": 6706692096,
+    "seconds": 808.419719174,
+    "free_bytes_before_arm": 24272437248
+  },
+  "UJ43": {
+    "checkpoint": {
+      "sha256": "b1586583c0c7a2562883a4b31dcd9521cba36030f9fdae0d906d9edfacb09f0b",
+      "bytes": 50905156
+    },
+    "epoch": 80,
+    "ema_step": 4000,
+    "checkpoint_path": "/home/xinnan/loopcrowd-lc038a.SiyrD4/SHB/training/UJ43/last.pt",
+    "config_sha256": "14908dff43be6f18ebba44fdccbdbfada64b9cf66e8b8ae8ca7eb1155d0900f1",
+    "model_state_sha256": "fd1b3bbc8cbd4e91bb96b1cfac045104ba7e7cca7b6970bebd9795b1b1dd33bc",
+    "training_commit": "8972f651eb6db763e536599ef95e98ecd90d6e4b",
+    "run_manifest": {
+      "sha256": "125f8ed537ba90536a4a8109de9d8b22d00155b4a2ec2fb2a5cdf4bba066345c",
+      "bytes": 3879
+    },
+    "history": {
+      "sha256": "b2aec9f81a22c63d7eb148f447c8fcf1c1074238eb605ddc130b6afb61fdcd06",
+      "bytes": 8279084
+    },
+    "parameters": 2971739,
+    "dense_final_only": 54948315136,
+    "dense_four_readout": 84046299136,
+    "dense_midpoint_final": 54967189504,
+    "peak_allocated_bytes": 6030909952,
+    "peak_reserved_bytes": 6729760768,
+    "seconds": 821.3256785180001,
+    "free_bytes_before_arm": 24272437248
+  },
+  "BJ44": {
+    "checkpoint": {
+      "sha256": "bc72e6f876e57a0f26154ff98d1aae222a015e4df80604365f3fa44e84230ab6",
+      "bytes": 29096924
+    },
+    "epoch": 80,
+    "ema_step": 4000,
+    "checkpoint_path": "/home/xinnan/loopcrowd-lc038a.SiyrD4/SHB/training/BJ44/last.pt",
+    "config_sha256": "6964c41a4110a71dc4df8557a4a28415bdba6fc8eb55787d696ae1a6f051c897",
+    "model_state_sha256": "f34efda9947f25618c710f87473c3f5a65b819a9681744cc0ed5833f7b83d6a1",
+    "training_commit": "8972f651eb6db763e536599ef95e98ecd90d6e4b",
+    "run_manifest": {
+      "sha256": "8f1f3090921b7e6beeb184bdfbf058025d01de54d4aeed3cd342401c40ab9386",
+      "bytes": 3877
+    },
+    "history": {
+      "sha256": "d17207733261f15d5ca2f730a3ffcbe2cbb7222497c7141b2b25678632467990",
+      "bytes": 6890868
+    },
+    "parameters": 1639451,
+    "dense_final_only": 54948315136,
+    "dense_four_readout": 84046299136,
+    "dense_midpoint_final": 54967189504,
+    "peak_allocated_bytes": 6006879744,
+    "peak_reserved_bytes": 6706692096,
+    "seconds": 802.7112451769999,
+    "free_bytes_before_arm": 24272437248
+  },
+  "UJ44": {
+    "checkpoint": {
+      "sha256": "dd6fc2ced57021f2daace0231f5e2faff91b5e5b5c4b1191bad26c20c2022d43",
+      "bytes": 50905156
+    },
+    "epoch": 80,
+    "ema_step": 4000,
+    "checkpoint_path": "/home/xinnan/loopcrowd-lc038a.SiyrD4/SHB/training/UJ44/last.pt",
+    "config_sha256": "d435e25d9c6de693a08e35a7c35e46a56daae9fe9683d665f3e9df0f27f91e0a",
+    "model_state_sha256": "d5ef90f1bfab4d5a74a565cc30de5b9e8feb6cc0bc41f75a5dd635195cf04a81",
+    "training_commit": "8972f651eb6db763e536599ef95e98ecd90d6e4b",
+    "run_manifest": {
+      "sha256": "1dadc22c71e75d8b8c18d08bb2406389f82434bf9ea03cd782c7165802547fab",
+      "bytes": 3879
+    },
+    "history": {
+      "sha256": "4afd7f75eb2ba1c9b41709b7a3a37b0c01b6be75625c1160dc22565e9d840066",
+      "bytes": 8281529
+    },
+    "parameters": 2971739,
+    "dense_final_only": 54948315136,
+    "dense_four_readout": 84046299136,
+    "dense_midpoint_final": 54967189504,
+    "peak_allocated_bytes": 6030909952,
+    "peak_reserved_bytes": 6729760768,
+    "seconds": 811.9288761500002,
+    "free_bytes_before_arm": 24272437248
+  }
+}
