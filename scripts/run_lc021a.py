@@ -239,7 +239,8 @@ def seal_checkpoint(folder, frozen, arm, revision, *, train_images=400):
          and native["git_commit"] == revision and native["checkpoints"]["last.pt"]["sha256"] == reference["sha256"]
          and len(history) == len(index) == epochs and not (folder / "best.pt").exists() and not (folder / "images").exists(),
          f"{arm}: incomplete or mismatched train-only checkpoint")
-    for e, (item, expected, ledger) in enumerate(zip(history, frozen["train_exposure"], index, strict=True), 1):
+    exposure_rows = plan.get("train_exposure", frozen["train_exposure"])
+    for e, (item, expected, ledger) in enumerate(zip(history, exposure_rows, index, strict=True), 1):
         samples = np.asarray(item["full_shb_updates"])
         need((item["epoch"], item["optimizer_updates"], item["global_step"], item["ema_step"], item["amp_skipped_updates"])
              == (e, batch_updates, e*batch_updates, e*batch_updates, 0)
@@ -284,15 +285,18 @@ def train(run):
 
 
 def run_arms(run, frozen, revision, *, derived=DERIVED, arms=ARMS, train_images=400,
-             dataset="shanghaitech_b", min_gib=8, freeze_path=None, budget_seconds=BUDGET_SECONDS):
+             dataset="shanghaitech_b", min_gib=8, freeze_path=None, budget_seconds=BUDGET_SECONDS,
+             shared_deadline=None):
     config = frozen["plans"][arms[0]]["config"]
     batch, epochs = config["batch_size"], config["epochs"]
     updates = epochs * ((train_images + batch - 1) // batch)
     need(all((frozen["plans"][arm]["config"]["batch_size"], frozen["plans"][arm]["config"]["epochs"]) ==
              (batch, epochs) for arm in arms), "train-only arm horizons differ")
-    headroom = check_headroom(min_gib=min_gib)
+    headroom = check_headroom(allow_self=shared_deadline is not None, min_gib=min_gib)
     budget = perf_counter()
-    deadline = budget + budget_seconds
+    deadline = budget + budget_seconds if shared_deadline is None else shared_deadline
+    budget_seconds = deadline - budget
+    need(budget_seconds > 0, "training GPU deadline has already expired")
     output = run / "training"
     output.mkdir()
     freeze_path = freeze_path or derived.parent / "freeze.json"
@@ -306,10 +310,11 @@ def run_arms(run, frozen, revision, *, derived=DERIVED, arms=ARMS, train_images=
         torch.cuda.empty_cache()
         headroom = check_headroom(allow_self=True, min_gib=min_gib)
         plan = frozen["plans"][arm]
+        exposure_rows = plan.get("train_exposure", frozen["train_exposure"])
         expected = {"manifest_sha256": frozen["derived_manifest"]["sha256"], "initial_sha256": plan["initial_sha256"],
             "density_tertiles": frozen["density_tertiles"],
-            "trajectory": [(r["crop_order_sha256"], r["learning_rates_sha256"]) for r in frozen["train_exposure"]],
-            "crop_exposure": [{k: row[k] for k in EXPOSURE if k != "crop_order_sha256"} for row in frozen["train_exposure"]]}
+            "trajectory": [(r["crop_order_sha256"], r["learning_rates_sha256"]) for r in exposure_rows],
+            "crop_exposure": [{k: row[k] for k in EXPOSURE if k != "crop_order_sha256"} for row in exposure_rows]}
         begin = perf_counter()
         write_json(output / "progress.json", {"arm": arm, "completed": list(sealed), "status": "running"})
         print(f"{freeze_path.parent.name} {arm} started, {train_images} training images and {updates:,} updates", flush=True)

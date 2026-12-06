@@ -140,6 +140,7 @@ class LoopCrowd(nn.Module):
         loop_embedding=False, gradient_checkpointing=False, freeze_backbone_bn=False, depth_screen=False,
         refinement=None, loop_norm=False, lcsr=False, dqs=False, lcpr=False, hqr=False, qp_lcu=False,
         continuous_time=False, independent_final_block=False, full_shb_train_only=False, density_mode=None,
+        unshared_density_seeds=UNSHARED_DENSITY_SEEDS,
     ):
         super().__init__()
         self.loops, self.shared = VARIANTS[variant]
@@ -261,7 +262,7 @@ class LoopCrowd(nn.Module):
             if density_only:
                 del self.point_logits, self.point_offsets
         if density_unshared:
-            for seed in UNSHARED_DENSITY_SEEDS:
+            for seed in unshared_density_seeds:
                 with torch.random.fork_rng(devices=[]):
                     torch.random.default_generator.manual_seed(seed)
                     block = WindowBlock()

@@ -261,6 +261,13 @@ def make_model(config, initialize):
         raise ValueError("LCPR requires the original midpoint loss and excludes QACS")
     if config.get("hqr") and (config.get("qacs") or config.get("early_loss_weight") != .25):
         raise ValueError("HQR requires the original midpoint loss and excludes QACS")
+    replication = config.get("density_seed_replication", False)
+    if replication and (replication is not True or config["seed"] not in (42, 43, 44)
+                        or density_regression_mode(config) != "dual"):
+        raise ValueError("density seed replication requires a registered dual recipe and seed 42, 43 or 44")
+    extra = {}
+    if replication and config["variant"] == "unshared_4":
+        extra["unshared_density_seeds"] = tuple(1000 * config["seed"] + i for i in (2, 3, 4))
     model = LoopCrowd(
         config["variant"], slots=config["slots"], pretrained=config["pretrained"] and initialize,
         density=config["density_weight"] > 0, loop_embedding=config["loop_embedding"],
@@ -273,6 +280,7 @@ def make_model(config, initialize):
         independent_final_block=independent_final_mode(config),
         full_shb_train_only=full_shb_mode(config),
         density_mode=density_regression_mode(config),
+        **extra,
     )
     if initialize and config.get("density_recovery") == RECOVERY:
         torch.nn.init.constant_(model.density.bias, config["density_initial_bias"])

@@ -554,9 +554,12 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         or any((capture_lcsr, capture_qacs, capture_dqs, capture_lcpr, capture_hqr, capture_paired,
                 capture_sha_development, capture_shb_ablation, capture_shb_factorial))
         or not full_train_recipe
-        or (config["seed"], config.get("ema_decay"),
+        or (config["seed"] != 42 and not (config.get("density_seed_replication") is True
+            and config["seed"] in (43, 44) and density_mode == "dual"
+            and train_only_dataset in ("shanghaitech_a", "shanghaitech_b")))
+        or (config.get("ema_decay"),
             config.get("train_crop_size"), config["patience"], config["fixed_training_horizon"])
-           != (42, .99, 768, 0, True)
+           != (.99, 768, 0, True)
     )):
         raise ValueError("LC-021A requires a frozen fresh train-only run")
     if train_only and train_only_dataset == "shanghaitech_a" and (
