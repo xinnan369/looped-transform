@@ -30,6 +30,7 @@ from .lcsr_diagnostic import (
 from .manifest import read_manifest
 from .metrics import SCORE_THRESHOLDS, count_metrics, point_nap, score_threshold_sweep
 from .model.continuous_time import DEPTHS, active_anchors
+from .model.mdc import MDC64, PATHS as MDC_PATHS, TELEMETRY_FIELDS as MDC_FIELDS
 from .prs import PRS_LOSS_FIELDS, SORT_WEIGHT
 from .qp_lcu import QP_FIELDS, WEIGHT as QP_WEIGHT, build_scenes, qp_loss
 from .qpr import QPR_FIELDS, WEIGHT as QPR_WEIGHT, qpr_loss
@@ -86,11 +87,27 @@ def supervised_point_loss(model, images, target, config, diagnostics=None, *, lo
     logits = []
     hook = (model.density.register_forward_hook(lambda _module, _args, out: logits.append(out.detach()))
             if recovery and diagnostics is not None else None)
+    activation = {}
+    mdc_hooks = []
+    if config.get("density_mdc") == MDC64 and diagnostics is not None:
+        def collect_activation(name):
+            activation[name] = []
+            def record(_module, _arguments, output):
+                activation[name].append(torch.linalg.vector_norm(output.detach(), dtype=torch.float32))
+            return record
+
+        for name, module in zip(MDC_PATHS, (*model.density_mdc.branches, model.density_mdc.shortcut), strict=True):
+            mdc_hooks.append(module.register_forward_hook(collect_activation(name)))
     try:
         predictions = (model.forward_depth_stages(images, **options) if config.get("depth_screen") else model.forward_stages(images))
     finally:
         if hook is not None:
             hook.remove()
+        for handle in mdc_hooks:
+            handle.remove()
+    for name, values in activation.items():
+        for stage, value in zip(("early", "final"), values, strict=True):
+            diagnostics[f"mdc_{stage}_{name}_activation_l2"] = value
     if config.get("continuous_time") and diagnostics is not None:
         diagnostics.update(time_gate_delta_rms=torch.stack(gate_stats), time_state_rms=torch.stack(state_stats))
     mode = config.get("density_regression")
@@ -159,6 +176,16 @@ def train_step(model, optimizer, scaler, images, target, config, device, diagnos
         if config.get("density_recovery") == RECOVERY:
             diagnostics["head_bias_gradient"] = model.density.bias.grad.detach().float().sum()
             diagnostics["head_weight_gradient_l2"] = model.density.weight.grad.detach().float().norm()
+        if config.get("density_mdc") == MDC64:
+            mdc = model.density_mdc
+            for name, module in zip(MDC_PATHS, (*mdc.branches, mdc.shortcut), strict=True):
+                parameters = [p.grad.detach() for p in module.parameters()]
+                diagnostics[f"mdc_{name}_gradient_l2"] = torch.stack(torch._foreach_norm(parameters)).norm()
+            norms = (layer for layer in mdc.modules() if isinstance(layer, torch.nn.BatchNorm2d))
+            for i, norm in enumerate(norms, 1):
+                diagnostics[f"mdc_bn{i}_mean_l2"] = norm.running_mean.detach().norm()
+                diagnostics[f"mdc_bn{i}_variance_mean"] = norm.running_var.detach().mean()
+                diagnostics[f"mdc_bn{i}_batches"] = norm.num_batches_tracked.detach().float()
         if _unshared_density(config):
             block_norms = []
             for block in model.blocks:
@@ -304,6 +331,8 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
     density_records = [] if config.get("density_regression") else None
     recovery_records = [] if config.get("density_recovery") == RECOVERY else None
     recovery_fields = RECOVERY_FIELDS + BACKGROUND_FIELDS if config.get("density_background") == BACKGROUND else RECOVERY_FIELDS
+    if config.get("density_mdc") == MDC64:
+        recovery_fields += MDC_FIELDS
     separate_blocks = _unshared_density(config)
     block_records = [] if separate_blocks else None
     point_records = [] if separate_blocks and config["density_regression"] == "dual" else None

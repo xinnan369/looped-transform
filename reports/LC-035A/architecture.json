@@ -1,0 +1,16 @@
+{
+  "first_convs": 430080,
+  "dilated_convs": 110592,
+  "shortcut_conv": 36864,
+  "affine_bn": 1152,
+  "terminal_projection": 193,
+  "head": 578881,
+  "added": 578688,
+  "full_model": 2216193,
+  "nominal_final512": 59288895488,
+  "added_final512": 18924699648,
+  "shortcut_additions_final512": 3145728,
+  "added_midpoint_plus_final_crop768": 85161148416,
+  "bd_r_state": "8f8b65b67bf3520c094cc752a9d2c8d33f60c719a7f00f6451e5c49be029eee7",
+  "mdc_state": "7fc6c8c1e2f5f2811b91e12449fe4bc53c4ae541dd6b77929b8502d0f6f4df47"
+}

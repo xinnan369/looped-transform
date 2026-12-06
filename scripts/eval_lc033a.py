@@ -22,7 +22,7 @@ from scripts.run_lc032a import ROOT, bound
 from scripts.run_lc033a import ARM, CAP, DEST, EPOCHS, FREEZE, PREV, UPDATES, read_csv
 
 
-def infer(run, *, freeze_path=FREEZE, arm=ARM):
+def infer(run, *, freeze_path=FREEZE, arm=ARM, cap=CAP):
     frozen = read(freeze_path)
     _, revision, assets = bound(frozen, ("val",))
     rows = assets["records"]["val"]
@@ -36,14 +36,16 @@ def infer(run, *, freeze_path=FREEZE, arm=ARM):
                             **meta["checkpoint"], **endpoint}, cfg, frozen["derived_manifest"]["sha256"],
                            revision, endpoint, require_validation=False)
     before = state_sha(model)
-    assert before == meta["model_state_sha256"] and meta["parameters"] == 1637505 and meta["dense_final_only"] == 40364195840
+    plan = frozen["plans"][arm]
+    assert before == meta["model_state_sha256"] and meta["parameters"] == plan["parameters"]
+    assert meta["dense_final_only"] == plan["final_only"]["dense_flops"]
     assert (cfg["tile_size"], cfg["tile_overlap"], cfg["precision"]) == (512, 128, "bf16")
     check_headroom(min_gib=12)
     start = float((run / "budget.start").read_text())
 
     def check():
-        if perf_counter() - start >= CAP:
-            raise TimeoutError("Combined 12000-second training and validation limit reached")
+        if perf_counter() - start >= cap:
+            raise TimeoutError(f"Combined {cap}-second training and validation limit reached")
 
     check()
     device = torch.device("cuda:0")

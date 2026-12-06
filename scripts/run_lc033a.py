@@ -192,12 +192,12 @@ def freeze(tests):
     print("Frozen single BD-R with exact NWPU trajectories and a train-only density prior.", flush=True)
 
 
-def train(run, *, freeze_path=FREEZE, arm=ARM):
+def train(run, *, freeze_path=FREEZE, arm=ARM, cap=CAP):
     frozen = read(freeze_path)
     manifest, commit, _ = bound(frozen, ("train",))
     (run / "budget.start").write_text(str(perf_counter()) + "\n", encoding="ascii")
     run_arms(run, frozen, commit, derived=manifest, arms=(arm,), train_images=3109,
-             dataset="nwpu_crowd", min_gib=12, freeze_path=freeze_path, budget_seconds=CAP)
+             dataset="nwpu_crowd", min_gib=12, freeze_path=freeze_path, budget_seconds=cap)
 
 
 def archive_train(run, *, destination=DEST, arm=ARM, fields=RECOVERY_FIELDS):

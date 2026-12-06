@@ -118,9 +118,9 @@ def freeze(tests):
     print("Sealed BD-RB initial state, original 80-epoch trajectory and predeclared gates.", flush=True)
 
 
-def archive(run):
-    archive_train(run, destination=DEST, arm=ARM, fields=RECOVERY_FIELDS + BACKGROUND_FIELDS)
-    path = DEST / "training/recovery_updates.csv"
+def archive(run, *, destination=DEST, arm=ARM, extra_fields=BACKGROUND_FIELDS):
+    archive_train(run, destination=destination, arm=arm, fields=RECOVERY_FIELDS + extra_fields)
+    path = destination / "training/recovery_updates.csv"
     if not path.is_file():
         return
     rows = read_csv(path)
@@ -133,13 +133,21 @@ def archive(run):
             for group in RECOVERY_GROUPS:
                 prefix = f"{stage}_{group}_"
                 for name in ("crops", "true_mass", "predicted_mass", "count_loss_sum", "absolute_error_sum"):
-                    summary[prefix + name] = sum(float(row[prefix + name]) for row in batch)
+                    field = prefix + name
+                    if field in batch[0]:
+                        summary[field] = sum(float(row[field]) for row in batch)
                 n = summary[prefix + "crops"]
-                summary[prefix + "mae"] = summary[prefix + "absolute_error_sum"] / n if n else None
+                if prefix + "absolute_error_sum" in summary:
+                    summary[prefix + "mae"] = summary[prefix + "absolute_error_sum"] / n if n else None
         for field in ("head_bias_gradient", "head_weight_gradient_l2"):
             summary[field + "_mean"] = float(np.mean([float(row[field]) for row in batch]))
+        for field in extra_fields:
+            if field.startswith("mdc_"):
+                summary[field + "_mean"] = float(np.mean([float(row[field]) for row in batch]))
+                if field.startswith("mdc_bn"):
+                    summary[field + "_end"] = float(batch[-1][field])
         epochs.append(summary)
-    table(DEST / "training/recovery_epochs.csv", epochs)
+    table(destination / "training/recovery_epochs.csv", epochs)
 
 
 if __name__ == "__main__":

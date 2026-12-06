@@ -540,6 +540,9 @@ class LoopCrowd(nn.Module):
     def _decode(self, p2, tokens, *, quality=False):
         features = self._decode_features(p2, tokens)
         if self.density_mode == "density":
+            mdc = getattr(self, "density_mdc", None)
+            if mdc is not None:
+                features = mdc(features)
             return {"density": F.softplus(self.density(features).float())}
         batch, _, height, width = features.shape
         result = {
