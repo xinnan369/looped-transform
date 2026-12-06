@@ -1,0 +1,4 @@
+Frozen LC-035A MDC BN arm under CPU BF16 on both reviewed base and LC-036A.
+Seed 42, B2 64x64 synthetic images, one empty and one 58-person map with two padded rows, terminal weight synthetically set to .002, no optimizer update.
+Matching SHA-256 over the loss, sorted same-forward telemetry and parameter gradients:
+ef6e1364f6c5e9adfc6b460079e7dfa0f7eb0a4021834f23538d90e65338ec81
