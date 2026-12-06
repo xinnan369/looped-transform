@@ -400,6 +400,16 @@ def archive(run):
         lines.append(f"| {ds.tag} | {metric.upper()} | {fmt(bj)} | {fmt(uj)} | {fmt(diff)} | {diff['negative_pairs']}/{diff['seeds']} |")
         if diff["seeds"] < 3:
             status = "BLOCKED"
+    if status == "READY_FOR_REVIEW":
+        lines.append("")
+        for ds in DATASETS:
+            findings = []
+            for metric in ("mae", "rmse"):
+                delta = indexed[ds.tag, metric, "BJ-UJ"]
+                direction = "lower" if delta["mean"] < 0 else "higher" if delta["mean"] > 0 else "equal"
+                findings.append(f"mean {metric.upper()} was {direction} for BJ, with BJ lower in "
+                                f"{delta['negative_pairs']} of 3 pairs")
+            lines.append(f"- **{ds.tag}**. " + " and ".join(findings) + ".")
     lines.extend(["", "NAE uses positive original counts. GAME uses cleaned labels and fractional ownership. Bias is signed.",
         "Seed 42 uses the unchanged LC-030A per-image archive. SHA and SHB were previously used in model development.",
         "The shared density deployment reduces trainable parameters by 44.86%. Three paired seeds provide descriptive evidence.",
