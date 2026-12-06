@@ -1,0 +1,4 @@
+Frozen BD-R under CPU BF16 on both review base and LC-035A, with the MDC option omitted.
+Seed 42, B2 64x64 synthetic images, one empty and one 58-person map with two padded rows, no optimizer update.
+Matching SHA-256 over the loss, sorted same-forward telemetry and parameter gradients:
+a4bf43c98ffb7ff094ea9158cfcad115eb7578f3776c6268862978c033f273ec
