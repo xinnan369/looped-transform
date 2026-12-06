@@ -1,0 +1,30 @@
+{
+  "BD-RC64-GN": {
+    "checkpoint": {
+      "sha256": "78870dddebe907baeb36181157c25f16f3aca9a566e8908e3f1d19cec844330f",
+      "bytes": 74333541
+    },
+    "epoch": 80,
+    "ema_step": 31120,
+    "checkpoint_path": "/home/xinnan/loopcrowd-lc036a.AnowIx/training/BD-RC64-GN/last.pt",
+    "config_sha256": "e38ee64c220b3b919dd266dd745cd85f8c81ede2509f38efe3ce3fd5a4accbcf",
+    "model_state_sha256": "967d456e4344cc5ec5946763a6293f68b49fe8216a8d6b5d6a09cbb1a5cc917e",
+    "training_commit": "d4131637de4b3951338ff6de0c51c01ce65b505d",
+    "run_manifest": {
+      "sha256": "ee06bbeddacb26b2f1848349d26c761cb804643cda6870b18960de4d114e5495",
+      "bytes": 3845
+    },
+    "history": {
+      "sha256": "13c27b80ebed8750ae9bed4c202c8638c04fbfcbbe7d6e60db443c8e2b358179",
+      "bytes": 105939238
+    },
+    "parameters": 2216193,
+    "dense_final_only": 59288895488,
+    "dense_four_readout": 159568412672,
+    "dense_midpoint_final": 92715401216,
+    "peak_allocated_bytes": 9307298816,
+    "peak_reserved_bytes": 9877585920,
+    "seconds": 8185.880627358001,
+    "free_bytes_before_arm": 24436015104
+  }
+}
