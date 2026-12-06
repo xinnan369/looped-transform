@@ -171,6 +171,20 @@ def archive(run, *, destination=DEST, arm=ARM, freeze_path=FREEZE, cap=CAP):
                 passed = value < stretch[key] if key == "dense_mae" else value <= stretch[key]
                 op = "<" if key == "dense_mae" else "<="
                 lines.append(f"| {key} | {value:.4f} | {op} {stretch[key]:.4f} | {passed} |")
+        if "architecture" in frozen:
+            resources = []
+            for label, root in ((arm, destination), (BASELINE, PREV)):
+                seal = read(root / "training/sealed.json")[label]
+                val = read(root / "inference/resources.json")
+                resources.append({"arm": label, "parameters": seal["parameters"], "final512_flops": seal["dense_final_only"],
+                                  "train_seconds": seal["seconds"], "train_peak_allocated_bytes": seal["peak_allocated_bytes"],
+                                  "train_peak_reserved_bytes": seal["peak_reserved_bytes"],
+                                  "val_seconds": val["seconds"], "val_median_ms": val["median_ms"],
+                                  "val_p95_ms": val["p95_ms"], "val_peak_allocated_bytes": val["peak_allocated_bytes"],
+                                  "val_peak_reserved_bytes": val["peak_reserved_bytes"]})
+            table(destination / "resources.csv", resources)
+            lines += ["", "[Observed resources](resources.csv) compare live training and validation with archived BD-R. "
+                      "Timing comparisons are descriptive. [Nominal operator accounting](architecture.json) uses two FLOPs per MAC."]
         lines += ["", "The test is one seed on the previously observed public development cohort. "
                   + frozen.get("comparison_limitation", "The square-root residual was fixed before training."),
                   "", "[All validation metrics](validation.csv) · [Empty scene summary](empty_summary.csv) · [35 empty predictions](empty_images.csv) · [Paired intervals](paired_bootstrap.csv)",
