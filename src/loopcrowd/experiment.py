@@ -21,7 +21,7 @@ from .model import (
     CHANNEL_GATES, DEPTH8_VARIANTS, DEPTH_VARIANTS, SHIFTED_DEPTH4_VARIANTS, LoopCrowd, VARIANTS, WEIGHTS, pretrained_path,
 )
 from .model.refinement import REFINEMENT_MODES
-from .model.mdc import MDC64, MDC64Features
+from .model.mdc import MDC64, MDC64_GN, MDC64Features
 
 DEFAULT_CONFIG = {
     "variant": "cnn_only", "seed": 42, "slots": 2, "pretrained": False,
@@ -53,7 +53,7 @@ def density_regression_mode(config):
     bias = config.get("density_initial_bias")
     background = config.get("density_background")
     mdc = config.get("density_mdc")
-    if mdc is not None and (mdc != MDC64 or recovery != RECOVERY or background is not None):
+    if mdc is not None and (mdc not in (MDC64, MDC64_GN) or recovery != RECOVERY or background is not None):
         raise ValueError("LC-035A MDC-64 requires density-only BD-R without empty-crop recovery")
     if background is not None and (background != BACKGROUND or recovery != RECOVERY):
         raise ValueError("invalid LC-034A empty-crop recovery configuration")
@@ -276,10 +276,10 @@ def make_model(config, initialize):
     )
     if initialize and config.get("density_recovery") == RECOVERY:
         torch.nn.init.constant_(model.density.bias, config["density_initial_bias"])
-    if config.get("density_mdc") == MDC64:
+    if config.get("density_mdc") in (MDC64, MDC64_GN):
         with torch.random.fork_rng(devices=[]):
             torch.random.default_generator.manual_seed(config["seed"])
-            model.density_mdc = MDC64Features()
+            model.density_mdc = MDC64Features(group_norm=config["density_mdc"] == MDC64_GN)
     return model
 
 

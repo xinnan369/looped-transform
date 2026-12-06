@@ -58,7 +58,8 @@ def empty_count_residual(mass):
     return 2 * mass / (torch.sqrt(1 + mass) + 1)
 
 
-def density_loss(prediction, target, stage, diagnostics=None, *, log_count=False, logits=None, empty_sqrt=False):
+def density_loss(prediction, target, stage, diagnostics=None, *, log_count=False, logits=None, empty_sqrt=False,
+                 crop_errors=False):
     valid = target["valid"]
     pred = prediction.float()
     truth = target["gaussian_density"].float()
@@ -94,7 +95,7 @@ def density_loss(prediction, target, stage, diagnostics=None, *, log_count=False
                     diagnostics[f"{stage}_{group}_crops"] = mask.sum()
                     diagnostics[f"{stage}_{group}_true_mass"] = (expected * mask).sum()
                     diagnostics[f"{stage}_{group}_predicted_mass"] = (observed * mask).sum()
-                    if empty_sqrt:
+                    if empty_sqrt or crop_errors:
                         diagnostics[f"{stage}_{group}_count_loss_sum"] = (count * mask).sum()
                         diagnostics[f"{stage}_{group}_absolute_error_sum"] = (delta.abs() * mask).sum()
     return (spatial + .1 * count).mean()

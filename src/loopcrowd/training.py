@@ -30,7 +30,7 @@ from .lcsr_diagnostic import (
 from .manifest import read_manifest
 from .metrics import SCORE_THRESHOLDS, count_metrics, point_nap, score_threshold_sweep
 from .model.continuous_time import DEPTHS, active_anchors
-from .model.mdc import MDC64, PATHS as MDC_PATHS, TELEMETRY_FIELDS as MDC_FIELDS
+from .model.mdc import GN_FIELDS, MDC64, MDC64_GN, PATHS as MDC_PATHS, TELEMETRY_FIELDS as MDC_FIELDS, sampled_group_moments
 from .prs import PRS_LOSS_FIELDS, SORT_WEIGHT
 from .qp_lcu import QP_FIELDS, WEIGHT as QP_WEIGHT, build_scenes, qp_loss
 from .qpr import QPR_FIELDS, WEIGHT as QPR_WEIGHT, qpr_loss
@@ -88,8 +88,10 @@ def supervised_point_loss(model, images, target, config, diagnostics=None, *, lo
     hook = (model.density.register_forward_hook(lambda _module, _args, out: logits.append(out.detach()))
             if recovery and diagnostics is not None else None)
     activation = {}
+    moments = {}
     mdc_hooks = []
-    if config.get("density_mdc") == MDC64 and diagnostics is not None:
+    mdc_mode = config.get("density_mdc")
+    if mdc_mode in (MDC64, MDC64_GN) and diagnostics is not None:
         def collect_activation(name):
             activation[name] = []
             def record(_module, _arguments, output):
@@ -98,6 +100,17 @@ def supervised_point_loss(model, images, target, config, diagnostics=None, *, lo
 
         for name, module in zip(MDC_PATHS, (*model.density_mdc.branches, model.density_mdc.shortcut), strict=True):
             mdc_hooks.append(module.register_forward_hook(collect_activation(name)))
+        if mdc_mode == MDC64_GN:
+            def collect_moments(index):
+                moments[index] = []
+                def record(module, arguments, output):
+                    moments[index].append((sampled_group_moments(arguments[0], module.num_groups),
+                                           sampled_group_moments(output, module.num_groups)))
+                return record
+
+            layers = (m for m in model.density_mdc.modules() if isinstance(m, torch.nn.GroupNorm))
+            for i, layer in enumerate(layers, 1):
+                mdc_hooks.append(layer.register_forward_hook(collect_moments(i)))
     try:
         predictions = (model.forward_depth_stages(images, **options) if config.get("depth_screen") else model.forward_stages(images))
     finally:
@@ -108,15 +121,22 @@ def supervised_point_loss(model, images, target, config, diagnostics=None, *, lo
     for name, values in activation.items():
         for stage, value in zip(("early", "final"), values, strict=True):
             diagnostics[f"mdc_{stage}_{name}_activation_l2"] = value
+    for i, values in moments.items():
+        for stage, pair in zip(("early", "final"), values, strict=True):
+            for side, (mean, variance) in zip(("pre", "post"), pair, strict=True):
+                diagnostics[f"mdc_gn{i}_{stage}_{side}_abs_mean"] = mean
+                diagnostics[f"mdc_gn{i}_{stage}_{side}_variance"] = variance
     if config.get("continuous_time") and diagnostics is not None:
         diagnostics.update(time_gate_delta_rms=torch.stack(gate_stats), time_state_rms=torch.stack(state_stats))
     mode = config.get("density_regression")
     if mode:
         early_logits, final_logits = logits if hook is not None else (None, None)
         density_early = density_loss(predictions["early"]["density"], target, "early", diagnostics,
-                                     log_count=recovery, logits=early_logits, empty_sqrt=empty_sqrt)
+                                     log_count=recovery, logits=early_logits, empty_sqrt=empty_sqrt,
+                                     crop_errors=mdc_mode == MDC64_GN)
         density_final = density_loss(predictions["final"]["density"], target, "final", diagnostics,
-                                     log_count=recovery, logits=final_logits, empty_sqrt=empty_sqrt)
+                                     log_count=recovery, logits=final_logits, empty_sqrt=empty_sqrt,
+                                     crop_errors=mdc_mode == MDC64_GN)
         density_total = density_final + .25 * density_early
         if mode == "density":
             if diagnostics is not None:
@@ -176,7 +196,7 @@ def train_step(model, optimizer, scaler, images, target, config, device, diagnos
         if config.get("density_recovery") == RECOVERY:
             diagnostics["head_bias_gradient"] = model.density.bias.grad.detach().float().sum()
             diagnostics["head_weight_gradient_l2"] = model.density.weight.grad.detach().float().norm()
-        if config.get("density_mdc") == MDC64:
+        if config.get("density_mdc") in (MDC64, MDC64_GN):
             mdc = model.density_mdc
             for name, module in zip(MDC_PATHS, (*mdc.branches, mdc.shortcut), strict=True):
                 parameters = [p.grad.detach() for p in module.parameters()]
@@ -333,6 +353,8 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
     recovery_fields = RECOVERY_FIELDS + BACKGROUND_FIELDS if config.get("density_background") == BACKGROUND else RECOVERY_FIELDS
     if config.get("density_mdc") == MDC64:
         recovery_fields += MDC_FIELDS
+    elif config.get("density_mdc") == MDC64_GN:
+        recovery_fields += BACKGROUND_FIELDS + GN_FIELDS
     separate_blocks = _unshared_density(config)
     block_records = [] if separate_blocks else None
     point_records = [] if separate_blocks and config["density_regression"] == "dual" else None

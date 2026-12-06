@@ -1,0 +1,178 @@
+{
+  "status": "READY_FOR_REVIEW",
+  "run": "/home/xinnan/loopcrowd-lc036a.AnowIx",
+  "files": {
+    "control_metrics.json": {
+      "sha256": "0d6714d848abb7969dc8c92f87dad2218af0e693f61b718ffa471c313710af7e",
+      "bytes": 34944
+    },
+    "diagnosis.md": {
+      "sha256": "1f7e7fe41355ed30f4a8a1703668a27d7589292e28390c1d0e5430caf208fb71",
+      "bytes": 844
+    },
+    "empty_predictions.csv": {
+      "sha256": "0fff3e2258c36875e0daea7e233ca01d4d2fcedc0d087c532435f6721114a10a",
+      "bytes": 9818
+    },
+    "empty_summary.csv": {
+      "sha256": "8ceb8acbfdd988b282d9103648074416cfed85bdc214b68f4ad096f4f57961c6",
+      "bytes": 734
+    },
+    "extreme_errors.csv": {
+      "sha256": "a0c4ddc7206e0685aa4724f2a11e769f33ab592518f44c009e513f5cae2f7918",
+      "bytes": 1631
+    },
+    "flag_off_parity.txt": {
+      "sha256": "401c5156ebc10d6dd212d2cdab053734614995b8443a05d84b1c065b362bbd94",
+      "bytes": 382
+    },
+    "freeze.json": {
+      "sha256": "1e4669bc7abc2562793b6e617036553e85153b62d45dc871398fbc88c40c97e5",
+      "bytes": 51600
+    },
+    "gates.csv": {
+      "sha256": "bc15e87e10b9a3c961e2567b0204ae86dfaba63517dffa2a9dd41c2483f5bf1b",
+      "bytes": 1231
+    },
+    "inference/binding.json": {
+      "sha256": "f8ef60e4c889b29a9791f4ffa38fb35d25daca1c8cd6a7bb564453e857ec8f72",
+      "bytes": 438
+    },
+    "inference/eval.ended_at": {
+      "sha256": "6b7fe4110a5948e1bfa04b3711a337a08c6cabc00899c2590cf4238a8095ef1b",
+      "bytes": 26
+    },
+    "inference/eval.exit": {
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    "inference/eval.log.gz": {
+      "sha256": "3657c4bec852a50c306c0404fac5c7331984755fcb6cd9cf6c8f56b24b06aeb3",
+      "bytes": 90
+    },
+    "inference/eval.started_at": {
+      "sha256": "5adcd50b928d46f99fd61a41812edbe9ecf17c95d911d9daea66b80265b2a5dd",
+      "bytes": 26
+    },
+    "inference/native_index.jsonl": {
+      "sha256": "f84e6aed7a7ae78ade0717aadc4d2992d7827f4cdcfa425e64182e9fee347fb5",
+      "bytes": 65395
+    },
+    "inference/per_image.csv": {
+      "sha256": "3ba0cd2bbe2a433079c9a39399d36434927208cdd031ffbd53d16fd571980bde",
+      "bytes": 77478
+    },
+    "inference/resources.json": {
+      "sha256": "07a8a3d494841cb1e8dde2580440e6b1cf1ffcfc50a689607c90eb8614cbf775",
+      "bytes": 381
+    },
+    "inference/scope.json": {
+      "sha256": "d97b244f1d16f21c03c6102b0d18bf4aba55bd8d1710f5589aac5612051e97c4",
+      "bytes": 133
+    },
+    "lc035a_archival_correction.md": {
+      "sha256": "7950236435107251cac6f340d95460990037e44adc1fe1531ee873f61c99f1fe",
+      "bytes": 785
+    },
+    "mass_trajectory.csv": {
+      "sha256": "d502273de0dc05fa0c1cd0bb4e87a5a1bcf252f0bf1ed178174a77f0b860712a",
+      "bytes": 9374
+    },
+    "paired_bootstrap.csv": {
+      "sha256": "f3ef8c3e91ab57edff3eb9560cdd45aac7fb1fadbcb425f826101cb23148987b",
+      "bytes": 4971
+    },
+    "protocol.md": {
+      "sha256": "5af56a8e9c8ffda9b8483672068df0d86505e73eb40247476e566945d15f08c9",
+      "bytes": 2101
+    },
+    "resources.csv": {
+      "sha256": "a0602acad54848225355be1efedff0e26cf28faf1c5b2bac803da49d5b85dcc8",
+      "bytes": 429
+    },
+    "results.md": {
+      "sha256": "b421c33dc7fa51d840acd91334210d21d18f06c21633bbb89380434d5114ab17",
+      "bytes": 2629
+    },
+    "tests.txt": {
+      "sha256": "ac4b23b43abe9be0926d679f4f666a8b16c60346fb1eba28e96456b556b541a7",
+      "bytes": 1461
+    },
+    "training/BD-RC64-GN/checkpoint_index.json.gz": {
+      "sha256": "949ca555ea7eefc8bcde95b27a0ceda77b7795619c6a8376bcb9f85da6fddf17",
+      "bytes": 3803
+    },
+    "training/BD-RC64-GN/history.json.gz": {
+      "sha256": "2c912a38f5999c97f03db41aa6021cc2a98235bac06d5ae2acf58653b39d8989",
+      "bytes": 30827189
+    },
+    "training/BD-RC64-GN/local_checkpoints.json": {
+      "sha256": "0b41ac746444c96cd4a2349d3829490361340e69e508a04ab641abbdebc2f970",
+      "bytes": 127
+    },
+    "training/BD-RC64-GN/run_manifest.json.gz": {
+      "sha256": "fbf391eaea0cca7952829c07e583258aab54e51cc1bd5fcb480d4afdde5ab158",
+      "bytes": 1774
+    },
+    "training/binding.json": {
+      "sha256": "a844b22ef5a02440b58311cac8d9fb5cbabc6a7c352b2778012983315b10b5a8",
+      "bytes": 408
+    },
+    "training/density_updates.csv": {
+      "sha256": "12311897271db2d69e7727eb805188a1f2f781ae243b52d0f9e856b4c0b5da65",
+      "bytes": 6398326
+    },
+    "training/epochs.csv": {
+      "sha256": "d3fcc446178b4c2ed82d3e608be751c965a210d87db8a5c70e64d3bf44dc0583",
+      "bytes": 46209
+    },
+    "training/evidence.json": {
+      "sha256": "af68d513de43faeffb99594d5d681f68c3d981c2da0977d0955b424cd89b4281",
+      "bytes": 2163
+    },
+    "training/progress.json": {
+      "sha256": "40100a29f3128de894e3320dc0cc41a24f72e9546cbeef66ac55ff1a807f0810",
+      "bytes": 112
+    },
+    "training/recovery_epochs.csv": {
+      "sha256": "d637d89d2d50384134532f29ab81f89953bb4e0213daef1ff12005d6a3b69c0d",
+      "bytes": 170065
+    },
+    "training/recovery_updates.csv": {
+      "sha256": "1cb2256737fce5db92560640f6e62af44cf3c5d2d5d5eaa7e1a2af79468bcf43",
+      "bytes": 57336858
+    },
+    "training/sealed.json": {
+      "sha256": "515a0d5abfb523ee6e2f862b1d6059247de4297c3e0041497efdb806db229652",
+      "bytes": 1107
+    },
+    "training/train.ended_at": {
+      "sha256": "5adcd50b928d46f99fd61a41812edbe9ecf17c95d911d9daea66b80265b2a5dd",
+      "bytes": 26
+    },
+    "training/train.exit": {
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    "training/train.log.gz": {
+      "sha256": "a4f18c7b19cf441fc41adfd638da7e8eb2df70ad16775c4044967c2f82ae509d",
+      "bytes": 28968944
+    },
+    "training/train.started_at": {
+      "sha256": "64f7be70d162f63f33fec23b2cf2205d346ff6c022e5d2fbca452cce55867d00",
+      "bytes": 26
+    },
+    "training/updates.csv": {
+      "sha256": "778f164493d4d4f4bd7995267b4d48b92ca96519d610b8f0d18ad51e9777bbf8",
+      "bytes": 3900008
+    },
+    "training.md": {
+      "sha256": "8e7b66c8bc07f3f87af6d2639a0940280502be9d9d1a8d4eea242f7433fe172a",
+      "bytes": 626
+    },
+    "validation.csv": {
+      "sha256": "9f9107b7e64e2f0b09652f55b7faeb0efe86c3d10cc4fa1d4e678fd6514cf036",
+      "bytes": 17625
+    }
+  }
+}
