@@ -1,0 +1,66 @@
+{
+  "issue": 131,
+  "base": "ef1f66767d648ce8a893f826cb3efc9489c1e102",
+  "status": "BLOCKED",
+  "training_frozen_for_execution": false,
+  "blocker": "Explicit SHA300 / final batch4 conflicts with the mandatory matched SHA299 seed42 cohort.",
+  "datasets": {
+    "SHA": {
+      "requested_train_images": 300,
+      "frozen_train_images": 299,
+      "official_test_images": 182,
+      "approved_last_batch_in_t2": 4,
+      "frozen_last_batch": 3,
+      "frozen_updates_per_epoch": 38,
+      "manifest": "reports/LC-022A/sha_train299.jsonl",
+      "manifest_file": {
+        "sha256": "2164e89204b8d76d724ff87921d342a1b1ce0a1b6d5633ea00a9e76c7c122d3b",
+        "bytes": 9890298
+      },
+      "archive_recipe": "reports/LC-030A/SHA/freeze.json",
+      "archive_recipe_file": {
+        "sha256": "65e27c22900e43b0af8e2bab8b0ba88e78c887995ea7ab17083611fb9aa8d471",
+        "bytes": 223556
+      }
+    },
+    "SHB": {
+      "requested_train_images": 400,
+      "frozen_train_images": 400,
+      "official_test_images": 316,
+      "approved_last_batch_in_t2": 8,
+      "frozen_last_batch": 8,
+      "frozen_updates_per_epoch": 50,
+      "manifest": "reports/LC-021A/shb_train400.jsonl",
+      "manifest_file": {
+        "sha256": "9bb2424eb75fa758d999c2b3fa8f51aa362f7435662320b8051a53094f487c2d",
+        "bytes": 3740762
+      },
+      "archive_recipe": "reports/LC-030A/SHB/freeze.json",
+      "archive_recipe_file": {
+        "sha256": "d62e8f122df35dd0ee9359426d37d97435768989fb07a125e15c711c89e8103b",
+        "bytes": 363350
+      }
+    }
+  },
+  "duplicate": {
+    "image_ids": [
+      "train/IMG_121",
+      "test/IMG_98"
+    ],
+    "sha256": "ce975ec8c254e18687c2a4485a6bd19e3b18e797cc94ce03883732a3ae5fe4ca",
+    "bytes": 69796
+  },
+  "verified_archive": {
+    "sha256": "8ef333e6998c61526c5e678b99cccf3652735df1086e6451cb57b6ecab1e7a72",
+    "bytes": 220784
+  },
+  "verified_collision_audit": {
+    "sha256": "5ceaa414e786a0c54030f82a24acef9ee5119ce2a3c6394ec02e7b05011ec3e1",
+    "bytes": 1696
+  },
+  "candidate_matched_update_count": 28160,
+  "candidate_matched_crop_exposures": 223680,
+  "observed_training_updates": 0,
+  "observed_model_image_forwards": 0,
+  "downloads": 0
+}

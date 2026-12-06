@@ -1,0 +1,5 @@
+PASS: LC-037A freeze hash, four model checkpoint hashes and SHA/SHB frozen manifest hashes.
+PASS: verified the two original SHA JPEGs byte-for-byte by SHA-256. Frozen SHA excludes the training copy and retains the test copy.
+PASS: recomputed all four archived seed-42 test MAE and RMSE values.
+BLOCKED: Issue 131 T2 requests SHA300 and batch4; the matched SHA dataset uses 299 images and batch3.
+Scope: read-only checks. No model was constructed and no training, inference or downloads were run.
