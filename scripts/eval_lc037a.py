@@ -139,6 +139,9 @@ def native_dataset(ds, cohort, bundle, full, selection, result, device, check):
                              "staged_density_ms": pruned_ms}
                     for stage, d in computed.items():
                         score.update({f"{stage}_{k}": d[k] for k in ("predicted", "mass_error", "game0", "game1", "game2", "game3")})
+                        error = d["predicted"] - gt
+                        score |= {f"{stage}_signed_error": error, f"{stage}_absolute_error": abs(error),
+                                  f"{stage}_squared_error": error**2}
                     if full is not None:
                         diff = np.abs(arrays["full"]-arrays["final"])
                         score |= {"full_density_ms": full_ms, "real_map_bitwise_equal": np.array_equal(arrays["full"], arrays["final"]),
