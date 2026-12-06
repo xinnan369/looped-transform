@@ -1,0 +1,11 @@
+{
+  "images": 500,
+  "tiles": 30353,
+  "seconds": 356.436728061999,
+  "median_ms": 453.6025074999088,
+  "p95_ms": 1710.3102054995804,
+  "peak_allocated_bytes": 170774016,
+  "peak_reserved_bytes": 226492416,
+  "state_before": "2ea7e41f2abf7793e37c283d857b6be966f2634039325353626af1d369e9c1a9",
+  "state_after": "2ea7e41f2abf7793e37c283d857b6be966f2634039325353626af1d369e9c1a9"
+}
