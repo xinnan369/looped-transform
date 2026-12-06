@@ -155,6 +155,33 @@ def freeze(tests):
     print("Full CPU preflight PASS", flush=True)
 
 
+def register():
+    (DEST / "protocol.md").write_text(
+        "# LC-038A · Registered three-seed replication\n\n"
+        "[Issue #131 correction](https://github.com/xinnan369/looped-transform/issues/131#issuecomment-7458579893) "
+        "authorizes the exact archived SHA299 cohort. SHA retains all 182 official test images and excludes "
+        "train/IMG_121, the duplicate of test/IMG_98. SHB uses 400 training images and 316 test images. "
+        f"The original blocked audit is preserved at {BLOCKED}.\n\n"
+        "The worker executes SHA then SHB. Within each dataset it runs seeds 43 then 44, with BJ then UJ "
+        "at each seed. The eight independent runs end at E80 and use 28,160 updates and 223,680 crops. "
+        "The worker seals all eight endpoints before the 1,992 official model-image evaluations. "
+        "The single GPU attempt has a shared 14,400-second cap and requires 12 GiB free.\n\n"
+        "The freeze records configurations, cohort and source fingerprints, optimizer identities, initial fingerprints, "
+        "seed streams, paired exposure trajectories, and the fixed evaluation and reporting protocol. "
+        "Seed 42 uses only the original official per-image archive.\n", encoding="utf-8")
+    for name in ("results.md", "paper_tables.md", "training.md"):
+        (DEST / name).write_text("# LC-038A · " + name.removesuffix(".md").replace("_", " ").capitalize()
+            + "\n\n**FROZEN**. The CPU preflight passed. [Execution protocol](protocol.md) · [Freeze](freeze.json)\n",
+            encoding="utf-8")
+    (DEST / "limitations.md").write_text(
+        "# LC-038A · Interpretation limits\n\n"
+        "The original model-selection process used the SHA and SHB official cohorts. "
+        "This replication measures sensitivity to three registered seeds on those cohorts. "
+        "Seed means, sample standard deviations and paired sign counts are descriptive. "
+        "The experiment does not establish cross-seed generalization on NWPU.\n", encoding="utf-8")
+    inventory("FROZEN")
+
+
 def stamp(path):
     path.write_text(datetime.now(timezone.utc).isoformat() + "\n")
 
@@ -399,8 +426,11 @@ def inventory(status):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=("freeze", "execute", "archive"))
-    parser.add_argument("path", type=Path)
+    parser.add_argument("phase", choices=("freeze", "register", "execute", "archive"))
+    parser.add_argument("path", type=Path, nargs="?")
     args = parser.parse_args()
     torch.set_num_threads(2)
-    globals()[args.phase](args.path)
+    if args.phase == "register":
+        register()
+    else:
+        globals()[args.phase](args.path)
