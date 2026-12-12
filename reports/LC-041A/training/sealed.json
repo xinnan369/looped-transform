@@ -1,0 +1,30 @@
+{
+  "BJ-R": {
+    "checkpoint": {
+      "sha256": "255ba7b0ccd2eb1fdc10d43e29487499c38535324f6dfae4e20faae2638ae557",
+      "bytes": 56166684
+    },
+    "epoch": 80,
+    "ema_step": 31120,
+    "checkpoint_path": "/home/xinnan/loopcrowd-lc041a.WxoKY2/training/BJ-R/last.pt",
+    "config_sha256": "e1b56c54ef5adabd1fb457d77d49156495ea69459c887582fd9fba6ba56f6a08",
+    "model_state_sha256": "5e3c9bc30a645fd18c3ec1fe4db24fb18ac7c7a0dccb550b794aec62b71ee7d1",
+    "training_commit": "b20078bb5e5880502a7ba3e3494b7ab4f31b734d",
+    "run_manifest": {
+      "sha256": "cf16e8c27a815bc6a8e906f27c0b04090de334298334cc5ea2ee34ce3153ffcb",
+      "bytes": 3836
+    },
+    "history": {
+      "sha256": "619af139c20530b0515eea3f6c9f3b46a50d1910c1105b5d5604d8427cb12390",
+      "bytes": 66543843
+    },
+    "parameters": 1639451,
+    "dense_final_only": 54948315136,
+    "dense_four_readout": 84046299136,
+    "dense_midpoint_final": 54967189504,
+    "peak_allocated_bytes": 6015086080,
+    "peak_reserved_bytes": 6692012032,
+    "seconds": 8195.61162064,
+    "free_bytes_before_arm": 24436015104
+  }
+}
