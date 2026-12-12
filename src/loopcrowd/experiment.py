@@ -110,12 +110,26 @@ def independent_final_mode(config):
     return enabled
 
 
+PROGRESSIVE_AUX = "lc040a_progressive_aux_v1"
+
+
+def progressive_aux(config):
+    if PROGRESSIVE_AUX not in config:
+        return False
+    # LC-026A and LC-028A share this exact seed-42 BJ configuration.
+    recipe = {k: v for k, v in config.items() if k != PROGRESSIVE_AUX}
+    digest = hashlib.sha256(json.dumps(recipe, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    if config[PROGRESSIVE_AUX] is not True or digest != "39c1dd73ef56dad307adc26f97f00e15d04fe1e22d8df936d84df11be1186cc2":
+        raise ValueError("LC-040A requires the archived seed-42 BJ recipe")
+    return True
+
+
 def read_config(path, variant=None):
     overrides = json.loads(path.read_text(encoding="utf-8"))
     optional = {"ema_decay", "depth_screen", "depth_readout_start_epoch", "refinement", "loop_norm", "train_crop_size",
                 "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr", "photometric", "continuous_time",
                 "independent_final_block", "full_shb_train_only", "qpc", "density_regression",
-                "density_recovery", "density_initial_bias", "density_background", "density_mdc"}
+                "density_recovery", "density_initial_bias", "density_background", "density_mdc", PROGRESSIVE_AUX}
     unknown = overrides.keys() - DEFAULT_CONFIG.keys() - optional
     if unknown:
         raise ValueError(f"unknown config keys: {sorted(unknown)}")
@@ -244,6 +258,7 @@ def read_config(path, variant=None):
         raise ValueError("qpc must be a boolean")
     if not config.get("qpc", False):
         config.pop("qpc", None)
+    progressive_aux(config)
     return config
 
 
