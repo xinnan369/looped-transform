@@ -1,0 +1,9 @@
+{
+  "revision": "3bcd8bb1ab64dbce72e16dbd5ddd2b98058f1d5c",
+  "freeze": {
+    "sha256": "b74782c18b19706e848d1ce971d908a7ae16f8c48999b1a56301fe1b4b847af1",
+    "bytes": 36698
+  },
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "cudnn": 8902
+}
