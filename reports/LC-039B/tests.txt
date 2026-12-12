@@ -1,0 +1,7 @@
+....                                                                     [100%]
+4 passed in 1.90s
+PASS: 32 Git blob bindings and six accepted source revisions.
+PASS: 998 unique dataset/ID rows matched across scales and iterations, 2988 matched seed observations.
+PASS: exact archived BJ replay, group decompositions, 35 missing spacing values confined to empty images.
+PASS: 1488 ordered paired intervals with n >= 2. Two SVG figures retain editable text.
+Pandas emitted a column-fragmentation performance warning during scalar assembly.

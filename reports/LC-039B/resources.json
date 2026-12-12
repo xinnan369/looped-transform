@@ -1,0 +1,17 @@
+{
+  "wall_seconds": 4.8739942890000005,
+  "cpu_seconds": 2.8801495,
+  "peak_rss_kib": 191704,
+  "python": "3.11.11",
+  "numpy": "1.26.4",
+  "pandas": "2.2.3",
+  "scipy": "1.13.0",
+  "gpu_allocations": 0,
+  "model_forwards": 0,
+  "training_updates": 0,
+  "downloads": 0,
+  "hidden_test_accesses": 0,
+  "plot_cpu_seconds": 1.5569752000000001,
+  "matplotlib": "3.10.1",
+  "plot_peak_rss_kib": 167380
+}
