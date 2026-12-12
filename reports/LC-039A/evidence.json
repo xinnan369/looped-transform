@@ -1,0 +1,77 @@
+{
+  "status": "READY_FOR_REVIEW",
+  "files": {
+    "NWPU_parity.json": {
+      "sha256": "643ee6e6ee76b5d2f0eb372041dae69f0fc2c3de59e02c345411c1e545840a99",
+      "bytes": 85
+    },
+    "SHA_parity.json": {
+      "sha256": "643ee6e6ee76b5d2f0eb372041dae69f0fc2c3de59e02c345411c1e545840a99",
+      "bytes": 85
+    },
+    "SHB_parity.json": {
+      "sha256": "643ee6e6ee76b5d2f0eb372041dae69f0fc2c3de59e02c345411c1e545840a99",
+      "bytes": 85
+    },
+    "binding.json": {
+      "sha256": "6a1db129702293ce26033a42390adadc58f6b29a8591ff8a267bf3b2f38d2284",
+      "bytes": 234
+    },
+    "eval.ended_at": {
+      "sha256": "64107f41d2daee74ebbaf0cb8853093dceae41232b1e284fa31b88c3d4bebad2",
+      "bytes": 26
+    },
+    "eval.exit": {
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    "eval.log": {
+      "sha256": "516edb5762f6de400d627a684b4d545ad00be7bada782edee35e4c37aa2f6da2",
+      "bytes": 156
+    },
+    "eval.started_at": {
+      "sha256": "7a52cf8d8bd35b4e95a5b9d370aaeddae0b12728a145357801108c4cd07f3e57",
+      "bytes": 26
+    },
+    "freeze.json": {
+      "sha256": "b74782c18b19706e848d1ce971d908a7ae16f8c48999b1a56301fe1b4b847af1",
+      "bytes": 36698
+    },
+    "metrics.csv": {
+      "sha256": "07ed86205a959fad993fa696c7cd11c673d8382290de7d08e3a5a0d6c7336e30",
+      "bytes": 2647
+    },
+    "paired_bootstrap.csv": {
+      "sha256": "131d9ae1ae916fe2cd6043c74ed0de4542b670ed0bad43843af7c6a840a5d895",
+      "bytes": 7438
+    },
+    "per_image.csv": {
+      "sha256": "85e0b3b9771993ab99af5df92e7d1925c96d00b5407321437510d21ae62578ac",
+      "bytes": 644473
+    },
+    "protocol.md": {
+      "sha256": "3d9a81f65d786a8b373ff8ee69bfc7f3cef89393df0423a48eba2b58fb60f529",
+      "bytes": 3002
+    },
+    "resources.csv": {
+      "sha256": "e1585c90c1ed220a5574d669d33b8310abee7347fde29b39de6308894552da66",
+      "bytes": 2977
+    },
+    "results.md": {
+      "sha256": "924c765e2d56e5763dd9f1f4789eca1bc8041e7bf86037e485d8b43dc71f2cdb",
+      "bytes": 3060
+    },
+    "scope.json": {
+      "sha256": "91310f15fef1c09e151d42b2789fd2ccf5366fc3050c1b92b734ddae4f4d7cb2",
+      "bytes": 160
+    },
+    "strata.csv": {
+      "sha256": "6f92fbd7867f0699966a6255f58f0bdfb4a3ac99ba320cfd195236af04c05230",
+      "bytes": 21322
+    },
+    "tests.txt": {
+      "sha256": "9ed259dfcf6a809ed926450381d3ac2ced21a19989a5f63ea5e69f78660201cc",
+      "bytes": 1493
+    }
+  }
+}
