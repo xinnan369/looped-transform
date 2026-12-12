@@ -18,7 +18,7 @@ from .diagnostics import LoopStatistics
 from .ema import ParameterEMA, preserve_training_context
 from .experiment import (
     DEFAULT_CONFIG, checkpoint, continuous_time_mode, density_regression_mode, file_sha, full_shb_mode, independent_final_mode, load_checkpoint, make_model,
-    progressive_aux, provenance, seed_all,
+    ABLATION, ablation_arm, progressive_aux, provenance, seed_all,
     state_sha, weight_provenance, write_json,
 )
 from .hqr import HQR_LOSS_FIELDS, RANK_WEIGHT, rank_loss
@@ -94,11 +94,12 @@ def supervised_point_loss(model, images, target, config, diagnostics=None, *, lo
         options["hqr_stats"] = True
     if config.get("qpr"):
         options["qpr_teacher"] = True
-    recovery = config.get("density_recovery") == RECOVERY
+    factor = ablation_arm(config)
+    recovery = config.get("density_recovery") == RECOVERY or factor == "BJ-L"
     empty_sqrt = config.get("density_background") == BACKGROUND
     logits = []
     hook = (model.density.register_forward_hook(lambda _module, _args, out: logits.append(out.detach()))
-            if recovery and diagnostics is not None else None)
+            if (recovery or factor) and diagnostics is not None else None)
     activation = {}
     moments = {}
     mdc_hooks = []
@@ -145,10 +146,10 @@ def supervised_point_loss(model, images, target, config, diagnostics=None, *, lo
         early_logits, final_logits = logits if hook is not None else (None, None)
         density_early = density_loss(predictions["early"]["density"], target, "early", diagnostics,
                                      log_count=recovery, logits=early_logits, empty_sqrt=empty_sqrt,
-                                     crop_errors=mdc_mode == MDC64_GN)
+                                     crop_errors=mdc_mode == MDC64_GN or factor is not None)
         density_final = density_loss(predictions["final"]["density"], target, "final", diagnostics,
                                      log_count=recovery, logits=final_logits, empty_sqrt=empty_sqrt,
-                                     crop_errors=mdc_mode == MDC64_GN)
+                                     crop_errors=mdc_mode == MDC64_GN or factor is not None)
         density_total = density_final + .25 * density_early
         if mode == "density":
             if diagnostics is not None:
@@ -191,6 +192,8 @@ def supervised_point_loss(model, images, target, config, diagnostics=None, *, lo
     if config.get("qpc"):
         final = final + QPC_WEIGHT * qpc_loss(predictions["final"], target, diagnostics)
     total = final + weight * early
+    if factor and diagnostics is not None:
+        diagnostics["point_objective"] = total.detach()
     if multiplier is not None:
         weighted = total if multiplier == 1.0 else multiplier * total
         if diagnostics is not None:
@@ -213,7 +216,7 @@ def train_step(model, optimizer, scaler, images, target, config, device, diagnos
         grads = [p.grad.detach() for p in model.parameters() if p.grad is not None]
         norms = torch._foreach_norm(grads)
         diagnostics["gradient_l2"] = torch.linalg.vector_norm(torch.stack(norms))
-        if config.get("density_recovery") == RECOVERY:
+        if config.get("density_recovery") == RECOVERY or ABLATION in config:
             diagnostics["head_bias_gradient"] = model.density.bias.grad.detach().float().sum()
             diagnostics["head_weight_gradient_l2"] = model.density.weight.grad.detach().float().norm()
         if config.get("density_mdc") in (MDC64, MDC64_GN):
@@ -370,8 +373,10 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
     qpc_crops = [] if qpc_records is not None else None
     density_records = [] if config.get("density_regression") else None
     auxiliary_records = [] if progressive_aux(config) else None
-    recovery_records = [] if config.get("density_recovery") == RECOVERY else None
+    recovery_records = [] if config.get("density_recovery") == RECOVERY or ABLATION in config else None
     recovery_fields = RECOVERY_FIELDS + BACKGROUND_FIELDS if config.get("density_background") == BACKGROUND else RECOVERY_FIELDS
+    if ABLATION in config:
+        recovery_fields += BACKGROUND_FIELDS + ("point_objective", "hqr_rank_loss", "qp_loss", "qpc_loss")
     if config.get("density_mdc") == MDC64:
         recovery_fields += MDC_FIELDS
     elif config.get("density_mdc") == MDC64_GN:
@@ -570,7 +575,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
     full_size = full_sizes[train_only_dataset] if train_only else None
     batch_size, epochs = config["batch_size"], config["epochs"]
     density_mode = density_regression_mode(config)
-    if config.get("density_recovery") == RECOVERY and (not train_only or train_only_dataset != "nwpu_crowd"):
+    if (config.get("density_recovery") == RECOVERY or ABLATION in config) and (not train_only or train_only_dataset != "nwpu_crowd"):
         raise ValueError("LC-033A density recovery requires the frozen NWPU train-only run")
     if train_only and train_only_dataset == "nwpu_crowd" and density_mode is None:
         raise ValueError("NWPU train-only requires the registered density factorial recipes")

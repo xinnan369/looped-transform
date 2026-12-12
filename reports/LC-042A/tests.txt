@@ -1,0 +1,30 @@
+Legacy model/loss/target/gradient fingerprints are byte identical.
+........................................................................ [ 13%]
+........................................................................ [ 26%]
+........................................................................ [ 39%]
+........................................................................ [ 52%]
+........................................................................ [ 65%]
+........................................................................ [ 78%]
+........................................................................ [ 91%]
+.................................................                        [100%]
+=============================== warnings summary ===============================
+tests/test_lc033a.py::test_bf16_same_forward_telemetry_and_no_gradient_through_padding
+  /mnt/c/Users/xinnan/Documents/ChatGPT/looped transform/artifacts/lc038a-worktree/tests/test_lc033a.py:35: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at ../torch/csrc/utils/tensor_new.cpp:275.)
+    target = {"valid": valid, "gaussian_density": torch.tensor(masses), "heads": torch.tensor([0, 58])}
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+553 passed, 1 warning in 198.96s (0:03:18)
+Incident: stale RECOVERY name in local CPU smoke harness corrected before freeze. No training attempt.
+== smoke ==
+{'metrics': 7, 'strata': 91, 'empty_images': 245, 'gates': 28, 'paired_deltas': 2000, 'per_image': 3500, 'paired_bootstrap': 28, 'factorial_effects': 35}
+0.0
+Initializer, optimizer, deployment, synthetic parity, baseline and paired null validated {'mae': {'operator': '<', 'limit': 107.88442574319392}, 'mae495': {'operator': '<=', 'limit': 69.93209299837649}, 'mae_gt500': {'operator': '<=', 'limit': 429.91216255648976}, 'rmse': {'operator': '<=', 'limit': 552.7411331523164}, 'game3': {'operator': '<=', 'limit': 135.6059598056695}, 'abs_bias': {'operator': '<', 'limit': 97.963931591217}, 'empty': {'operator': '<=', 'limit': 4.359697846520613}}
+Matched 80 crop/GT/LR trajectories and E1 prior {'heads': 182245, 'cells': 113909592, 'pixels': 1822468955, 'empty_crops': 821, 'padded_crops': 90, 'smallest_valid_crop': {'width': 259, 'height': 194, 'cells': 3185}, 'rho': 0.0015999091630492365, 'initial_bias': -6.437008363206203}
+BJ-I ['density.bias'] 85acdb4e03aff744bac4c726bb1f9e5ae31e87e02d5896d6128165539fa81e0d relative pruning parity passed
+BJ-L [] f4bbba159c08f028ce4d599ea5c307c972d8ea9b884c2b2c1ddcd40650c6e031 log1p pruning parity passed
+== runtime ==
+Worker imports, Git revision, full training and time gate checks pass
+Synthetic blocked-run archive check passed
+== audit ==
+train 3109 IDs/images/annotations/GT verified 1292452 1292440 fbb98e813e6c6234a07d2aa2b545223d71635e62973792a277f2f5c3dc75bc7c
+val 500 IDs/images/annotations/GT verified 196238 196238 fbb98e813e6c6234a07d2aa2b545223d71635e62973792a277f2f5c3dc75bc7c

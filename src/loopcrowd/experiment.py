@@ -47,7 +47,23 @@ def qp_architecture(config):
                 config.get(key) for key in ("lcsr", "qacs", "dqs", "lcpr", "prs", "refinement")))
 
 
+ABLATION = "lc042a_nwpu_arm"
+PRIOR_BIAS = -6.437008363206203
+
+
+def ablation_arm(config):
+    if ABLATION not in config:
+        return None
+    recipe = {k: v for k, v in config.items() if k != ABLATION}
+    digest = hashlib.sha256(json.dumps(recipe, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    if (config[ABLATION] not in ("BJ-I", "BJ-L") or
+            digest != "39c1dd73ef56dad307adc26f97f00e15d04fe1e22d8df936d84df11be1186cc2"):
+        raise ValueError("LC-042A requires one isolated factor on frozen BJ")
+    return config[ABLATION]
+
+
 def density_regression_mode(config):
+    ablation_arm(config)
     mode = config.get("density_regression")
     recovery = config.get("density_recovery")
     bias = config.get("density_initial_bias")
@@ -135,7 +151,7 @@ def read_config(path, variant=None):
     optional = {"ema_decay", "depth_screen", "depth_readout_start_epoch", "refinement", "loop_norm", "train_crop_size",
                 "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr", "photometric", "continuous_time",
                 "independent_final_block", "full_shb_train_only", "qpc", "density_regression",
-                "density_recovery", "density_initial_bias", "density_background", "density_mdc", PROGRESSIVE_AUX}
+                "density_recovery", "density_initial_bias", "density_background", "density_mdc", PROGRESSIVE_AUX, ABLATION}
     unknown = overrides.keys() - DEFAULT_CONFIG.keys() - optional
     if unknown:
         raise ValueError(f"unknown config keys: {sorted(unknown)}")
@@ -265,6 +281,7 @@ def read_config(path, variant=None):
     if not config.get("qpc", False):
         config.pop("qpc", None)
     progressive_aux(config)
+    ablation_arm(config)
     return config
 
 
@@ -305,6 +322,8 @@ def make_model(config, initialize):
     )
     if initialize and config.get("density_recovery") == RECOVERY:
         torch.nn.init.constant_(model.density.bias, config["density_initial_bias"])
+    if initialize and config.get(ABLATION) == "BJ-I":
+        torch.nn.init.constant_(model.density.bias, PRIOR_BIAS)
     if config.get("density_mdc") in (MDC64, MDC64_GN):
         with torch.random.fork_rng(devices=[]):
             torch.random.default_generator.manual_seed(config["seed"])
