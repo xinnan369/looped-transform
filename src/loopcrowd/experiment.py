@@ -58,7 +58,13 @@ def density_regression_mode(config):
     if background is not None and (background != BACKGROUND or recovery != RECOVERY):
         raise ValueError("invalid LC-034A empty-crop recovery configuration")
     if recovery is not None or bias is not None:
-        if (recovery != RECOVERY or mode != "density" or config["variant"] != "shared_4"
+        if mode == "dual":
+            recipe = {k: v for k, v in config.items() if k not in ("density_recovery", "density_initial_bias")}
+            digest = hashlib.sha256(json.dumps(recipe, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+            if (recovery != RECOVERY or bias != -6.437008363206203 or
+                    digest != "39c1dd73ef56dad307adc26f97f00e15d04fe1e22d8df936d84df11be1186cc2"):
+                raise ValueError("LC-041A requires the original NWPU BJ recipe and frozen E1 prior")
+        elif (recovery != RECOVERY or mode != "density" or config["variant"] != "shared_4"
                 or type(bias) not in (int, float) or not math.isfinite(bias)):
             raise ValueError("invalid LC-033A density recovery configuration")
     if mode is None:
