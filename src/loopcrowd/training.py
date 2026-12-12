@@ -1,6 +1,7 @@
 """Train, validate and resume fixed-loop comparisons."""
 
 import hashlib
+import math
 import json
 from contextlib import nullcontext
 from time import perf_counter
@@ -17,7 +18,7 @@ from .diagnostics import LoopStatistics
 from .ema import ParameterEMA, preserve_training_context
 from .experiment import (
     DEFAULT_CONFIG, checkpoint, continuous_time_mode, density_regression_mode, file_sha, full_shb_mode, independent_final_mode, load_checkpoint, make_model,
-    provenance, seed_all,
+    progressive_aux, provenance, seed_all,
     state_sha, weight_provenance, write_json,
 )
 from .hqr import HQR_LOSS_FIELDS, RANK_WEIGHT, rank_loss
@@ -57,7 +58,18 @@ def optimizer_for(model, config):
     return torch.optim.AdamW(model.parameters(), lr=config["lr"], weight_decay=config["weight_decay"])
 
 
-def supervised_point_loss(model, images, target, config, diagnostics=None, *, loop_count=None):
+def auxiliary_weight(epoch):
+    if type(epoch) is not int or not 1 <= epoch <= 80:
+        raise ValueError("LC-040A requires one-based epochs 1 through 80")
+    if epoch <= 40:
+        return 1.0
+    if epoch >= 70:
+        return .1
+    return .1 + .45 * (1 + math.cos(math.pi * (epoch - 40) / 30))
+
+
+def supervised_point_loss(model, images, target, config, diagnostics=None, *, loop_count=None, epoch=None):
+    multiplier = auxiliary_weight(epoch) if progressive_aux(config) else None
     weight = config.get("early_loss_weight")
     if weight is None:
         return point_loss(model(images), target, config["density_weight"], diagnostics)
@@ -179,14 +191,22 @@ def supervised_point_loss(model, images, target, config, diagnostics=None, *, lo
     if config.get("qpc"):
         final = final + QPC_WEIGHT * qpc_loss(predictions["final"], target, diagnostics)
     total = final + weight * early
+    if multiplier is not None:
+        weighted = total if multiplier == 1.0 else multiplier * total
+        if diagnostics is not None:
+            diagnostics["auxiliary_terms"] = torch.stack((
+                total.new_tensor(multiplier), total.detach(), weighted.detach(), density_total.detach(),
+                diagnostics["early_loss"], diagnostics["final_loss"], diagnostics["hqr_rank_loss"],
+                diagnostics["qp_loss"], diagnostics["qpc_loss"]))
+        return weighted + density_total
     return total + density_total if mode else total
 
 
 def train_step(model, optimizer, scaler, images, target, config, device, diagnostics=None, *, require_finite=False,
-               loop_count=None):
+               loop_count=None, epoch=None):
     optimizer.zero_grad(set_to_none=True)
     with autocast(device, config["precision"]):
-        loss = supervised_point_loss(model, images, target, config, diagnostics, loop_count=loop_count)
+        loss = supervised_point_loss(model, images, target, config, diagnostics, loop_count=loop_count, epoch=epoch)
     scaler.scale(loss).backward()
     if diagnostics is not None:
         scaler.unscale_(optimizer)
@@ -316,7 +336,7 @@ def evaluate_outputs(model, records, manifest_dir, config, device, *, staged):
     return result
 
 
-def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=None, guard=None, loop_counts=None):
+def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=None, guard=None, loop_counts=None, epoch=None):
     model.train()
     losses = torch.zeros((), device=device)
     class_losses = torch.zeros_like(losses)
@@ -349,6 +369,7 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
     qpc_records = [] if config.get("qpc") else None
     qpc_crops = [] if qpc_records is not None else None
     density_records = [] if config.get("density_regression") else None
+    auxiliary_records = [] if progressive_aux(config) else None
     recovery_records = [] if config.get("density_recovery") == RECOVERY else None
     recovery_fields = RECOVERY_FIELDS + BACKGROUND_FIELDS if config.get("density_background") == BACKGROUND else RECOVERY_FIELDS
     if config.get("density_mdc") == MDC64:
@@ -383,7 +404,8 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
         rate = schedule.apply()
         depth = loop_counts[batch] if loop_counts is not None else None
         loss = train_step(model, optimizer, scaler, images.to(device, non_blocking=True),
-                          gpu_target, config, device, diagnostics, require_finite=guard is not None, loop_count=depth)
+                          gpu_target, config, device, diagnostics, require_finite=guard is not None, loop_count=depth,
+                          epoch=epoch)
         if depth is not None:
             observed_depths.append(depth)
             keys = ("time_gate_delta_rms", "time_state_rms", "loop_norm_gradient_l2")
@@ -410,6 +432,8 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
                 qpc_crops.append(torch.stack((diagnostics["qpc_crop_numerator"], diagnostics["qpc_crop_denominator"]), dim=1))
             if density_records is not None:
                 density_records.append(torch.stack([diagnostics[key] for key in DENSITY_FIELDS]))
+            if auxiliary_records is not None:
+                auxiliary_records.append(diagnostics["auxiliary_terms"])
             if recovery_records is not None:
                 recovery_records.append(torch.stack([diagnostics[key] for key in recovery_fields]))
             if block_records is not None:
@@ -470,6 +494,11 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
             [len(batch) for batch in qpc_crops])]
     if density_records is not None:
         staged_metrics["density_updates"] = torch.stack(density_records).cpu().tolist()
+    if auxiliary_records is not None:
+        terms = torch.stack(auxiliary_records).cpu()
+        if not torch.isfinite(terms).all() or not (terms[:, 0] == auxiliary_weight(epoch)).all():
+            raise ValueError("invalid LC-040A objective trace")
+        staged_metrics["auxiliary_updates"] = terms.tolist()
     if recovery_records is not None:
         staged_metrics["density_recovery_updates"] = torch.stack(recovery_records).cpu().tolist()
     if block_records is not None:
@@ -533,6 +562,8 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                            or not (config.get("qpr") or config["variant"] == "shifted_unshared_4")):
         raise ValueError("paired capture requires the fresh LC-009G batch-8 recipe")
     config = DEFAULT_CONFIG | config
+    if progressive_aux(config) and (not train_only or train_only_dataset not in ("shanghaitech_a", "shanghaitech_b")):
+        raise ValueError("LC-040A is restricted to ShanghaiTech train-only runs")
     full_sizes = {"shanghaitech_a": 299, "shanghaitech_b": 400, "nwpu_crowd": 3109}
     if train_only and train_only_dataset not in full_sizes:
         raise ValueError("unknown train-only dataset")
@@ -774,8 +805,9 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         try:
             with _phase(guard, "training"):
                 batch_depths = loop_schedule[(epoch - 1) * updates_per_epoch:epoch * updates_per_epoch] if timed else None
+                epoch_options = {"epoch": epoch} if progressive_aux(config) else {}
                 details = _epoch(model, optimizer, scaler, loader, config, device, schedule, ema=ema, guard=guard,
-                                 loop_counts=batch_depths)
+                                 loop_counts=batch_depths, **epoch_options)
             if timed and details["continuous_time"]["depths"] != list(batch_depths):
                 raise ValueError("observed and frozen loop depths differ")
             if guard is not None and details["optimizer_updates"] != updates_per_epoch:
