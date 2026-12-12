@@ -22,7 +22,7 @@ from scripts.run_lc032a import ROOT, bound
 from scripts.run_lc033a import ARM, CAP, DEST, EPOCHS, FREEZE, PREV, UPDATES, read_csv
 
 
-def infer(run, *, freeze_path=FREEZE, arm=ARM, cap=CAP):
+def infer(run, *, freeze_path=FREEZE, arm=ARM, cap=CAP, prune=None):
     frozen = read(freeze_path)
     _, revision, assets = bound(frozen, ("val",))
     rows = assets["records"]["val"]
@@ -39,6 +39,9 @@ def infer(run, *, freeze_path=FREEZE, arm=ARM, cap=CAP):
     plan = frozen["plans"][arm]
     assert before == meta["model_state_sha256"] and meta["parameters"] == plan["parameters"]
     assert meta["dense_final_only"] == plan["final_only"]["dense_flops"]
+    if prune is not None:
+        model, cfg = prune(run, model, plan)
+        before = state_sha(model)
     assert (cfg["tile_size"], cfg["tile_overlap"], cfg["precision"]) == (512, 128, "bf16")
     check_headroom(min_gib=12)
     start = float((run / "budget.start").read_text())
