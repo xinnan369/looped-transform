@@ -318,6 +318,8 @@ def run_arms(run, frozen, revision, *, derived=DERIVED, arms=ARMS, train_images=
         begin = perf_counter()
         write_json(output / "progress.json", {"arm": arm, "completed": list(sealed), "status": "running"})
         print(f"{freeze_path.parent.name} {arm} started, {train_images} training images and {updates:,} updates", flush=True)
+        if "bj_l_prefix" in plan:
+            expected["bj_l_prefix"] = plan["bj_l_prefix"]
         result = fit(plan["config"], derived, output / arm, torch.device("cuda:0"), guard=guard, expected=expected,
                      train_only=True, train_only_dataset=dataset, loop_schedule=[4] * updates if arm != "U" else None)
         guard.check()

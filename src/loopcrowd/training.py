@@ -58,6 +58,16 @@ def optimizer_for(model, config):
     return torch.optim.AdamW(model.parameters(), lr=config["lr"], weight_decay=config["weight_decay"])
 
 
+def empty_alpha(epoch):
+    if type(epoch) is not int or not 1 <= epoch <= 80:
+        raise ValueError("BJ-LS requires an explicit epoch in 1..80")
+    if epoch <= 40:
+        return 0.
+    if epoch >= 70:
+        return 1.
+    return .5 * (1 - math.cos(math.pi * (epoch - 40) / 30))
+
+
 def auxiliary_weight(epoch):
     if type(epoch) is not int or not 1 <= epoch <= 80:
         raise ValueError("LC-040A requires one-based epochs 1 through 80")
@@ -95,7 +105,10 @@ def supervised_point_loss(model, images, target, config, diagnostics=None, *, lo
     if config.get("qpr"):
         options["qpr_teacher"] = True
     factor = ablation_arm(config)
-    recovery = config.get("density_recovery") == RECOVERY or factor in ("BJ-L", "BJ-LH")
+    recovery = config.get("density_recovery") == RECOVERY or factor in ("BJ-L", "BJ-LH", "BJ-LS")
+    alpha = empty_alpha(epoch) if factor == "BJ-LS" else None
+    if alpha is not None and diagnostics is not None:
+        diagnostics["empty_alpha"] = images.new_tensor(alpha, dtype=torch.float32)
     empty_sqrt = config.get("density_background") == BACKGROUND
     logits = []
     hook = (model.density.register_forward_hook(lambda _module, _args, out: logits.append(out.detach()))
@@ -146,10 +159,12 @@ def supervised_point_loss(model, images, target, config, diagnostics=None, *, lo
         early_logits, final_logits = logits if hook is not None else (None, None)
         density_early = density_loss(predictions["early"]["density"], target, "early", diagnostics,
                                      log_count=recovery, logits=early_logits, empty_sqrt=empty_sqrt,
-                                     crop_errors=mdc_mode == MDC64_GN or factor is not None, empty_linear=factor == "BJ-LH")
+                                     crop_errors=mdc_mode == MDC64_GN or factor is not None,
+                                     empty_linear=factor == "BJ-LH", empty_alpha=alpha)
         density_final = density_loss(predictions["final"]["density"], target, "final", diagnostics,
                                      log_count=recovery, logits=final_logits, empty_sqrt=empty_sqrt,
-                                     crop_errors=mdc_mode == MDC64_GN or factor is not None, empty_linear=factor == "BJ-LH")
+                                     crop_errors=mdc_mode == MDC64_GN or factor is not None,
+                                     empty_linear=factor == "BJ-LH", empty_alpha=alpha)
         density_total = density_final + .25 * density_early
         if mode == "density":
             if diagnostics is not None:
@@ -377,8 +392,10 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
     recovery_fields = RECOVERY_FIELDS + BACKGROUND_FIELDS if config.get("density_background") == BACKGROUND else RECOVERY_FIELDS
     if ABLATION in config:
         recovery_fields += BACKGROUND_FIELDS + ("point_objective", "hqr_rank_loss", "qp_loss", "qpc_loss")
-        if config[ABLATION] == "BJ-LH":
+        if config[ABLATION] in ("BJ-LH", "BJ-LS"):
             recovery_fields += HYBRID_FIELDS
+        if config[ABLATION] == "BJ-LS":
+            recovery_fields += ("empty_alpha",)
     if config.get("density_mdc") == MDC64:
         recovery_fields += MDC_FIELDS
     elif config.get("density_mdc") == MDC64_GN:
@@ -812,7 +829,8 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         try:
             with _phase(guard, "training"):
                 batch_depths = loop_schedule[(epoch - 1) * updates_per_epoch:epoch * updates_per_epoch] if timed else None
-                epoch_options = {"epoch": epoch} if progressive_aux(config) else {}
+                scheduled = config.get(ABLATION) == "BJ-LS"
+                epoch_options = {"epoch": epoch} if progressive_aux(config) or scheduled else {}
                 details = _epoch(model, optimizer, scaler, loader, config, device, schedule, ema=ema, guard=guard,
                                  loop_counts=batch_depths, **epoch_options)
             if timed and details["continuous_time"]["depths"] != list(batch_depths):
@@ -831,6 +849,22 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                 ):
                     write_json(output / "mismatched_epoch.json", {"epoch": epoch, "training": details})
                     raise ValueError(f"observed crop exposure differs at epoch {epoch}")
+            if scheduled:
+                alpha = empty_alpha(epoch)
+                details["empty_alpha"] = alpha
+                try:
+                    if not all(row[-1] == np.float32(alpha) for row in details["density_recovery_updates"]):
+                        raise ValueError("BJ-LS alpha mismatch")
+                    if epoch <= 40:
+                        reference = expected["bj_l_prefix"][epoch-1]
+                        d = np.asarray(details["density_updates"])
+                        mass = d[:, DENSITY_FIELDS.index("density_final_predicted_mass")]
+                        current = [float(details["loss"]), float(np.average(mass, weights=[8]*388+[5]))]
+                        if not np.allclose(current, reference, rtol=.01, atol=1e-6):
+                            raise ValueError(f"BJ-LS E{epoch} prefix loss/mass mismatch {current} vs {reference}")
+                except Exception:
+                    write_json(output / "mismatched_epoch.json", {"epoch": epoch, "training": details})
+                    raise
             details["train_seconds"] = perf_counter() - start
             if audited:
                 details["mean_train_batch_ms"] = 1000 * details["train_seconds"] / len(loader)
