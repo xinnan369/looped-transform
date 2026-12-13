@@ -18,7 +18,7 @@ from .diagnostics import LoopStatistics
 from .ema import ParameterEMA, preserve_training_context
 from .experiment import (
     DEFAULT_CONFIG, checkpoint, continuous_time_mode, density_regression_mode, file_sha, full_shb_mode, independent_final_mode, load_checkpoint, make_model,
-    ABLATION, LOG_TRANSFER, ablation_arm, transfer_dataset, progressive_aux, provenance, seed_all,
+    ABLATION, LOG_TRANSFER, UJ_PROGRESSIVE, uj_dataset, ablation_arm, transfer_dataset, progressive_aux, provenance, seed_all,
     state_sha, weight_provenance, write_json,
 )
 from .hqr import HQR_LOSS_FIELDS, RANK_WEIGHT, rank_loss
@@ -79,7 +79,7 @@ def auxiliary_weight(epoch):
 
 
 def supervised_point_loss(model, images, target, config, diagnostics=None, *, loop_count=None, epoch=None):
-    multiplier = auxiliary_weight(epoch) if progressive_aux(config) else None
+    multiplier = auxiliary_weight(epoch) if (progressive_aux(config) or uj_dataset(config)) else None
     weight = config.get("early_loss_weight")
     if weight is None:
         return point_loss(model(images), target, config["density_weight"], diagnostics)
@@ -389,7 +389,7 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
     qpc_records = [] if config.get("qpc") else None
     qpc_crops = [] if qpc_records is not None else None
     density_records = [] if config.get("density_regression") else None
-    auxiliary_records = [] if progressive_aux(config) else None
+    auxiliary_records = [] if (progressive_aux(config) or uj_dataset(config)) else None
     recovery_records = [] if config.get("density_recovery") == RECOVERY or ABLATION in config or LOG_TRANSFER in config else None
     recovery_fields = RECOVERY_FIELDS + BACKGROUND_FIELDS if config.get("density_background") == BACKGROUND else RECOVERY_FIELDS
     if ABLATION in config or LOG_TRANSFER in config:
@@ -588,6 +588,8 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                            or not (config.get("qpr") or config["variant"] == "shifted_unshared_4")):
         raise ValueError("paired capture requires the fresh LC-009G batch-8 recipe")
     config = DEFAULT_CONFIG | config
+    if UJ_PROGRESSIVE in config and (not train_only or uj_dataset(config) != train_only_dataset):
+        raise ValueError("UJ-P requires its bound train-only dataset")
     if LOG_TRANSFER in config and (not train_only or transfer_dataset(config) != train_only_dataset):
         raise ValueError("LC-045A dataset does not match the train-only recipe")
     if progressive_aux(config) and (not train_only or train_only_dataset not in ("shanghaitech_a", "shanghaitech_b")):
@@ -834,7 +836,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
             with _phase(guard, "training"):
                 batch_depths = loop_schedule[(epoch - 1) * updates_per_epoch:epoch * updates_per_epoch] if timed else None
                 scheduled = config.get(ABLATION) == "BJ-LS"
-                epoch_options = {"epoch": epoch} if progressive_aux(config) or scheduled else {}
+                epoch_options = {"epoch": epoch} if progressive_aux(config) or uj_dataset(config) or scheduled else {}
                 details = _epoch(model, optimizer, scaler, loader, config, device, schedule, ema=ema, guard=guard,
                                  loop_counts=batch_depths, **epoch_options)
             if timed and details["continuous_time"]["depths"] != list(batch_depths):
@@ -853,6 +855,13 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                 ):
                     write_json(output / "mismatched_epoch.json", {"epoch": epoch, "training": details})
                     raise ValueError(f"observed crop exposure differs at epoch {epoch}")
+            if uj_dataset(config) and epoch <= 40:
+                mass = np.asarray(details["density_updates"])[:, DENSITY_FIELDS.index("density_final_predicted_mass")]
+                current = [float(details["loss"]), float(mass.mean())]
+                reference = expected["uj_prefix"][epoch-1]
+                if not np.allclose(current, reference, rtol=.01, atol=1e-6):
+                    write_json(output / "mismatched_epoch.json", {"epoch": epoch, "training": details})
+                    raise ValueError(f"UJ-P E{epoch} prefix loss/mass mismatch {current} vs {reference}")
             if scheduled:
                 alpha = empty_alpha(epoch)
                 details["empty_alpha"] = alpha
