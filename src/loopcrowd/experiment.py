@@ -48,6 +48,22 @@ def qp_architecture(config):
 
 
 ABLATION = "lc042a_nwpu_arm"
+LOG_TRANSFER = "lc045a_log_count_dataset"
+
+
+def transfer_dataset(config):
+    if LOG_TRANSFER not in config:
+        return None
+    dataset = config[LOG_TRANSFER]
+    recipe = {k: v for k, v in config.items() if k != LOG_TRANSFER}
+    digest = hashlib.sha256(json.dumps(recipe, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    # Both original ShanghaiTech BJ recipes have the same digest.
+    if (dataset not in ("shanghaitech_a", "shanghaitech_b") or
+            digest != "39c1dd73ef56dad307adc26f97f00e15d04fe1e22d8df936d84df11be1186cc2"):
+        raise ValueError("LC-045A requires the original ShanghaiTech BJ recipe")
+    return dataset
+
+
 PRIOR_BIAS = -6.437008363206203
 
 
@@ -64,6 +80,7 @@ def ablation_arm(config):
 
 def density_regression_mode(config):
     ablation_arm(config)
+    transfer_dataset(config)
     mode = config.get("density_regression")
     recovery = config.get("density_recovery")
     bias = config.get("density_initial_bias")
@@ -151,7 +168,8 @@ def read_config(path, variant=None):
     optional = {"ema_decay", "depth_screen", "depth_readout_start_epoch", "refinement", "loop_norm", "train_crop_size",
                 "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr", "photometric", "continuous_time",
                 "independent_final_block", "full_shb_train_only", "qpc", "density_regression",
-                "density_recovery", "density_initial_bias", "density_background", "density_mdc", PROGRESSIVE_AUX, ABLATION}
+                "density_recovery", "density_initial_bias", "density_background", "density_mdc", PROGRESSIVE_AUX, ABLATION,
+                LOG_TRANSFER}
     unknown = overrides.keys() - DEFAULT_CONFIG.keys() - optional
     if unknown:
         raise ValueError(f"unknown config keys: {sorted(unknown)}")
@@ -282,6 +300,7 @@ def read_config(path, variant=None):
         config.pop("qpc", None)
     progressive_aux(config)
     ablation_arm(config)
+    transfer_dataset(config)
     return config
 
 
