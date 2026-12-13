@@ -64,6 +64,22 @@ def transfer_dataset(config):
     return dataset
 
 
+UJ_PROGRESSIVE = "lc046a_uj_progressive_dataset"
+
+
+def uj_dataset(config):
+    if UJ_PROGRESSIVE not in config:
+        return None
+    dataset = config[UJ_PROGRESSIVE]
+    recipe = {k: v for k, v in config.items() if k != UJ_PROGRESSIVE}
+    digest = hashlib.sha256(json.dumps(recipe, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    # Both original ShanghaiTech UJ recipes have the same digest.
+    if (dataset not in ("shanghaitech_a", "shanghaitech_b") or
+            digest != "8b5550d3d988af8150e8ea8e79334db90d781e7670c24a2893eac29c391dc636"):
+        raise ValueError("LC-046A requires the original ShanghaiTech UJ recipe")
+    return dataset
+
+
 PRIOR_BIAS = -6.437008363206203
 
 
@@ -81,6 +97,7 @@ def ablation_arm(config):
 def density_regression_mode(config):
     ablation_arm(config)
     transfer_dataset(config)
+    uj_dataset(config)
     mode = config.get("density_regression")
     recovery = config.get("density_recovery")
     bias = config.get("density_initial_bias")
@@ -169,7 +186,7 @@ def read_config(path, variant=None):
                 "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr", "photometric", "continuous_time",
                 "independent_final_block", "full_shb_train_only", "qpc", "density_regression",
                 "density_recovery", "density_initial_bias", "density_background", "density_mdc", PROGRESSIVE_AUX, ABLATION,
-                LOG_TRANSFER}
+                LOG_TRANSFER, UJ_PROGRESSIVE}
     unknown = overrides.keys() - DEFAULT_CONFIG.keys() - optional
     if unknown:
         raise ValueError(f"unknown config keys: {sorted(unknown)}")
@@ -301,6 +318,7 @@ def read_config(path, variant=None):
     progressive_aux(config)
     ablation_arm(config)
     transfer_dataset(config)
+    uj_dataset(config)
     return config
 
 
