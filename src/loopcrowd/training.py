@@ -13,7 +13,7 @@ from torch.utils.data import DataLoader
 from .accuracy_diagnosis import density
 from .calibration import count_match_metrics, json_digest, summarize_counts
 from .data import TrainingCrops, collate_crop_bins, load_rgb, photometric_enabled, training_spacings
-from .density_regression import BACKGROUND, BACKGROUND_FIELDS, FIELDS as DENSITY_FIELDS, RECOVERY, RECOVERY_FIELDS, density_loss
+from .density_regression import BACKGROUND, BACKGROUND_FIELDS, FIELDS as DENSITY_FIELDS, HYBRID_FIELDS, RECOVERY, RECOVERY_FIELDS, density_loss
 from .diagnostics import LoopStatistics
 from .ema import ParameterEMA, preserve_training_context
 from .experiment import (
@@ -95,7 +95,7 @@ def supervised_point_loss(model, images, target, config, diagnostics=None, *, lo
     if config.get("qpr"):
         options["qpr_teacher"] = True
     factor = ablation_arm(config)
-    recovery = config.get("density_recovery") == RECOVERY or factor == "BJ-L"
+    recovery = config.get("density_recovery") == RECOVERY or factor in ("BJ-L", "BJ-LH")
     empty_sqrt = config.get("density_background") == BACKGROUND
     logits = []
     hook = (model.density.register_forward_hook(lambda _module, _args, out: logits.append(out.detach()))
@@ -146,10 +146,10 @@ def supervised_point_loss(model, images, target, config, diagnostics=None, *, lo
         early_logits, final_logits = logits if hook is not None else (None, None)
         density_early = density_loss(predictions["early"]["density"], target, "early", diagnostics,
                                      log_count=recovery, logits=early_logits, empty_sqrt=empty_sqrt,
-                                     crop_errors=mdc_mode == MDC64_GN or factor is not None)
+                                     crop_errors=mdc_mode == MDC64_GN or factor is not None, empty_linear=factor == "BJ-LH")
         density_final = density_loss(predictions["final"]["density"], target, "final", diagnostics,
                                      log_count=recovery, logits=final_logits, empty_sqrt=empty_sqrt,
-                                     crop_errors=mdc_mode == MDC64_GN or factor is not None)
+                                     crop_errors=mdc_mode == MDC64_GN or factor is not None, empty_linear=factor == "BJ-LH")
         density_total = density_final + .25 * density_early
         if mode == "density":
             if diagnostics is not None:
@@ -377,6 +377,8 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
     recovery_fields = RECOVERY_FIELDS + BACKGROUND_FIELDS if config.get("density_background") == BACKGROUND else RECOVERY_FIELDS
     if ABLATION in config:
         recovery_fields += BACKGROUND_FIELDS + ("point_objective", "hqr_rank_loss", "qp_loss", "qpc_loss")
+        if config[ABLATION] == "BJ-LH":
+            recovery_fields += HYBRID_FIELDS
     if config.get("density_mdc") == MDC64:
         recovery_fields += MDC_FIELDS
     elif config.get("density_mdc") == MDC64_GN:
