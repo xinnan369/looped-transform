@@ -58,8 +58,14 @@ def empty_count_residual(mass):
     return 2 * mass / (torch.sqrt(1 + mass) + 1)
 
 
+HYBRID_FIELDS = tuple(f"{stage}_{group}_abs_count_slope_sum" for stage in ("early", "final")
+                      for group in ("empty", "positive"))
+
+
 def density_loss(prediction, target, stage, diagnostics=None, *, log_count=False, logits=None, empty_sqrt=False,
-                 crop_errors=False):
+                 crop_errors=False, empty_linear=False):
+    if empty_linear and (not log_count or empty_sqrt):
+        raise ValueError("BJ-LH requires log counts with a linear empty residual")
     valid = target["valid"]
     pred = prediction.float()
     truth = target["gaussian_density"].float()
@@ -71,6 +77,8 @@ def density_loss(prediction, target, stage, diagnostics=None, *, log_count=False
     spatial = ((pred - truth).square() * valid).flatten(1).sum(1) / normalizer
     delta = observed - expected
     count_delta = torch.log1p(observed) - torch.log1p(expected) if log_count else delta / normalizer
+    if empty_linear:
+        count_delta = torch.where(expected == 0, observed, count_delta)
     if empty_sqrt:
         count_delta = torch.where(expected == 0, empty_count_residual(observed), count_delta)
     count = F.smooth_l1_loss(count_delta, torch.zeros_like(delta), reduction="none", beta=1.)
@@ -79,8 +87,13 @@ def density_loss(prediction, target, stage, diagnostics=None, *, log_count=False
             error = (expected - target["heads"]).abs()
             # A failed mass check becomes nonfinite and is rejected by the guarded optimizer.
             error = torch.where(error <= 1e-4 + 2e-7 * target["heads"], error, torch.inf)
-            if empty_sqrt:
+            if empty_sqrt or empty_linear:
                 error = torch.where((expected == 0) == (target["heads"] == 0), error, torch.inf)
+            if empty_linear:
+                # Absolute d SmoothL1(r)/dP before batch and objective weights.
+                slope = count_delta.abs().clamp_max(1) / torch.where(expected == 0, 1., 1. + observed)
+                for name, mask in (("empty", expected == 0), ("positive", expected > 0)):
+                    diagnostics[f"{stage}_{name}_abs_count_slope_sum"] = (slope * mask).sum()
             values = (spatial.mean(), count.mean(), delta.mean(), expected.mean(), observed.mean(), error.max())
             diagnostics.update({f"density_{stage}_{k}": v.detach() for k, v in zip(COMPONENTS, values, strict=True)})
             if logits is not None:

@@ -56,9 +56,9 @@ def ablation_arm(config):
         return None
     recipe = {k: v for k, v in config.items() if k != ABLATION}
     digest = hashlib.sha256(json.dumps(recipe, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-    if (config[ABLATION] not in ("BJ-I", "BJ-L") or
+    if (config[ABLATION] not in ("BJ-I", "BJ-L", "BJ-LH") or
             digest != "39c1dd73ef56dad307adc26f97f00e15d04fe1e22d8df936d84df11be1186cc2"):
-        raise ValueError("LC-042A requires one isolated factor on frozen BJ")
+        raise ValueError("NWPU ablations require a registered arm on frozen BJ")
     return config[ABLATION]
 
 

@@ -1,0 +1,28 @@
+Legacy model/loss/target/gradient fingerprints are byte identical.
+........................................................................ [ 12%]
+........................................................................ [ 25%]
+........................................................................ [ 38%]
+........................................................................ [ 51%]
+........................................................................ [ 64%]
+........................................................................ [ 77%]
+........................................................................ [ 90%]
+........................................................                 [100%]
+=============================== warnings summary ===============================
+tests/test_lc033a.py::test_bf16_same_forward_telemetry_and_no_gradient_through_padding
+  /mnt/c/Users/xinnan/Documents/ChatGPT/looped transform/artifacts/lc038a-worktree/tests/test_lc033a.py:35: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at ../torch/csrc/utils/tensor_new.cpp:275.)
+    target = {"valid": valid, "gaussian_density": torch.tensor(masses), "heads": torch.tensor([0, 58])}
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+560 passed, 1 warning in 233.29s (0:03:53)
+CPU gate: legacy parity and full suite. No training attempt before freeze.
+== smoke ==
+Initializer, optimizer, deployment, synthetic parity, baseline and paired null validated {'mae': {'operator': '<', 'limit': 107.88442574319392}, 'mae495': {'operator': '<=', 'limit': 69.93209299837649}, 'mae_gt500': {'operator': '<=', 'limit': 429.91216255648976}, 'rmse': {'operator': '<=', 'limit': 552.7411331523164}, 'game3': {'operator': '<=', 'limit': 135.6059598056695}, 'abs_bias': {'operator': '<', 'limit': 97.963931591217}, 'empty': {'operator': '<=', 'limit': 4.359697846520613}}
+Matched 80 crop/GT/LR trajectories and E1 prior {'heads': 182245, 'cells': 113909592, 'pixels': 1822468955, 'empty_crops': 821, 'padded_crops': 90, 'smallest_valid_crop': {'width': 259, 'height': 194, 'cells': 3185}, 'rho': 0.0015999091630492365, 'initial_bias': -6.437008363206203}
+BJ-LH initialization, RNG, optimizer, deployment, 80 exposure traces and historical contrasts verified
+== runtime ==
+Worker imports, Git revision, full training and time gate checks pass
+Synthetic blocked-run archive check passed
+Historical-only archive rehearsal reproduced all BJ-L mass ratios and practical failures. Missing slope fields padded only in the temporary fixture.
+== audit ==
+train 3109 IDs/images/annotations/GT verified 1292452 1292440 fbb98e813e6c6234a07d2aa2b545223d71635e62973792a277f2f5c3dc75bc7c
+val 500 IDs/images/annotations/GT verified 196238 196238 fbb98e813e6c6234a07d2aa2b545223d71635e62973792a277f2f5c3dc75bc7c
