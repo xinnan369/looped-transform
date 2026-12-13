@@ -18,7 +18,7 @@ from .diagnostics import LoopStatistics
 from .ema import ParameterEMA, preserve_training_context
 from .experiment import (
     DEFAULT_CONFIG, checkpoint, continuous_time_mode, density_regression_mode, file_sha, full_shb_mode, independent_final_mode, load_checkpoint, make_model,
-    ABLATION, ablation_arm, progressive_aux, provenance, seed_all,
+    ABLATION, LOG_TRANSFER, ablation_arm, transfer_dataset, progressive_aux, provenance, seed_all,
     state_sha, weight_provenance, write_json,
 )
 from .hqr import HQR_LOSS_FIELDS, RANK_WEIGHT, rank_loss
@@ -105,6 +105,8 @@ def supervised_point_loss(model, images, target, config, diagnostics=None, *, lo
     if config.get("qpr"):
         options["qpr_teacher"] = True
     factor = ablation_arm(config)
+    if transfer_dataset(config):
+        factor = "BJ-L"
     recovery = config.get("density_recovery") == RECOVERY or factor in ("BJ-L", "BJ-LH", "BJ-LS")
     alpha = empty_alpha(epoch) if factor == "BJ-LS" else None
     if alpha is not None and diagnostics is not None:
@@ -231,7 +233,7 @@ def train_step(model, optimizer, scaler, images, target, config, device, diagnos
         grads = [p.grad.detach() for p in model.parameters() if p.grad is not None]
         norms = torch._foreach_norm(grads)
         diagnostics["gradient_l2"] = torch.linalg.vector_norm(torch.stack(norms))
-        if config.get("density_recovery") == RECOVERY or ABLATION in config:
+        if config.get("density_recovery") == RECOVERY or ABLATION in config or LOG_TRANSFER in config:
             diagnostics["head_bias_gradient"] = model.density.bias.grad.detach().float().sum()
             diagnostics["head_weight_gradient_l2"] = model.density.weight.grad.detach().float().norm()
         if config.get("density_mdc") in (MDC64, MDC64_GN):
@@ -388,13 +390,13 @@ def _epoch(model, optimizer, scaler, loader, config, device, schedule, *, ema=No
     qpc_crops = [] if qpc_records is not None else None
     density_records = [] if config.get("density_regression") else None
     auxiliary_records = [] if progressive_aux(config) else None
-    recovery_records = [] if config.get("density_recovery") == RECOVERY or ABLATION in config else None
+    recovery_records = [] if config.get("density_recovery") == RECOVERY or ABLATION in config or LOG_TRANSFER in config else None
     recovery_fields = RECOVERY_FIELDS + BACKGROUND_FIELDS if config.get("density_background") == BACKGROUND else RECOVERY_FIELDS
-    if ABLATION in config:
+    if ABLATION in config or LOG_TRANSFER in config:
         recovery_fields += BACKGROUND_FIELDS + ("point_objective", "hqr_rank_loss", "qp_loss", "qpc_loss")
-        if config[ABLATION] in ("BJ-LH", "BJ-LS"):
+        if config.get(ABLATION) in ("BJ-LH", "BJ-LS"):
             recovery_fields += HYBRID_FIELDS
-        if config[ABLATION] == "BJ-LS":
+        if config.get(ABLATION) == "BJ-LS":
             recovery_fields += ("empty_alpha",)
     if config.get("density_mdc") == MDC64:
         recovery_fields += MDC_FIELDS
@@ -586,6 +588,8 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                            or not (config.get("qpr") or config["variant"] == "shifted_unshared_4")):
         raise ValueError("paired capture requires the fresh LC-009G batch-8 recipe")
     config = DEFAULT_CONFIG | config
+    if LOG_TRANSFER in config and (not train_only or transfer_dataset(config) != train_only_dataset):
+        raise ValueError("LC-045A dataset does not match the train-only recipe")
     if progressive_aux(config) and (not train_only or train_only_dataset not in ("shanghaitech_a", "shanghaitech_b")):
         raise ValueError("LC-040A is restricted to ShanghaiTech train-only runs")
     full_sizes = {"shanghaitech_a": 299, "shanghaitech_b": 400, "nwpu_crowd": 3109}

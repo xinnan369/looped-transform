@@ -1,0 +1,26 @@
+Legacy model/loss/target/gradient fingerprints are byte identical.
+........................................................................ [ 12%]
+........................................................................ [ 24%]
+........................................................................ [ 37%]
+........................................................................ [ 49%]
+........................................................................ [ 62%]
+........................................................................ [ 74%]
+........................................................................ [ 87%]
+........................................................................ [ 99%]
+...                                                                      [100%]
+=============================== warnings summary ===============================
+tests/test_lc033a.py::test_bf16_same_forward_telemetry_and_no_gradient_through_padding
+  /mnt/c/Users/xinnan/Documents/ChatGPT/looped transform/artifacts/lc038a-worktree/tests/test_lc033a.py:35: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at ../torch/csrc/utils/tensor_new.cpp:275.)
+    target = {"valid": valid, "gaussian_density": torch.tensor(masses), "heads": torch.tensor([0, 58])}
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+579 passed, 1 warning in 237.75s (0:03:57)
+CPU gate: legacy parity and full suite. No training attempt before freeze.
+== plan ==
+SHB 400 316 4000 12.511604952618125 f4bbba159c08f028ce4d599ea5c307c972d8ea9b884c2b2c1ddcd40650c6e031
+SHA 299 182 3040 73.46751247780854 f4bbba159c08f028ce4d599ea5c307c972d8ea9b884c2b2c1ddcd40650c6e031
+== smoke ==
+SHB 316 112 historical pairing and trainer recipe passed
+SHA 182 112 historical pairing and trainer recipe passed
+# LC-045A · Log-count transfer
+Historical-only BJ-P replay passed nine gates and zero self-difference tests
