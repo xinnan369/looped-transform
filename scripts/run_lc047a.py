@@ -41,6 +41,19 @@ SOURCES=PRIOR | {"LC-046A":BASE,"LC-032A":"f5d647af56851831ba472b56c3163ed125604
 CAPS={"NWPU-BJ-P":10800,"NWPU-UJ-P":10800,"Shanghai":5400}
 
 
+def bind_official_sources(plans, paths):
+    for tag in ("SHB", "SHA"):
+        ds = BY_TAG[tag]
+        archive = ds.prior / "freeze.json"
+        prior = read(archive)
+        entry = plans[tag]
+        assert evidence_ref(archive) == entry["plans"]["BJ-R"]["origin"]["freeze"]
+        assert prior["derived_manifest"] == entry["derived_manifest"]
+        assert evidence_ref(ds.source) == prior["historical_manifest"]
+        entry["historical_manifest"] = prior["historical_manifest"]
+        paths.extend((archive, ds.source))
+
+
 def freeze(tests):
     revision=git("rev-parse","HEAD")
     assert git("rev-parse","HEAD^")==BASE and not git("status","--porcelain") and not FREEZE.exists()
@@ -61,6 +74,7 @@ def freeze(tests):
     assert list(plans)==["NWPU","SHB","SHA"]
     assert [tag+"-"+arm for tag,f in plans.items() for arm in f["plans"]]==list(ORDER)
     assert json_digest(plans)==(DEST/"plans.digest").read_text().strip()
+    bind_official_sources(plans, paths)
     schedule=[dict(epoch=e,point_multiplier_P=auxiliary_weight(e),point_multiplier_R=1.) for e in range(1,81)]
     table(DEST/"schedule.csv",schedule)
     table(DEST/"prior.csv",[dict(dataset=t,**plans[t]["plans"]["BJ-R"]["prior"]) for t in ("SHB","SHA")])
@@ -192,7 +206,7 @@ def charge(run,key,spent,case,phase):
         (case/(phase+".exit")).write_text(str(status)+"\n")
 
 
-def execute(run):
+def preflight():
     frozen=read(FREEZE)
     rev=git("rev-parse","HEAD")
     assert frozen["order"]==list(ORDER) and all(evidence_ref(Path(p))==v for p,v in frozen["sources"].items())
@@ -205,6 +219,11 @@ def execute(run):
             assert assets==f["assets"]["test"] and len(dataset_assets(ds,f))==ds.train_images
         else:
             assert evidence_ref(PREV/"assets.json")==f["assets"]
+    return frozen,rev,cohorts
+
+
+def execute(run):
+    frozen,rev,cohorts=preflight()
     spent=dict.fromkeys(CAPS,0.)
     bindings,models={},{}
     check_headroom(min_gib=12)
@@ -253,5 +272,9 @@ if __name__=="__main__":
         archive(path)
     elif action=="execute":
         execute(path)
+    elif action=="preflight":
+        frozen,revision,cohorts=preflight()
+        assert {k:len(v) for k,v in cohorts.items()} == {"SHB":316,"SHA":182}
+        print("Startup checks passed", revision, frozen["order"], flush=True)
     elif action=="freeze":
         freeze(path)
