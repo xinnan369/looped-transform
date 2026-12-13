@@ -80,6 +80,26 @@ def uj_dataset(config):
     return dataset
 
 
+MATRIX = "lc047a_dataset"
+MATRIX_BIAS = {"shanghaitech_a": -4.078655882358092, "shanghaitech_b": -5.958219010372886}
+
+
+def matrix_arm(config):
+    if MATRIX not in config:
+        return None
+    name = config[MATRIX]
+    recipe = {k: v for k, v in config.items() if k != MATRIX}
+    digest = hashlib.sha256(json.dumps(recipe, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    if digest == "39c1dd73ef56dad307adc26f97f00e15d04fe1e22d8df936d84df11be1186cc2":
+        if name in ("shanghaitech_a", "shanghaitech_b"):
+            return "BJ-R"
+        if name == "nwpu_crowd":
+            return "BJ-P"
+    if name == "nwpu_crowd" and digest == "8b5550d3d988af8150e8ea8e79334db90d781e7670c24a2893eac29c391dc636":
+        return "UJ-P"
+    raise ValueError("LC-047A requires a registered dataset and exact seed-42 recipe")
+
+
 PRIOR_BIAS = -6.437008363206203
 
 
@@ -95,6 +115,7 @@ def ablation_arm(config):
 
 
 def density_regression_mode(config):
+    matrix_arm(config)
     ablation_arm(config)
     transfer_dataset(config)
     uj_dataset(config)
@@ -186,7 +207,7 @@ def read_config(path, variant=None):
                 "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr", "photometric", "continuous_time",
                 "independent_final_block", "full_shb_train_only", "qpc", "density_regression",
                 "density_recovery", "density_initial_bias", "density_background", "density_mdc", PROGRESSIVE_AUX, ABLATION,
-                LOG_TRANSFER, UJ_PROGRESSIVE}
+                LOG_TRANSFER, UJ_PROGRESSIVE, MATRIX}
     unknown = overrides.keys() - DEFAULT_CONFIG.keys() - optional
     if unknown:
         raise ValueError(f"unknown config keys: {sorted(unknown)}")
@@ -316,6 +337,7 @@ def read_config(path, variant=None):
     if not config.get("qpc", False):
         config.pop("qpc", None)
     progressive_aux(config)
+    matrix_arm(config)
     ablation_arm(config)
     transfer_dataset(config)
     uj_dataset(config)
@@ -357,6 +379,8 @@ def make_model(config, initialize):
         density_mode=density_regression_mode(config),
         **extra,
     )
+    if initialize and matrix_arm(config) == "BJ-R":
+        torch.nn.init.constant_(model.density.bias, MATRIX_BIAS[config[MATRIX]])
     if initialize and config.get("density_recovery") == RECOVERY:
         torch.nn.init.constant_(model.density.bias, config["density_initial_bias"])
     if initialize and config.get(ABLATION) == "BJ-I":

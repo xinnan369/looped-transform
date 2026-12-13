@@ -1,0 +1,33 @@
+Legacy model/loss/target/gradient fingerprints are byte identical.
+........................................................................ [ 12%]
+........................................................................ [ 24%]
+........................................................................ [ 36%]
+........................................................................ [ 48%]
+........................................................................ [ 60%]
+........................................................................ [ 72%]
+........................................................................ [ 84%]
+........................................................................ [ 97%]
+.................                                                        [100%]
+=============================== warnings summary ===============================
+tests/test_lc033a.py::test_bf16_same_forward_telemetry_and_no_gradient_through_padding
+  /mnt/c/Users/xinnan/Documents/ChatGPT/looped transform/artifacts/lc038a-worktree/tests/test_lc033a.py:35: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at ../torch/csrc/utils/tensor_new.cpp:275.)
+    target = {"valid": valid, "gaussian_density": torch.tensor(masses), "heads": torch.tensor([0, 58])}
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+593 passed, 1 warning in 390.25s (0:06:30)
+CPU gate: legacy parity and full suite. No training attempt before freeze.
+== plan ==
+NWPU BJ-P 3109 80 f4bbba159c08f028ce4d599ea5c307c972d8ea9b884c2b2c1ddcd40650c6e031
+NWPU UJ-P 3109 80 4d4fd2831a62b0542acfc44cc73313481d2fba270aa642021fa7177c43fd3809
+SHB BJ-R 400 80 3b9f33ec350e9daf243da3fd7c28eef7139a4ec70ee3435bdc3647394c3f2bb4 {'heads': 38061, 'cells': 14745600, 'pixels': 235929600, 'empty_crops': 0, 'padded_crops': 0, 'smallest_valid_crop': {'width': 768, 'height': 768, 'cells': 36864}, 'rho': 0.0025811767578125, 'initial_bias': -5.958219010372886, 'crop_sha256': 'dca8a96355a6f58bbfe1033e809d2aaebf30be12d73481e4769027f2870b7ceb', 'prior_sha256': '8bfd930f3123f451d826688115f5662546bf6e82d4f6aecc20d165cc83732e25'}
+SHA BJ-R 299 80 9e77c5e062326bcab4143777199446b75d713675c0fffc3489345597f9ffde9b {'heads': 135658, 'cells': 8080418, 'pixels': 129030551, 'empty_crops': 0, 'padded_crops': 245, 'smallest_valid_crop': {'width': 420, 'height': 182, 'cells': 4830}, 'rho': 0.016788487922283227, 'initial_bias': -4.078655882358092, 'crop_sha256': 'f919ae25477321a04b6c9ef851ce44e30d06c1a07a23b59b550ca8078623d73d', 'prior_sha256': '46ad084ad0bb7901f1913c80474b5c06c925a944e74f9dd39e1763d2aed486a6'}
+== assets ==
+NWPU verified train 3109
+NWPU verified val 500
+== smoke ==
+historical-only paired replay PASS {'per_image': 9984, 'paired_deltas': 14986, 'metrics': 28, 'paired_bootstrap': 3579, 'strata': 248, 'leave_one_out': 6000, 'gates': 25, 'empty_images': 420, 'candidate_matrix': 24, 'factorial_effects': 565}
+== integration ==
+NWPU BJ-P config, BF16 synthetic telemetry and gradients PASS
+NWPU UJ-P config, BF16 synthetic telemetry and gradients PASS
+SHB BJ-R config, BF16 synthetic telemetry and gradients PASS
+SHA BJ-R config, BF16 synthetic telemetry and gradients PASS
