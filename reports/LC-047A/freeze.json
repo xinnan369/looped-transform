@@ -1,7 +1,7 @@
 {
   "issue": 151,
   "base": "2ab491b2c772319150b5738c318a9be453792bf2",
-  "implementation_commit": "389bdd77925e82d6122341dc9565ca5789b9bbf8",
+  "implementation_commit": "8fc779069802bdea9c003572ddf9ca3a356ae635",
   "archives": {
     "LC-045A": "c76d74229c4885cfbd2a1667247582d96e58e2ed",
     "LC-039B": "3f577869da6054a2a7de38c7b44d313d841dd708",
@@ -2088,7 +2088,7 @@
           ]
         }
       },
-      "implementation_commit": "389bdd77925e82d6122341dc9565ca5789b9bbf8",
+      "implementation_commit": "8fc779069802bdea9c003572ddf9ca3a356ae635",
       "torch": "2.2.2+cu121",
       "controls": {
         "BJ": {
@@ -10893,7 +10893,7 @@
           ]
         }
       },
-      "implementation_commit": "389bdd77925e82d6122341dc9565ca5789b9bbf8",
+      "implementation_commit": "8fc779069802bdea9c003572ddf9ca3a356ae635",
       "torch": "2.2.2+cu121",
       "controls": {
         "BJ": {
@@ -11050,6 +11050,10 @@
           "game2": 22.21954167051814,
           "game3": 34.09095602422145
         }
+      },
+      "historical_manifest": {
+        "sha256": "de60892266c08bce96a3ea07e884c86eec8d05e0a9d31c0949bcff9e925fe482",
+        "bytes": 3740682
       }
     },
     "SHA": {
@@ -17282,7 +17286,7 @@
           ]
         }
       },
-      "implementation_commit": "389bdd77925e82d6122341dc9565ca5789b9bbf8",
+      "implementation_commit": "8fc779069802bdea9c003572ddf9ca3a356ae635",
       "torch": "2.2.2+cu121",
       "controls": {
         "BJ": {
@@ -17439,6 +17443,10 @@
           "game2": 97.9265876121018,
           "game3": 124.10932700740267
         }
+      },
+      "historical_manifest": {
+        "sha256": "e026bb299a54f28b85c245e707f952361684b5bb0db9e50f031679950f641316",
+        "bytes": 9896828
       }
     }
   },
@@ -18626,8 +18634,8 @@
       "bytes": 15260
     },
     "scripts/run_lc047a.py": {
-      "sha256": "d9bca53fa92d76257f415ceb8fc906538603b140ef3e5749f18ad045d52a12fb",
-      "bytes": 12521
+      "sha256": "2ce8e24d2a0f7288d1d7f889d4c64c25b63e5dfdcd1f076a357a105c0f9f308c",
+      "bytes": 13409
     },
     "scripts/stage_ci_wheels.py": {
       "sha256": "d95ed5d29f9455d4ee2b1d0cb8712d75ebb3221a1e1b02a3fa06319ec850e01d",
@@ -18868,6 +18876,35 @@
     "reports/LC-022A/sha_train299.jsonl": {
       "sha256": "2164e89204b8d76d724ff87921d342a1b1ce0a1b6d5633ea00a9e76c7c122d3b",
       "bytes": 9890298
+    },
+    "reports/LC-047A/blocked-startup/evidence.json": {
+      "sha256": "512346b82f88edaa23cda16e205e48825d39794100929f21bf2885838de7dfe1",
+      "bytes": 1623
+    },
+    "reports/LC-047A/blocked-startup/freeze.json": {
+      "sha256": "c190a24acf55fda87e2b5d19258280844a282717caea33677d69e51fc56f1392",
+      "bytes": 728666
+    },
+    "reports/LC-028A/freeze.json": {
+      "sha256": "60fb9e328808271b5448e9fed9a3cda4d1e5c68ddab18b99411c5d7f58cd8073",
+      "bytes": 359944
+    },
+    "/home/xinnan/loopcrowd-lc002/shanghaitech_b.jsonl": {
+      "sha256": "de60892266c08bce96a3ea07e884c86eec8d05e0a9d31c0949bcff9e925fe482",
+      "bytes": 3740682
+    },
+    "reports/LC-026A/freeze.json": {
+      "sha256": "8fd8f3222bfef7b6e99486583e334c32fa84eaaaecdbb86a11355e88b7a3e965",
+      "bytes": 221574
+    },
+    "/home/xinnan/loopcrowd-lc002/shanghaitech_a.jsonl": {
+      "sha256": "e026bb299a54f28b85c245e707f952361684b5bb0db9e50f031679950f641316",
+      "bytes": 9896828
     }
+  },
+  "startup_correction": {
+    "previous_commit": "1e027d09bd00fef48e7eb2897a352135fd3bffe2",
+    "previous_updates": 0,
+    "reason": "Missing historical_manifest at preflight. User requested fix and continuation."
   }
 }
