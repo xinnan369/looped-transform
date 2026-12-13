@@ -1,0 +1,53 @@
+{
+  "status": "BLOCKED",
+  "files": {
+    "freeze.json": {
+      "sha256": "c190a24acf55fda87e2b5d19258280844a282717caea33677d69e51fc56f1392",
+      "bytes": 728666
+    },
+    "plans.digest": {
+      "sha256": "baf4433cc14fa88a7c222bdf41ee58d62bc0fb1d1c355b0aa4e0813db8ca1e64",
+      "bytes": 65
+    },
+    "prior.csv": {
+      "sha256": "3b247a040f86afef4e73f98a1861a4f009b051f8c0895458c53af60a0679020f",
+      "bytes": 615
+    },
+    "protocol.md": {
+      "sha256": "4b783c648888b1d406d563d94dd3fcbbdaf908b92c3fbe5531c9f4245fae15f9",
+      "bytes": 3446
+    },
+    "results.md": {
+      "sha256": "da34defacb9a27b87b4a6f4f047757c2f4e646a42852a49e250b238463fcd44d",
+      "bytes": 1273
+    },
+    "schedule.csv": {
+      "sha256": "26030fd63a2c47cb4eefdba4529461e3975d04786094ee66c04bd57235964591",
+      "bytes": 1341
+    },
+    "tests.txt": {
+      "sha256": "da78f4c3fe2239a26cfd1e55316f081e4eb0d6f564c61a778b107493871db36c",
+      "bytes": 3324
+    },
+    "training.md": {
+      "sha256": "71c3ad4f1362057cd571b35c44fc352d118bbf9b419a9c05200b0c57edd07eb5",
+      "bytes": 203
+    },
+    "worker.ended_at": {
+      "sha256": "77f76fea05741cfddf3abb00ff817db56ec696ea1c76725fea2a6e6e8340f25c",
+      "bytes": 26
+    },
+    "worker.exit": {
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "bytes": 2
+    },
+    "worker.log": {
+      "sha256": "29deace2a64f212b82bbbaf560368b02f5c75df10cd825547170e738d4a0b7ca",
+      "bytes": 899
+    },
+    "worker.started_at": {
+      "sha256": "dad827b5ecbea00ddbf52696d6c3883a2e5e0c93c4ac6e2a61aa32a6791f3a8e",
+      "bytes": 26
+    }
+  }
+}
