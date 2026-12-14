@@ -1,0 +1,3 @@
+dataset,arm,train,deploy,flops,delta_parameters,delta_flops,added_vs_l3,extra_flops_vs_l3,width,layer3_blocks,tokens,token_ratio
+SHB,BJ-P-L3S,3788315,3786369,33284210688,2148864,-7079985152,24576,201326592,192,2,1024,0.25
+SHA,BJ-P-L3S,3788315,3786369,33284210688,2148864,-7079985152,24576,201326592,192,2,1024,0.25
