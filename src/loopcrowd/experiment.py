@@ -118,11 +118,21 @@ CAPACITY = "lc048a_capacity"
 CAPACITY_DATA = "lc048a_training_dataset"
 
 
+L3S = "lc051a_lateral_role"
 L3 = "lc050a_layer3_role"
 FUSION = "lc049a_bw_role"
 
 
 def capacity_arm(config):
+    if L3S in config:
+        role = config[L3S]
+        recipe = {k: v for k, v in config.items() if k != L3S}
+        digest = hashlib.sha256(json.dumps(recipe, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        expected = ("094c6a37bc7a3121100b8e200c3bc3c3947fe09e7870bc5271851f07dbca823e" if role == "deploy"
+                    else "39c1dd73ef56dad307adc26f97f00e15d04fe1e22d8df936d84df11be1186cc2")
+        if digest != expected or role not in ("deploy", "shanghaitech_a", "shanghaitech_b"):
+            raise ValueError("LC-051A requires a registered L3S role and seed-42 recipe")
+        return "L3S"
     if L3 in config:
         role = config[L3]
         recipe = {k: v for k, v in config.items() if k != L3}
@@ -248,7 +258,7 @@ def read_config(path, variant=None):
                 "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr", "photometric", "continuous_time",
                 "independent_final_block", "full_shb_train_only", "qpc", "density_regression",
                 "density_recovery", "density_initial_bias", "density_background", "density_mdc", PROGRESSIVE_AUX, ABLATION,
-                LOG_TRANSFER, UJ_PROGRESSIVE, MATRIX, CAPACITY, CAPACITY_DATA, FUSION, L3}
+                LOG_TRANSFER, UJ_PROGRESSIVE, MATRIX, CAPACITY, CAPACITY_DATA, FUSION, L3, L3S}
     unknown = overrides.keys() - DEFAULT_CONFIG.keys() - optional
     if unknown:
         raise ValueError(f"unknown config keys: {sorted(unknown)}")
