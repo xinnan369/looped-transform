@@ -114,7 +114,26 @@ def ablation_arm(config):
     return config[ABLATION]
 
 
+CAPACITY = "lc048a_capacity"
+CAPACITY_DATA = "lc048a_training_dataset"
+
+
+def capacity_arm(config):
+    if CAPACITY not in config and CAPACITY_DATA not in config:
+        return None
+    recipe = {k: v for k, v in config.items() if k not in (CAPACITY, CAPACITY_DATA)}
+    digest = hashlib.sha256(json.dumps(recipe, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    training = CAPACITY_DATA in config
+    expected = ("39c1dd73ef56dad307adc26f97f00e15d04fe1e22d8df936d84df11be1186cc2" if training else
+                "094c6a37bc7a3121100b8e200c3bc3c3947fe09e7870bc5271851f07dbca823e")
+    if digest != expected or config.get(CAPACITY) not in ("B", "W") or (
+            training and config[CAPACITY_DATA] not in ("shanghaitech_a", "shanghaitech_b")):
+        raise ValueError("LC-048A requires an exact registered capacity recipe")
+    return config[CAPACITY]
+
+
 def density_regression_mode(config):
+    capacity_arm(config)
     matrix_arm(config)
     ablation_arm(config)
     transfer_dataset(config)
@@ -207,7 +226,7 @@ def read_config(path, variant=None):
                 "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr", "photometric", "continuous_time",
                 "independent_final_block", "full_shb_train_only", "qpc", "density_regression",
                 "density_recovery", "density_initial_bias", "density_background", "density_mdc", PROGRESSIVE_AUX, ABLATION,
-                LOG_TRANSFER, UJ_PROGRESSIVE, MATRIX}
+                LOG_TRANSFER, UJ_PROGRESSIVE, MATRIX, CAPACITY, CAPACITY_DATA}
     unknown = overrides.keys() - DEFAULT_CONFIG.keys() - optional
     if unknown:
         raise ValueError(f"unknown config keys: {sorted(unknown)}")
@@ -337,6 +356,7 @@ def read_config(path, variant=None):
     if not config.get("qpc", False):
         config.pop("qpc", None)
     progressive_aux(config)
+    capacity_arm(config)
     matrix_arm(config)
     ablation_arm(config)
     transfer_dataset(config)
@@ -363,6 +383,8 @@ def make_model(config, initialize):
                         or density_regression_mode(config) != "dual"):
         raise ValueError("density seed replication requires a registered dual recipe and seed 42, 43 or 44")
     extra = {}
+    if capacity_arm(config):
+        extra["capacity"] = config[CAPACITY]
     if replication and config["variant"] == "unshared_4":
         extra["unshared_density_seeds"] = tuple(1000 * config["seed"] + i for i in (2, 3, 4))
     model = LoopCrowd(

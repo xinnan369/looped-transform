@@ -23,10 +23,10 @@ def interval_encoding(index, depth):
 
 
 class TimeGates(nn.Module):
-    def __init__(self):
+    def __init__(self, width=192):
         super().__init__()
         with torch.random.fork_rng(devices=[]):
-            self.mlp = nn.Sequential(nn.Linear(32, 64), nn.GELU(), nn.Linear(64, 576))
+            self.mlp = nn.Sequential(nn.Linear(32, 64), nn.GELU(), nn.Linear(64, len(BRANCHES)*width))
             nn.init.normal_(self.mlp[0].weight, std=.02)
             nn.init.zeros_(self.mlp[0].bias)
         nn.init.zeros_(self.mlp[-1].weight)
@@ -38,7 +38,7 @@ class TimeGates(nn.Module):
         start = sum(range(DEPTHS[0], depth))
         with torch.autocast(device_type=self.encodings.device.type, enabled=False):
             delta = self.mlp(self.encodings[start:start + depth])
-        return 1 + delta.reshape(depth, len(BRANCHES), 192)
+        return 1 + delta.reshape(depth, len(BRANCHES), -1)
 
 
 def anchor_weights(index, depth):
