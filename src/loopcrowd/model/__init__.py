@@ -140,7 +140,7 @@ class LoopCrowd(nn.Module):
         loop_embedding=False, gradient_checkpointing=False, freeze_backbone_bn=False, depth_screen=False,
         refinement=None, loop_norm=False, lcsr=False, dqs=False, lcpr=False, hqr=False, qp_lcu=False,
         continuous_time=False, independent_final_block=False, full_shb_train_only=False, density_mode=None,
-        unshared_density_seeds=UNSHARED_DENSITY_SEEDS,
+        unshared_density_seeds=UNSHARED_DENSITY_SEEDS, capacity=None,
     ):
         super().__init__()
         self.loops, self.shared = VARIANTS[variant]
@@ -205,17 +205,22 @@ class LoopCrowd(nn.Module):
             cnn.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
         self.p2 = nn.Sequential(cnn.conv1, cnn.bn1, cnn.relu, cnn.maxpool, cnn.layer1)
         self.p3 = cnn.layer2
-        self.project = nn.Conv2d(128, 192, 1)
+        if capacity is not None and not (capacity in ("B", "W") and variant == "shared_4"
+                and full_shb_train_only and continuous_time and loop_norm and slots == 2
+                and density_mode in ("dual", "density") and not independent_final_block):
+            raise ValueError("invalid LC-048A capacity")
+        width = 240 if capacity == "W" else 192
+        self.project = nn.Conv2d(128, width, 1)
         self.fuse = nn.Sequential(
-            nn.Conv2d(64 + 192, 192, 3, padding=1, bias=False),
-            nn.GroupNorm(24, 192), nn.ReLU(),
+            nn.Conv2d(64 + width, width, 3, padding=1, bias=False),
+            nn.GroupNorm(24, width), nn.ReLU(),
         )
-        self.point_logits = nn.Conv2d(192, slots, 1)
+        self.point_logits = nn.Conv2d(width, slots, 1)
         nn.init.constant_(self.point_logits.bias, -4.59511985)
-        self.point_offsets = nn.Conv2d(192, slots * 2, 1)
+        self.point_offsets = nn.Conv2d(width, slots * 2, 1)
         self.density = nn.Conv2d(192, 1, 1) if density else None
         self.embedding = nn.Parameter(torch.zeros(192)) if loop_embedding else None
-        self.blocks = nn.ModuleList(WindowBlock() for _ in range(1 if self.shared or density_unshared else self.loops))
+        self.blocks = nn.ModuleList(WindowBlock(width) for _ in range(1 if self.shared or density_unshared else self.loops))
         self.loop_norms = (nn.ModuleList(nn.ModuleList(deepcopy(norm) for norm in
                             (self.blocks[0].norm1, self.blocks[0].norm2)) for _ in range(self.loops - 1))
                            if loop_norm else None)
@@ -242,13 +247,13 @@ class LoopCrowd(nn.Module):
         self.coordinate_update = None
         self.hqr = hqr
         if lcpr or hqr:
-            if self.fuse[0].out_channels != 192 or self.point_offsets.out_channels != 4 or self.stride != 4:
-                raise ValueError("coordinate refinement requires a stride-4, 192-channel decoder with four coordinate channels")
+            if self.fuse[0].out_channels != width or self.point_offsets.out_channels != 4 or self.stride != 4:
+                raise ValueError("coordinate refinement requires a matching stride-4 decoder with four coordinate channels")
             with torch.random.fork_rng(devices=[]):
-                self.coordinate_update = nn.Conv2d(196, 4, 1)
+                self.coordinate_update = nn.Conv2d(width + 4, 4, 1)
             nn.init.zeros_(self.coordinate_update.weight)
             nn.init.zeros_(self.coordinate_update.bias)
-        self.time_gates = TimeGates() if continuous_time else None
+        self.time_gates = TimeGates(width) if continuous_time else None
         self.full_shb_train_only = full_shb_train_only
         self.final_block = deepcopy(self.blocks[0]) if independent_final_block else None
         if self.final_block is not None:
@@ -256,7 +261,7 @@ class LoopCrowd(nn.Module):
             del self.final_block.norm1, self.final_block.norm2
         if density_mode is not None:
             with torch.random.fork_rng(devices=[]):
-                self.density = nn.Conv2d(192, 1, 1)
+                self.density = nn.Conv2d(width, 1, 1)
             nn.init.zeros_(self.density.weight)
             nn.init.constant_(self.density.bias, -4.59511985)
             if density_only:
@@ -269,6 +274,16 @@ class LoopCrowd(nn.Module):
                 # Step-specific external LoopNorms replace these unused affinities.
                 del block.norm1, block.norm2
                 self.blocks.append(block)
+        if capacity == "B":
+            from torchvision.models.resnet import BasicBlock
+            with torch.random.fork_rng(devices=[]):
+                torch.random.default_generator.manual_seed(42048)
+                for _ in range(2):
+                    block = BasicBlock(128, 128)
+                    for conv in (block.conv1, block.conv2):
+                        nn.init.kaiming_normal_(conv.weight, mode="fan_out", nonlinearity="relu")
+                    nn.init.zeros_(block.bn2.weight)
+                    self.p3.append(block)
         if self.freeze_backbone_bn:
             self.train()
 
