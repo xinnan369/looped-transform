@@ -1,0 +1,16 @@
+{
+  "revision": "1c1c2d5b104667635265806ab9384ad64ded7725",
+  "charged": {
+    "A": 1802.8627800600004,
+    "B": 0.0
+  },
+  "updates": 7040,
+  "crops": 55920,
+  "model_images": 498,
+  "epochs": 160,
+  "NWPU_BJ_P_BW": "NOT_RUN",
+  "NWPU_BJ_P_B": "NOT_RUN",
+  "validation_sweeps_during_training": 0,
+  "hidden_test_images": 0,
+  "downloads": 0
+}
