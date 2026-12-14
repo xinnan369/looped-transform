@@ -1,0 +1,186 @@
+{
+  "trained": {
+    "checkpoint": {
+      "sha256": "f96c73e0af726d543a3d5ae425abe02cb0951a7789bb8f7515d3bdeef7da5c16",
+      "bytes": 51262276
+    },
+    "epoch": 80,
+    "ema_step": 4000,
+    "checkpoint_path": "/home/xinnan/loopcrowd-lc053a.1PFsOw/SHB-UJ-P43/training/UJ-P43/last.pt",
+    "config_sha256": "2808c282ed31d55c86ca31465e2b25e99c5b769846df3a31f0c243e3b6a5c9c0",
+    "model_state_sha256": "d990b56bb9ccfe0a7f4dac488fd336627223acb4fe8221a9baf5e21de576408b",
+    "training_commit": "44bb1b104d201ea406808b057ac116483c41d5a4",
+    "run_manifest": {
+      "sha256": "067c4c39ad6e4acf23c6aee43fca68bb584ced247bbd991108aa4509f4b454d8",
+      "bytes": 3932
+    },
+    "history": {
+      "sha256": "5f81c1b3fc9d4ac6d8671108476e903e4d12458c41381c5088b9a01f3c0f0090",
+      "bytes": 9342370
+    },
+    "parameters": 2971739,
+    "dense_final_only": 54948315136,
+    "dense_four_readout": 84046299136,
+    "dense_midpoint_final": 54967189504,
+    "peak_allocated_bytes": 6029100544,
+    "peak_reserved_bytes": 6710886400
+  },
+  "trained_ema_core_sha256": [
+    "759f8557e09191c1ca79b011012ea633f90dc10f173c5621238331cdf813830a",
+    "932052a362d866a7c9c31c3eecd98f33e8d9171941fae1fa09605b70f9f468ea",
+    "ec411ad284e2687d38a5dd1561c98c9a0b2b86637261d3e7d920a7aeaa1c39b5",
+    "d3a3786bae2cdb71f258e62150e8e7768d0c9bbd7ba9842d1d81868067c049af"
+  ],
+  "initial_core_sha256": [
+    "8ada86418e6fa7dadb8562741d3db761b383a0ebeb895f831674a667ca3ca8d5",
+    "25e22a958a8a2aba9d8a227013c4a0bed6b25e3ae076bfedbb2ff020fdf5ac60",
+    "3d6cdf9855b52afa4842a36c67443138c4dd18bea551d2b035e29d7568053dbe",
+    "bf936a7cbf9c7427a8dc8aaef101e33e7516658ffb365f82d68ac851ef527627"
+  ],
+  "deployment_state_sha256": "5511b4e11f7f33e8261f44d52180963aa065ecda3615f61f2a1c2b9dd0dfad88",
+  "config_sha256": "b78359435da8b69119295227b39507b73cd19b124921a946105b8109a0f407d8",
+  "removed": [
+    "coordinate_update.bias",
+    "coordinate_update.weight",
+    "point_logits.bias",
+    "point_logits.weight",
+    "point_offsets.bias",
+    "point_offsets.weight"
+  ],
+  "synthetic": [
+    {
+      "precision": "fp32",
+      "shape": [
+        1,
+        3,
+        64,
+        64
+      ],
+      "max_abs": 0.0,
+      "max_relative": 0.0,
+      "calls": [
+        "block",
+        "block",
+        "block",
+        "block",
+        "decode",
+        "density"
+      ]
+    },
+    {
+      "precision": "fp32",
+      "shape": [
+        2,
+        3,
+        96,
+        128
+      ],
+      "max_abs": 0.0,
+      "max_relative": 0.0,
+      "calls": [
+        "block",
+        "block",
+        "block",
+        "block",
+        "decode",
+        "density"
+      ]
+    },
+    {
+      "precision": "fp32",
+      "shape": [
+        3,
+        3,
+        80,
+        72
+      ],
+      "max_abs": 0.0,
+      "max_relative": 0.0,
+      "calls": [
+        "block",
+        "block",
+        "block",
+        "block",
+        "decode",
+        "density"
+      ]
+    },
+    {
+      "precision": "fp32",
+      "synthetic_tiles": 4,
+      "mass_by_game_level": [
+        0.21191427700478016,
+        0.21191427700478016,
+        0.21191427700478016,
+        0.21191427700478016
+      ]
+    },
+    {
+      "precision": "bf16",
+      "shape": [
+        1,
+        3,
+        64,
+        64
+      ],
+      "max_abs": 0.0,
+      "max_relative": 0.0,
+      "calls": [
+        "block",
+        "block",
+        "block",
+        "block",
+        "decode",
+        "density"
+      ]
+    },
+    {
+      "precision": "bf16",
+      "shape": [
+        2,
+        3,
+        96,
+        128
+      ],
+      "max_abs": 0.0,
+      "max_relative": 0.0,
+      "calls": [
+        "block",
+        "block",
+        "block",
+        "block",
+        "decode",
+        "density"
+      ]
+    },
+    {
+      "precision": "bf16",
+      "shape": [
+        3,
+        3,
+        80,
+        72
+      ],
+      "max_abs": 0.0,
+      "max_relative": 0.0,
+      "calls": [
+        "block",
+        "block",
+        "block",
+        "block",
+        "decode",
+        "density"
+      ]
+    },
+    {
+      "precision": "bf16",
+      "synthetic_tiles": 4,
+      "mass_by_game_level": [
+        0.21420712072585957,
+        0.21420712072585957,
+        0.21420712072585957,
+        0.21420712072585957
+      ]
+    }
+  ]
+}

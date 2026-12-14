@@ -65,9 +65,18 @@ def transfer_dataset(config):
 
 
 UJ_PROGRESSIVE = "lc046a_uj_progressive_dataset"
+UJ_REPLICA = "lc053a_ujp_dataset"
 
 
 def uj_dataset(config):
+    if UJ_REPLICA in config:
+        recipe = {k: v for k, v in config.items() if k != UJ_REPLICA}
+        digest = hashlib.sha256(json.dumps(recipe, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        expected = {43: "14908dff43be6f18ebba44fdccbdbfada64b9cf66e8b8ae8ca7eb1155d0900f1",
+                    44: "d435e25d9c6de693a08e35a7c35e46a56daae9fe9683d665f3e9df0f27f91e0a"}
+        if digest != expected.get(config.get("seed")) or config[UJ_REPLICA] not in ("shanghaitech_a", "shanghaitech_b"):
+            raise ValueError("LC-053A requires an exact ShanghaiTech UJ seed 43/44 recipe")
+        return config[UJ_REPLICA]
     if UJ_PROGRESSIVE not in config:
         return None
     dataset = config[UJ_PROGRESSIVE]
@@ -274,6 +283,8 @@ def read_config(path, variant=None):
                 LOG_TRANSFER, UJ_PROGRESSIVE, MATRIX, CAPACITY, CAPACITY_DATA, FUSION, L3, L3S}
     if BJ_REPLICA in overrides:
         optional.update((BJ_REPLICA, "density_seed_replication"))
+    if UJ_REPLICA in overrides:
+        optional.update((UJ_REPLICA, "density_seed_replication"))
     unknown = overrides.keys() - DEFAULT_CONFIG.keys() - optional
     if unknown:
         raise ValueError(f"unknown config keys: {sorted(unknown)}")
