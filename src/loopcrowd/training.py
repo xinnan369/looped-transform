@@ -18,7 +18,7 @@ from .diagnostics import LoopStatistics
 from .ema import ParameterEMA, preserve_training_context
 from .experiment import (
     DEFAULT_CONFIG, checkpoint, continuous_time_mode, density_regression_mode, file_sha, full_shb_mode, independent_final_mode, load_checkpoint, make_model,
-    MATRIX, matrix_arm, CAPACITY, CAPACITY_DATA, capacity_arm, FUSION,
+    MATRIX, matrix_arm, CAPACITY, CAPACITY_DATA, capacity_arm, FUSION, L3,
     ABLATION, LOG_TRANSFER, UJ_PROGRESSIVE, uj_dataset, ablation_arm, transfer_dataset, progressive_aux, provenance, seed_all,
     state_sha, weight_provenance, write_json,
 )
@@ -70,6 +70,8 @@ def empty_alpha(epoch):
 
 
 def progressive_recipe(config):
+    if L3 in config:
+        return capacity_arm(config) == "L3" and config[L3] != "deploy"
     if FUSION in config:
         return capacity_arm(config) == "BW" and config[FUSION] != "deploy"
     if capacity_arm(config):
@@ -599,7 +601,10 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                            or not (config.get("qpr") or config["variant"] == "shifted_unshared_4")):
         raise ValueError("paired capture requires the fresh LC-009G batch-8 recipe")
     config = DEFAULT_CONFIG | config
-    if FUSION in config:
+    if L3 in config:
+        if not train_only or config[L3] == "deploy" or config[L3] != train_only_dataset or capacity_arm(config) != "L3":
+            raise ValueError("LC-050A requires the registered ShanghaiTech training split")
+    elif FUSION in config:
         if not train_only or config[FUSION] != train_only_dataset or capacity_arm(config) != "BW":
             raise ValueError("LC-049A training role mismatch")
         if train_only_dataset == "nwpu_crowd":
