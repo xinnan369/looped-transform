@@ -1,0 +1,30 @@
+{
+  "UJ-P44": {
+    "checkpoint": {
+      "sha256": "2641eb3db6b9c68c0aadae6d77c841d77cebeb8fceade8a69ee362d3a952804a",
+      "bytes": 50443844
+    },
+    "epoch": 80,
+    "ema_step": 3040,
+    "checkpoint_path": "/home/xinnan/loopcrowd-lc053a.1PFsOw/SHA-UJ-P44/training/UJ-P44/last.pt",
+    "config_sha256": "40f824a0c374cf1254cbbe180c060a1a782f1dc91f17b2d9a742b4f0a7f95ec2",
+    "model_state_sha256": "892bc61630d4b32b0f59c494119db5543ea96322a69ceca9bbc7272f2b996cef",
+    "training_commit": "44bb1b104d201ea406808b057ac116483c41d5a4",
+    "run_manifest": {
+      "sha256": "665f026ac47da901c4a5ad0c86b8e10330aaefb503ef076ff7ea4035c575d548",
+      "bytes": 3932
+    },
+    "history": {
+      "sha256": "5516e86c6fe4c097bd80891417ccfea300dac3784093c609ba1fccdc49c8c63e",
+      "bytes": 7314321
+    },
+    "parameters": 2971739,
+    "dense_final_only": 54948315136,
+    "dense_four_readout": 84046299136,
+    "dense_midpoint_final": 54967189504,
+    "peak_allocated_bytes": 6032256512,
+    "peak_reserved_bytes": 6746537984,
+    "seconds": 606.890124384,
+    "free_bytes_before_arm": 24272437248
+  }
+}
