@@ -1,0 +1,66 @@
+{
+  "status": "COMPLETE",
+  "run": "/home/xinnan/loopcrowd-lc049a.ceixSC/SHB-BJ-P-BW",
+  "updates_archived": 4000,
+  "validation_sweeps": 0,
+  "official_forwards": 0,
+  "files": {
+    "BJ-P-BW/checkpoint_index.json.gz": {
+      "sha256": "7bb697d31967820cc05a4db76aac108c37f0d00cfbd739eb39b98bc2e7b38c39",
+      "bytes": 3697
+    },
+    "BJ-P-BW/history.json.gz": {
+      "sha256": "f8bbb5119165a634bd62d914da86ebb7f0d59542b72266c1504ce259c87ad17e",
+      "bytes": 2024262
+    },
+    "BJ-P-BW/local_checkpoints.json": {
+      "sha256": "3f68b94a7f9aeadb2d5a3ad9309575a46665381bb4f0d48739ba6b65dd043260",
+      "bytes": 127
+    },
+    "BJ-P-BW/run_manifest.json.gz": {
+      "sha256": "e88512b6ac98290dd5802be2eda66e91d283fc33bae008685b5da4ff0cbfe57b",
+      "bytes": 1775
+    },
+    "binding.json": {
+      "sha256": "8b941813984392d89733d6ef385687d768ca6f8410b0aedf93cde5ee3aebcd02",
+      "bytes": 414
+    },
+    "progress.json": {
+      "sha256": "b7656cf0659955542a463182e548558058e15fe9c3d117000549190f00414883",
+      "bytes": 108
+    },
+    "sealed.json": {
+      "sha256": "936417f6a9a507b941851faa64065f96f1d86e0a8188a22a95e26bad7cc64ef1",
+      "bytes": 1106
+    },
+    "train.ended_at": {
+      "sha256": "077051ae2972c586364f85dfaa2e6ba3c6667c6b620dedc75eb12fc2c0e3cff0",
+      "bytes": 33
+    },
+    "train.exit": {
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    "train.log.gz": {
+      "sha256": "79b483b5db87a667d86c3641a9605e09e5c2d45d84462d2f635ef7f08a76a941",
+      "bytes": 1840480
+    },
+    "train.started_at": {
+      "sha256": "ccfd369484216e6054cc2559316f94e9b9728e04906062f23150ab035c7c09f4",
+      "bytes": 33
+    },
+    "updates.csv": {
+      "sha256": "ce3db73edec0b05c32e3bca2ce55c2487a7477a03d118656cff08e0becafbc89",
+      "bytes": 473191
+    },
+    "density_updates.csv": {
+      "sha256": "a5782ce60384619d3f5369b9e46cc99b3f35f992f3553c1100e902874ac0506c",
+      "bytes": 811391
+    },
+    "epochs.csv": {
+      "sha256": "a44e4f1f7b24c27041cdb812693db5c1df803c3ee92b1939c7ff47c1f7166246",
+      "bytes": 53498
+    }
+  },
+  "density_updates_archived": 4000
+}

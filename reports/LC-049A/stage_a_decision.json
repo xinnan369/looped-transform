@@ -1,0 +1,192 @@
+{
+  "revision": "1c1c2d5b104667635265806ab9384ad64ded7725",
+  "freeze": {
+    "sha256": "fdfe3a8b66e5b569a186b785f25d3d3c00d8ef7f03ab915b30773262ab2bfde6",
+    "bytes": 705649
+  },
+  "complete": true,
+  "limits": {
+    "SHA": [
+      71.23845997877689,
+      115.8438216181973,
+      122.94272666308295
+    ],
+    "SHB": [
+      9.89254722041381,
+      18.127997140934124,
+      32.016913260916795
+    ]
+  },
+  "scope": [
+    7040,
+    55920,
+    498
+  ],
+  "caps_ok": true,
+  "scores": {
+    "SHB": {
+      "n": 316,
+      "mae": 9.977306191382876,
+      "rmse": 18.742893784777078,
+      "mse": 351.29606742743516,
+      "bias": -5.753007905517595,
+      "sse": 111009.55730706951,
+      "sse_per_cohort_image": 351.29606742743516,
+      "pred_total": 37390.04950185644,
+      "original_gt": 39208,
+      "cleaned_gt": 39121,
+      "nae_n": 316,
+      "nae": 0.07500082550030987,
+      "zero_n": 0,
+      "zero_mean_pred": null,
+      "zero_mae": null,
+      "zero_fp_mass": 0.0,
+      "game0": 9.88107184942139,
+      "game1": 13.960010276468214,
+      "game2": 19.885509834156725,
+      "game3": 31.202490952287295
+    },
+    "SHA": {
+      "n": 182,
+      "mae": 71.91202939796749,
+      "rmse": 114.1648279079421,
+      "mse": 13033.607931250033,
+      "bias": -12.529279893287091,
+      "sse": 2372116.643487506,
+      "sse_per_cohort_image": 13033.607931250033,
+      "pred_total": 76689.67105942174,
+      "original_gt": 78970,
+      "cleaned_gt": 78862,
+      "nae_n": 182,
+      "nae": 0.18716807729101698,
+      "zero_n": 0,
+      "zero_mean_pred": null,
+      "zero_mae": null,
+      "zero_fp_mass": 0.0,
+      "game0": 71.93400741994552,
+      "game1": 82.01009708226326,
+      "game2": 97.00651819224797,
+      "game3": 123.17305631686813
+    }
+  },
+  "checks": [
+    {
+      "dataset": "SHA",
+      "metric": "mae",
+      "limit": 71.23845997877689,
+      "value": 71.91202939796749,
+      "passed": false
+    },
+    {
+      "dataset": "SHA",
+      "metric": "rmse",
+      "limit": 115.8438216181973,
+      "value": 114.1648279079421,
+      "passed": true
+    },
+    {
+      "dataset": "SHA",
+      "metric": "game3",
+      "limit": 122.94272666308295,
+      "value": 123.17305631686813,
+      "passed": false
+    },
+    {
+      "dataset": "SHB",
+      "metric": "mae",
+      "limit": 9.89254722041381,
+      "value": 9.977306191382876,
+      "passed": false
+    },
+    {
+      "dataset": "SHB",
+      "metric": "rmse",
+      "limit": 18.127997140934124,
+      "value": 18.742893784777078,
+      "passed": false
+    },
+    {
+      "dataset": "SHB",
+      "metric": "game3",
+      "limit": 32.016913260916795,
+      "value": 31.202490952287295,
+      "passed": true
+    }
+  ],
+  "evidence": {
+    "SHB": {
+      "predictions": {
+        "sha256": "019f23a0a5c369101e976f70ad44654304f5d5046316f46dbab4b131cf60b5b8",
+        "bytes": 89175
+      },
+      "controls": "8357e6c9f60c0b27ea5fbf5e9d167498963334173cad07a7cbab735d9ed24b94",
+      "seal": {
+        "sha256": "4de9677f1eecf6af6b92057d3271544011755735f84c53bbf8f28104cad383c1",
+        "bytes": 3600
+      },
+      "history": {
+        "sha256": "641df6669e722be7d28fefad9a70c6bbdc0c1597781e1daf020014821b5f74b4",
+        "bytes": 7957131
+      },
+      "checkpoint": {
+        "sha256": "1ac7478d021bf796080258fb8057c842c1ae86b12b12bcb310d7a1df60260b9c",
+        "bytes": 46617076
+      }
+    },
+    "SHA": {
+      "predictions": {
+        "sha256": "7d797b4e5737789ca5011fecb55bf71bf9e625d916bc65c885ff9d3089424867",
+        "bytes": 51381
+      },
+      "controls": "5f02029e9c494e698ee9bf1e5c24971833d88b3cff322b0c2180f7afb612f77e",
+      "seal": {
+        "sha256": "a25d76a2ec49eed80b0397885597de200fe1c6cc1341776d6a0e4930f7c909d5",
+        "bytes": 3596
+      },
+      "history": {
+        "sha256": "2ed59897af7fe3f1a16741cf996a7e771cdb8eff03c43da47f17afca1e61dc94",
+        "bytes": 6257688
+      },
+      "checkpoint": {
+        "sha256": "94508d9d48c783bce2f9689d9e0f9634bfff98c3c473eb95150e464766d3a28a",
+        "bytes": 45909044
+      }
+    }
+  },
+  "capacity": [
+    {
+      "dataset": "SHB",
+      "arm": "BJ-P-BW",
+      "train": 2710779,
+      "deploy": 2708353,
+      "flops": 60624330752,
+      "delta_parameters": 1070848,
+      "delta_flops": 20260134912,
+      "width": 240,
+      "extra_blocks": 2
+    },
+    {
+      "dataset": "SHA",
+      "arm": "BJ-P-BW",
+      "train": 2710779,
+      "deploy": 2708353,
+      "flops": 60624330752,
+      "delta_parameters": 1070848,
+      "delta_flops": 20260134912,
+      "width": 240,
+      "extra_blocks": 2
+    },
+    {
+      "dataset": "NWPU",
+      "arm": "BJ-P-BW",
+      "train": 2710779,
+      "deploy": 2708353,
+      "flops": 60624330752,
+      "delta_parameters": 1070848,
+      "delta_flops": 20260134912,
+      "width": 240,
+      "extra_blocks": 2
+    }
+  ],
+  "decision": "STOP"
+}

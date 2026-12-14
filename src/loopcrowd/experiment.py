@@ -118,7 +118,19 @@ CAPACITY = "lc048a_capacity"
 CAPACITY_DATA = "lc048a_training_dataset"
 
 
+FUSION = "lc049a_bw_role"
+
+
 def capacity_arm(config):
+    if FUSION in config:
+        role = config[FUSION]
+        recipe = {k: v for k, v in config.items() if k != FUSION}
+        digest = hashlib.sha256(json.dumps(recipe, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        expected = ("094c6a37bc7a3121100b8e200c3bc3c3947fe09e7870bc5271851f07dbca823e" if role == "deploy"
+                    else "39c1dd73ef56dad307adc26f97f00e15d04fe1e22d8df936d84df11be1186cc2")
+        if digest != expected or role not in ("deploy", "shanghaitech_a", "shanghaitech_b", "nwpu_crowd"):
+            raise ValueError("LC-049A requires a registered BW role and seed-42 recipe")
+        return "BW"
     if CAPACITY not in config and CAPACITY_DATA not in config:
         return None
     recipe = {k: v for k, v in config.items() if k not in (CAPACITY, CAPACITY_DATA)}
@@ -226,7 +238,7 @@ def read_config(path, variant=None):
                 "lcsr", "qacs", "dqs", "lcpr", "hqr", "prs", "qp_lcu", "qpr", "photometric", "continuous_time",
                 "independent_final_block", "full_shb_train_only", "qpc", "density_regression",
                 "density_recovery", "density_initial_bias", "density_background", "density_mdc", PROGRESSIVE_AUX, ABLATION,
-                LOG_TRANSFER, UJ_PROGRESSIVE, MATRIX, CAPACITY, CAPACITY_DATA}
+                LOG_TRANSFER, UJ_PROGRESSIVE, MATRIX, CAPACITY, CAPACITY_DATA, FUSION}
     unknown = overrides.keys() - DEFAULT_CONFIG.keys() - optional
     if unknown:
         raise ValueError(f"unknown config keys: {sorted(unknown)}")
@@ -384,7 +396,7 @@ def make_model(config, initialize):
         raise ValueError("density seed replication requires a registered dual recipe and seed 42, 43 or 44")
     extra = {}
     if capacity_arm(config):
-        extra["capacity"] = config[CAPACITY]
+        extra["capacity"] = capacity_arm(config)
     if replication and config["variant"] == "unshared_4":
         extra["unshared_density_seeds"] = tuple(1000 * config["seed"] + i for i in (2, 3, 4))
     model = LoopCrowd(

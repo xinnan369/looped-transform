@@ -18,7 +18,7 @@ from .diagnostics import LoopStatistics
 from .ema import ParameterEMA, preserve_training_context
 from .experiment import (
     DEFAULT_CONFIG, checkpoint, continuous_time_mode, density_regression_mode, file_sha, full_shb_mode, independent_final_mode, load_checkpoint, make_model,
-    MATRIX, matrix_arm, CAPACITY, CAPACITY_DATA, capacity_arm,
+    MATRIX, matrix_arm, CAPACITY, CAPACITY_DATA, capacity_arm, FUSION,
     ABLATION, LOG_TRANSFER, UJ_PROGRESSIVE, uj_dataset, ablation_arm, transfer_dataset, progressive_aux, provenance, seed_all,
     state_sha, weight_provenance, write_json,
 )
@@ -70,6 +70,8 @@ def empty_alpha(epoch):
 
 
 def progressive_recipe(config):
+    if FUSION in config:
+        return capacity_arm(config) == "BW" and config[FUSION] != "deploy"
     if capacity_arm(config):
         return CAPACITY_DATA in config
     return progressive_aux(config) or uj_dataset(config) or matrix_arm(config) in ("BJ-P", "UJ-P")
@@ -597,7 +599,13 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                            or not (config.get("qpr") or config["variant"] == "shifted_unshared_4")):
         raise ValueError("paired capture requires the fresh LC-009G batch-8 recipe")
     config = DEFAULT_CONFIG | config
-    if capacity_arm(config) and (not train_only or CAPACITY_DATA not in config or config[CAPACITY_DATA] != train_only_dataset):
+    if FUSION in config:
+        if not train_only or config[FUSION] != train_only_dataset or capacity_arm(config) != "BW":
+            raise ValueError("LC-049A training role mismatch")
+        if train_only_dataset == "nwpu_crowd":
+            from scripts.gate_lc049a import require_pass
+            require_pass(output, config)
+    elif capacity_arm(config) and (not train_only or CAPACITY_DATA not in config or config[CAPACITY_DATA] != train_only_dataset):
         raise ValueError("LC-048A dataset or training role mismatch")
     if MATRIX in config and (not train_only or config[MATRIX] != train_only_dataset):
         raise ValueError("LC-047A dataset mismatch")
