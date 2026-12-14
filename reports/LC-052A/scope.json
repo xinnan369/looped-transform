@@ -1,0 +1,12 @@
+{
+  "revision": "39886677f1389aa611072bf5f525a6e5b81db822",
+  "charged": {
+    "combined": 2967.4634226850008
+  },
+  "updates": 14080,
+  "crops": 111840,
+  "model_images": 996,
+  "validation_sweeps_during_training": 0,
+  "hidden_test_images": 0,
+  "downloads": 0
+}
