@@ -18,7 +18,7 @@ from .diagnostics import LoopStatistics
 from .ema import ParameterEMA, preserve_training_context
 from .experiment import (
     DEFAULT_CONFIG, checkpoint, continuous_time_mode, density_regression_mode, file_sha, full_shb_mode, independent_final_mode, load_checkpoint, make_model,
-    MATRIX, matrix_arm, CAPACITY, CAPACITY_DATA, capacity_arm, FUSION, L3, L3S,
+    MATRIX, matrix_arm, CAPACITY, CAPACITY_DATA, capacity_arm, FUSION, L3, L3S, BJ_REPLICA, bjp_dataset,
     ABLATION, LOG_TRANSFER, UJ_PROGRESSIVE, uj_dataset, ablation_arm, transfer_dataset, progressive_aux, provenance, seed_all,
     state_sha, weight_provenance, write_json,
 )
@@ -70,6 +70,8 @@ def empty_alpha(epoch):
 
 
 def progressive_recipe(config):
+    if BJ_REPLICA in config:
+        return bjp_dataset(config) is not None
     if L3S in config:
         return capacity_arm(config) == "L3S" and config[L3S] != "deploy"
     if L3 in config:
@@ -603,6 +605,8 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                            or not (config.get("qpr") or config["variant"] == "shifted_unshared_4")):
         raise ValueError("paired capture requires the fresh LC-009G batch-8 recipe")
     config = DEFAULT_CONFIG | config
+    if BJ_REPLICA in config and (not train_only or bjp_dataset(config) != train_only_dataset):
+        raise ValueError("LC-052A requires a matching train-only dataset")
     if L3S in config:
         if not train_only or config[L3S] == "deploy" or config[L3S] != train_only_dataset or capacity_arm(config) != "L3S":
             raise ValueError("LC-051A requires the registered ShanghaiTech training split")
@@ -886,13 +890,14 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                 ):
                     write_json(output / "mismatched_epoch.json", {"epoch": epoch, "training": details})
                     raise ValueError(f"observed crop exposure differs at epoch {epoch}")
-            if (uj_dataset(config) or matrix_arm(config) in ("BJ-P", "UJ-P")) and epoch <= 40:
+            if (BJ_REPLICA in config or uj_dataset(config) or matrix_arm(config) in ("BJ-P", "UJ-P")) and epoch <= 40:
                 mass = np.asarray(details["density_updates"])[:, DENSITY_FIELDS.index("density_final_predicted_mass")]
                 current = [float(details["loss"]), float(mass.mean())]
                 reference = expected["uj_prefix"][epoch-1]
                 if not np.allclose(current, reference, rtol=.01, atol=1e-6):
                     write_json(output / "mismatched_epoch.json", {"epoch": epoch, "training": details})
-                    raise ValueError(f"{matrix_arm(config) or 'UJ-P'} E{epoch} prefix loss/mass mismatch {current} vs {reference}")
+                    arm = "BJ-P" if BJ_REPLICA in config else matrix_arm(config) or "UJ-P"
+                    raise ValueError(f"{arm} E{epoch} prefix loss/mass mismatch {current} vs {reference}")
             if scheduled:
                 alpha = empty_alpha(epoch)
                 details["empty_alpha"] = alpha
