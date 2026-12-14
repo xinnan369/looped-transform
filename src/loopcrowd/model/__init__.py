@@ -205,7 +205,7 @@ class LoopCrowd(nn.Module):
             cnn.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
         self.p2 = nn.Sequential(cnn.conv1, cnn.bn1, cnn.relu, cnn.maxpool, cnn.layer1)
         self.p3 = cnn.layer2
-        if capacity is not None and not (capacity in ("B", "W", "BW") and variant == "shared_4"
+        if capacity is not None and not (capacity in ("B", "W", "BW", "L3") and variant == "shared_4"
                 and full_shb_train_only and continuous_time and loop_norm and slots == 2
                 and density_mode in ("dual", "density") and not independent_final_block):
             raise ValueError("invalid LC-048A capacity")
@@ -274,6 +274,11 @@ class LoopCrowd(nn.Module):
                 # Step-specific external LoopNorms replace these unused affinities.
                 del block.norm1, block.norm2
                 self.blocks.append(block)
+        if capacity == "L3":
+            self.layer3 = cnn.layer3
+            with torch.random.fork_rng(devices=[]):
+                torch.random.default_generator.manual_seed(42)
+                self.project = nn.Conv2d(256, width, 1)
         if capacity in ("B", "BW"):
             from torchvision.models.resnet import BasicBlock
             with torch.random.fork_rng(devices=[]):
@@ -401,7 +406,10 @@ class LoopCrowd(nn.Module):
         readouts = {}
         coordinate_state = None
         p2 = self.p2(images)
-        tokens = self.project(self.p3(p2)).permute(0, 2, 3, 1)
+        features = self.p3(p2)
+        if hasattr(self, "layer3"):
+            features = self.layer3(features)
+        tokens = self.project(features).permute(0, 2, 3, 1)
         gains = self.loop_gains()
         timed_scales = self.time_gates(calls) if timed else None
         anchors = self.loop_norm_layers() if timed else None
