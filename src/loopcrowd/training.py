@@ -19,7 +19,7 @@ from .ema import ParameterEMA, preserve_training_context
 from .experiment import (
     DEFAULT_CONFIG, checkpoint, continuous_time_mode, density_regression_mode, file_sha, full_shb_mode, independent_final_mode, load_checkpoint, make_model,
     MATRIX, matrix_arm, CAPACITY, CAPACITY_DATA, capacity_arm, FUSION, L3, L3S, BJ_REPLICA, bjp_dataset,
-    ABLATION, LOG_TRANSFER, UJ_PROGRESSIVE, uj_dataset, ablation_arm, transfer_dataset, progressive_aux, provenance, seed_all,
+    ABLATION, LOG_TRANSFER, UJ_PROGRESSIVE, UJ_REPLICA, uj_dataset, ablation_arm, transfer_dataset, progressive_aux, provenance, seed_all,
     state_sha, weight_provenance, write_json,
 )
 from .hqr import HQR_LOSS_FIELDS, RANK_WEIGHT, rank_loss
@@ -623,6 +623,8 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         raise ValueError("LC-048A dataset or training role mismatch")
     if MATRIX in config and (not train_only or config[MATRIX] != train_only_dataset):
         raise ValueError("LC-047A dataset mismatch")
+    if UJ_REPLICA in config and (not train_only or uj_dataset(config) != train_only_dataset):
+        raise ValueError("LC-053A requires a matching train-only dataset")
     if UJ_PROGRESSIVE in config and (not train_only or uj_dataset(config) != train_only_dataset):
         raise ValueError("UJ-P requires its bound train-only dataset")
     if LOG_TRANSFER in config and (not train_only or transfer_dataset(config) != train_only_dataset):
