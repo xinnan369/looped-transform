@@ -1,0 +1,473 @@
+{
+  "config": {
+    "variant": "shared_4",
+    "seed": 42,
+    "slots": 2,
+    "pretrained": true,
+    "density_weight": 0,
+    "loop_embedding": false,
+    "gradient_checkpointing": false,
+    "tile_size": 512,
+    "tile_overlap": 128,
+    "crop_mode": "random",
+    "batch_size": 8,
+    "workers": 4,
+    "precision": "bf16",
+    "epochs": 80,
+    "patience": 0,
+    "lr": 0.0002,
+    "weight_decay": 0.01,
+    "count_threshold": 0.31,
+    "localization_min_score": 0.05,
+    "stage": "pilot",
+    "label_policy": "shanghaitech_lc001_drop_only_logged_out_of_bounds",
+    "lr_schedule": "warmup_cosine",
+    "min_lr": 2e-05,
+    "warmup_fraction": 0.05,
+    "fixed_training_horizon": true,
+    "backbone_bn": "train",
+    "early_loss_weight": 0.25,
+    "audit_training": true,
+    "depth_screen": true,
+    "ema_decay": 0.99,
+    "train_crop_size": 768,
+    "loop_norm": true,
+    "hqr": true,
+    "qp_lcu": true,
+    "continuous_time": true,
+    "full_shb_train_only": true,
+    "qpc": true,
+    "density_regression": "dual",
+    "lc050a_layer3_role": "shanghaitech_a"
+  },
+  "config_sha256": "175fe5c2558c92b4c56ffa7d0a0bff4e28b4109ea1901677fb740cbb17e269bd",
+  "initial_sha256": "9dfe70a0936f43cfbe73682a2dccecef7299b75115d0deccbc5ec7837e0194da",
+  "backbone_sha256": "1b74296394bb52c73511c2eee323d49929544a6ce88c2d4ea3e3333975581202",
+  "rng_sha256": "38d6204e3f98a94c382f1aeb1727b684b990d3f820cf9a8f4962b653a1d0151c",
+  "legacy_zero_counters": [
+    "layer3.0.bn1.num_batches_tracked",
+    "layer3.0.bn2.num_batches_tracked",
+    "layer3.0.downsample.1.num_batches_tracked",
+    "layer3.1.bn1.num_batches_tracked",
+    "layer3.1.bn2.num_batches_tracked"
+  ],
+  "matched": [
+    "blocks.0.attn.in_proj_bias",
+    "blocks.0.attn.in_proj_weight",
+    "blocks.0.attn.out_proj.bias",
+    "blocks.0.attn.out_proj.weight",
+    "blocks.0.ffn.0.bias",
+    "blocks.0.ffn.0.weight",
+    "blocks.0.ffn.2.bias",
+    "blocks.0.ffn.2.weight",
+    "blocks.0.norm1.bias",
+    "blocks.0.norm1.weight",
+    "blocks.0.norm2.bias",
+    "blocks.0.norm2.weight",
+    "coordinate_update.bias",
+    "coordinate_update.weight",
+    "density.bias",
+    "density.weight",
+    "fuse.0.weight",
+    "fuse.1.bias",
+    "fuse.1.weight",
+    "loop_norms.0.0.bias",
+    "loop_norms.0.0.weight",
+    "loop_norms.0.1.bias",
+    "loop_norms.0.1.weight",
+    "loop_norms.1.0.bias",
+    "loop_norms.1.0.weight",
+    "loop_norms.1.1.bias",
+    "loop_norms.1.1.weight",
+    "loop_norms.2.0.bias",
+    "loop_norms.2.0.weight",
+    "loop_norms.2.1.bias",
+    "loop_norms.2.1.weight",
+    "p2.0.weight",
+    "p2.1.bias",
+    "p2.1.num_batches_tracked",
+    "p2.1.running_mean",
+    "p2.1.running_var",
+    "p2.1.weight",
+    "p2.4.0.bn1.bias",
+    "p2.4.0.bn1.num_batches_tracked",
+    "p2.4.0.bn1.running_mean",
+    "p2.4.0.bn1.running_var",
+    "p2.4.0.bn1.weight",
+    "p2.4.0.bn2.bias",
+    "p2.4.0.bn2.num_batches_tracked",
+    "p2.4.0.bn2.running_mean",
+    "p2.4.0.bn2.running_var",
+    "p2.4.0.bn2.weight",
+    "p2.4.0.conv1.weight",
+    "p2.4.0.conv2.weight",
+    "p2.4.1.bn1.bias",
+    "p2.4.1.bn1.num_batches_tracked",
+    "p2.4.1.bn1.running_mean",
+    "p2.4.1.bn1.running_var",
+    "p2.4.1.bn1.weight",
+    "p2.4.1.bn2.bias",
+    "p2.4.1.bn2.num_batches_tracked",
+    "p2.4.1.bn2.running_mean",
+    "p2.4.1.bn2.running_var",
+    "p2.4.1.bn2.weight",
+    "p2.4.1.conv1.weight",
+    "p2.4.1.conv2.weight",
+    "p3.0.bn1.bias",
+    "p3.0.bn1.num_batches_tracked",
+    "p3.0.bn1.running_mean",
+    "p3.0.bn1.running_var",
+    "p3.0.bn1.weight",
+    "p3.0.bn2.bias",
+    "p3.0.bn2.num_batches_tracked",
+    "p3.0.bn2.running_mean",
+    "p3.0.bn2.running_var",
+    "p3.0.bn2.weight",
+    "p3.0.conv1.weight",
+    "p3.0.conv2.weight",
+    "p3.0.downsample.0.weight",
+    "p3.0.downsample.1.bias",
+    "p3.0.downsample.1.num_batches_tracked",
+    "p3.0.downsample.1.running_mean",
+    "p3.0.downsample.1.running_var",
+    "p3.0.downsample.1.weight",
+    "p3.1.bn1.bias",
+    "p3.1.bn1.num_batches_tracked",
+    "p3.1.bn1.running_mean",
+    "p3.1.bn1.running_var",
+    "p3.1.bn1.weight",
+    "p3.1.bn2.bias",
+    "p3.1.bn2.num_batches_tracked",
+    "p3.1.bn2.running_mean",
+    "p3.1.bn2.running_var",
+    "p3.1.bn2.weight",
+    "p3.1.conv1.weight",
+    "p3.1.conv2.weight",
+    "point_logits.bias",
+    "point_logits.weight",
+    "point_offsets.bias",
+    "point_offsets.weight",
+    "time_gates.encodings",
+    "time_gates.mlp.0.bias",
+    "time_gates.mlp.0.weight",
+    "time_gates.mlp.2.bias",
+    "time_gates.mlp.2.weight"
+  ],
+  "changed": [
+    "project.bias"
+  ],
+  "reshaped": [
+    "project.weight"
+  ],
+  "grids": {
+    "(512, 512)": {
+      "p2": [
+        128,
+        128
+      ],
+      "p3": [
+        64,
+        64
+      ],
+      "layer3": [
+        32,
+        32
+      ],
+      "project": [
+        32,
+        32
+      ]
+    },
+    "(768, 768)": {
+      "p2": [
+        192,
+        192
+      ],
+      "p3": [
+        96,
+        96
+      ],
+      "layer3": [
+        48,
+        48
+      ],
+      "project": [
+        48,
+        48
+      ]
+    },
+    "(79, 101)": {
+      "p2": [
+        20,
+        26
+      ],
+      "p3": [
+        10,
+        13
+      ],
+      "layer3": [
+        5,
+        7
+      ],
+      "project": [
+        5,
+        7
+      ]
+    },
+    "(80, 112)": {
+      "p2": [
+        20,
+        28
+      ],
+      "p3": [
+        10,
+        14
+      ],
+      "layer3": [
+        5,
+        7
+      ],
+      "project": [
+        5,
+        7
+      ]
+    }
+  },
+  "layer3_sha256": "7fa7d1d45eab8e6c22ce19eadd2113b9a2bf57934e67471bedfe48eedaca8607",
+  "layer3_keys": [
+    "layer3.0.bn1.bias",
+    "layer3.0.bn1.num_batches_tracked",
+    "layer3.0.bn1.running_mean",
+    "layer3.0.bn1.running_var",
+    "layer3.0.bn1.weight",
+    "layer3.0.bn2.bias",
+    "layer3.0.bn2.num_batches_tracked",
+    "layer3.0.bn2.running_mean",
+    "layer3.0.bn2.running_var",
+    "layer3.0.bn2.weight",
+    "layer3.0.conv1.weight",
+    "layer3.0.conv2.weight",
+    "layer3.0.downsample.0.weight",
+    "layer3.0.downsample.1.bias",
+    "layer3.0.downsample.1.num_batches_tracked",
+    "layer3.0.downsample.1.running_mean",
+    "layer3.0.downsample.1.running_var",
+    "layer3.0.downsample.1.weight",
+    "layer3.1.bn1.bias",
+    "layer3.1.bn1.num_batches_tracked",
+    "layer3.1.bn1.running_mean",
+    "layer3.1.bn1.running_var",
+    "layer3.1.bn1.weight",
+    "layer3.1.bn2.bias",
+    "layer3.1.bn2.num_batches_tracked",
+    "layer3.1.bn2.running_mean",
+    "layer3.1.bn2.running_var",
+    "layer3.1.bn2.weight",
+    "layer3.1.conv1.weight",
+    "layer3.1.conv2.weight"
+  ],
+  "parameters": 3763739,
+  "trainable_parameters": 3763739,
+  "optimizer_tensors": 86,
+  "deployment_config": {
+    "variant": "shared_4",
+    "seed": 42,
+    "slots": 2,
+    "pretrained": true,
+    "density_weight": 0,
+    "loop_embedding": false,
+    "gradient_checkpointing": false,
+    "tile_size": 512,
+    "tile_overlap": 128,
+    "crop_mode": "random",
+    "batch_size": 8,
+    "workers": 4,
+    "precision": "bf16",
+    "epochs": 80,
+    "patience": 0,
+    "lr": 0.0002,
+    "weight_decay": 0.01,
+    "count_threshold": 0.31,
+    "localization_min_score": 0.05,
+    "stage": "pilot",
+    "label_policy": "shanghaitech_lc001_drop_only_logged_out_of_bounds",
+    "lr_schedule": "warmup_cosine",
+    "min_lr": 2e-05,
+    "warmup_fraction": 0.05,
+    "fixed_training_horizon": true,
+    "backbone_bn": "train",
+    "early_loss_weight": 0.25,
+    "audit_training": true,
+    "depth_screen": true,
+    "ema_decay": 0.99,
+    "train_crop_size": 768,
+    "loop_norm": true,
+    "continuous_time": true,
+    "full_shb_train_only": true,
+    "density_regression": "density",
+    "lc050a_layer3_role": "deploy"
+  },
+  "deployment_config_sha256": "16913e6ac0c954bbf3a48d05a3dbb61837cbcaa08a4b4ebde3e2b4fcd05c0b04",
+  "deployment_initial_sha256": "555cd8b0b9c006f9a47e1953b610fbf4599498560810c4180a9393c99e0aaaa2",
+  "deployment_parameters": 3761793,
+  "deployment_flops": 33082884096,
+  "removed": [
+    "coordinate_update.bias",
+    "coordinate_update.weight",
+    "point_logits.bias",
+    "point_logits.weight",
+    "point_offsets.bias",
+    "point_offsets.weight"
+  ],
+  "synthetic": [
+    {
+      "precision": "fp32",
+      "shape": [
+        1,
+        3,
+        64,
+        64
+      ],
+      "max_abs": 0.0,
+      "max_relative": 0.0,
+      "calls": [
+        "block",
+        "block",
+        "block",
+        "block",
+        "decode",
+        "density"
+      ]
+    },
+    {
+      "precision": "fp32",
+      "shape": [
+        2,
+        3,
+        96,
+        128
+      ],
+      "max_abs": 0.0,
+      "max_relative": 0.0,
+      "calls": [
+        "block",
+        "block",
+        "block",
+        "block",
+        "decode",
+        "density"
+      ]
+    },
+    {
+      "precision": "fp32",
+      "shape": [
+        3,
+        3,
+        80,
+        72
+      ],
+      "max_abs": 0.0,
+      "max_relative": 0.0,
+      "calls": [
+        "block",
+        "block",
+        "block",
+        "block",
+        "decode",
+        "density"
+      ]
+    },
+    {
+      "precision": "fp32",
+      "synthetic_tiles": 4,
+      "mass_by_game_level": [
+        5.596780285122804,
+        5.596780285122804,
+        5.596780285122804,
+        5.596780285122804
+      ]
+    },
+    {
+      "precision": "bf16",
+      "shape": [
+        1,
+        3,
+        64,
+        64
+      ],
+      "max_abs": 0.0,
+      "max_relative": 0.0,
+      "calls": [
+        "block",
+        "block",
+        "block",
+        "block",
+        "decode",
+        "density"
+      ]
+    },
+    {
+      "precision": "bf16",
+      "shape": [
+        2,
+        3,
+        96,
+        128
+      ],
+      "max_abs": 0.0,
+      "max_relative": 0.0,
+      "calls": [
+        "block",
+        "block",
+        "block",
+        "block",
+        "decode",
+        "density"
+      ]
+    },
+    {
+      "precision": "bf16",
+      "shape": [
+        3,
+        3,
+        80,
+        72
+      ],
+      "max_abs": 0.0,
+      "max_relative": 0.0,
+      "calls": [
+        "block",
+        "block",
+        "block",
+        "block",
+        "decode",
+        "density"
+      ]
+    },
+    {
+      "precision": "bf16",
+      "synthetic_tiles": 4,
+      "mass_by_game_level": [
+        5.604414003901184,
+        5.604414003901184,
+        5.604414003901184,
+        5.604414003901184
+      ]
+    }
+  ],
+  "final_only": {
+    "dense_flops": 47667003392,
+    "gate_adds": 2304,
+    "gate_multiplies": 2359296
+  },
+  "all_four_readouts": {
+    "dense_flops": 76764987392,
+    "gate_adds": 2304,
+    "gate_multiplies": 2359296
+  },
+  "training_midpoint_final": {
+    "dense_flops": 47685877760,
+    "gate_adds": 2304,
+    "gate_multiplies": 2359296
+  }
+}
