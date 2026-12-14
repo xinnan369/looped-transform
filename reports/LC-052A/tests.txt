@@ -1,0 +1,37 @@
+Legacy model/loss/target/gradient fingerprints are byte identical.
+........................................................................ [ 11%]
+........................................................................ [ 23%]
+........................................................................ [ 35%]
+........................................................................ [ 46%]
+........................................................................ [ 58%]
+........................................................................ [ 70%]
+........................................................................ [ 81%]
+........................................................................ [ 93%]
+........................................                                 [100%]
+=============================== warnings summary ===============================
+tests/test_lc033a.py::test_bf16_same_forward_telemetry_and_no_gradient_through_padding
+  /mnt/c/Users/xinnan/Documents/ChatGPT/looped transform/artifacts/lc038a-worktree/tests/test_lc033a.py:35: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at ../torch/csrc/utils/tensor_new.cpp:275.)
+    target = {"valid": valid, "gaussian_density": torch.tensor(masses), "heads": torch.tensor([0, 58])}
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+616 passed, 1 warning in 257.19s (0:04:17)
+CPU only. Historical data used for archive rehearsal.
+== plan ==
+037 32 archive files verified
+038 82 archive files verified
+040 55 archive files verified
+046 58 archive files verified
+047 138 archive files verified
+051 70 archive files verified
+SHB BJ43 initial state, RNG, 80 exposures, 40 prefix references and optimizer PASS
+SHB BJ44 initial state, RNG, 80 exposures, 40 prefix references and optimizer PASS
+SHB {'mae': 13.201568689715932, 'rmse': 25.076499356352045, 'game3': 37.35822824946105} controls verified
+SHA BJ43 initial state, RNG, 80 exposures, 40 prefix references and optimizer PASS
+SHA BJ44 initial state, RNG, 80 exposures, 40 prefix references and optimizer PASS
+SHA {'mae': 73.91751427043903, 'rmse': 120.24064201047128, 'game3': 126.35974607472174} controls verified
+Plan digest 549b4724e57c9c1ae5546756161fd61d81f51658b0dfa0d66d029dcf3a05c409
+== audit ==
+SHB eight archived states and seals PASS, local checkpoint bytes verified 8 of 8
+SHA eight archived states and seals PASS, local checkpoint bytes verified 8 of 8
+== dry ==
+Temporary historical-only four-arm archive and seed SD null PASS

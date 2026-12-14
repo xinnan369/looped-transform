@@ -239,6 +239,19 @@ def independent_final_mode(config):
 
 
 PROGRESSIVE_AUX = "lc040a_progressive_aux_v1"
+BJ_REPLICA = "lc052a_bjp_dataset"
+
+
+def bjp_dataset(config):
+    if BJ_REPLICA not in config:
+        return None
+    recipe = {k: v for k, v in config.items() if k != BJ_REPLICA}
+    digest = hashlib.sha256(json.dumps(recipe, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    expected = {43: "e4ee975640b11e9da9734a93d90a1e0c5157c9a4d57e7360a7f5750b32cae9a9",
+                44: "6964c41a4110a71dc4df8557a4a28415bdba6fc8eb55787d696ae1a6f051c897"}
+    if digest != expected.get(config.get("seed")) or config[BJ_REPLICA] not in ("shanghaitech_a", "shanghaitech_b"):
+        raise ValueError("LC-052A requires a matched BJ seed 43/44 and ShanghaiTech split")
+    return config[BJ_REPLICA]
 
 
 def progressive_aux(config):
@@ -259,6 +272,8 @@ def read_config(path, variant=None):
                 "independent_final_block", "full_shb_train_only", "qpc", "density_regression",
                 "density_recovery", "density_initial_bias", "density_background", "density_mdc", PROGRESSIVE_AUX, ABLATION,
                 LOG_TRANSFER, UJ_PROGRESSIVE, MATRIX, CAPACITY, CAPACITY_DATA, FUSION, L3, L3S}
+    if BJ_REPLICA in overrides:
+        optional.update((BJ_REPLICA, "density_seed_replication"))
     unknown = overrides.keys() - DEFAULT_CONFIG.keys() - optional
     if unknown:
         raise ValueError(f"unknown config keys: {sorted(unknown)}")
@@ -388,6 +403,7 @@ def read_config(path, variant=None):
     if not config.get("qpc", False):
         config.pop("qpc", None)
     progressive_aux(config)
+    bjp_dataset(config)
     capacity_arm(config)
     matrix_arm(config)
     ablation_arm(config)
@@ -397,6 +413,7 @@ def read_config(path, variant=None):
 
 
 def make_model(config, initialize):
+    bjp_dataset(config)
     if config.get("qpr") and (not (config.get("qp_lcu") and config.get("hqr"))
                               or config["variant"] != "shifted_shared_4"):
         raise ValueError("QPR requires QP-LCU with HQR and without PRS")
