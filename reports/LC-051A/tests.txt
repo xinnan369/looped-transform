@@ -1,0 +1,50 @@
+Initial suite had 609 passes and two test_depth_parity failures. The probe requested four-stage native geometry on two readouts. Corrected the test to compare staged HQR residuals and ordinary coordinates. Full rerun follows.
+Legacy model/loss/target/gradient fingerprints are byte identical.
+........................................................................ [ 11%]
+........................................................................ [ 23%]
+........................................................................ [ 35%]
+........................................................................ [ 47%]
+........................................................................ [ 58%]
+........................................................................ [ 70%]
+........................................................................ [ 82%]
+........................................................................ [ 94%]
+...................................                                      [100%]
+=============================== warnings summary ===============================
+tests/test_lc033a.py::test_bf16_same_forward_telemetry_and_no_gradient_through_padding
+  /mnt/c/Users/xinnan/Documents/ChatGPT/looped transform/artifacts/lc038a-worktree/tests/test_lc033a.py:35: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at ../torch/csrc/utils/tensor_new.cpp:275.)
+    target = {"valid": valid, "gaussian_density": torch.tensor(masses), "heads": torch.tensor([0, 58])}
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+611 passed, 1 warning in 253.37s (0:04:13)
+CPU only. Historical data used for archive rehearsal.
+== plan ==
+040 55 archive files verified
+046 58 archive files verified
+047 138 archive files verified
+048 117 archive files verified
+049 76 archive files verified
+050 70 archive files verified
+L3 tensors and RNG matched 132
+Layer3 strict load: 25 stored tensors + 5 legacy zero counters 7fa7d1d45eab8e6c22ce19eadd2113b9a2bf57934e67471bedfe48eedaca8607
+SHB BJ-P-L3S train 3788315 deploy 3786369 FLOPs 33284210688 Layer3 30
+BJ-P 40364195840
+BJ-P-B 45196034048
+BJ-P-W 55792492544
+BJ-P-BW 60624330752
+BJ-P-L3 33082884096
+BJ-P-L3S 33284210688
+SHB 400 316 80 epochs, controls and assets verified
+L3 tensors and RNG matched 132
+Layer3 strict load: 25 stored tensors + 5 legacy zero counters 7fa7d1d45eab8e6c22ce19eadd2113b9a2bf57934e67471bedfe48eedaca8607
+SHA BJ-P-L3S train 3788315 deploy 3786369 FLOPs 33284210688 Layer3 30
+SHA 299 182 80 epochs, controls and assets verified
+Plan digest b6ed499d3e18459a1ebd0704c7540dce1ae93ca06f198b6f915dc499f192343d
+== config ==
+SHB BJ-P-L3S training/deploy config round trip PASS
+SHA BJ-P-L3S training/deploy config round trip PASS
+== audit ==
+Archived five-model layerwise counts and lateral delta PASS
+SHB FP32/BF16 single lateral deployment, stride4 masks and synthetic addition PASS
+SHA FP32/BF16 single lateral deployment, stride4 masks and synthetic addition PASS
+== dry ==
+Temporary historical-only two-arm archive and paired null PASS

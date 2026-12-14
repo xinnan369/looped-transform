@@ -18,7 +18,7 @@ from .diagnostics import LoopStatistics
 from .ema import ParameterEMA, preserve_training_context
 from .experiment import (
     DEFAULT_CONFIG, checkpoint, continuous_time_mode, density_regression_mode, file_sha, full_shb_mode, independent_final_mode, load_checkpoint, make_model,
-    MATRIX, matrix_arm, CAPACITY, CAPACITY_DATA, capacity_arm, FUSION, L3,
+    MATRIX, matrix_arm, CAPACITY, CAPACITY_DATA, capacity_arm, FUSION, L3, L3S,
     ABLATION, LOG_TRANSFER, UJ_PROGRESSIVE, uj_dataset, ablation_arm, transfer_dataset, progressive_aux, provenance, seed_all,
     state_sha, weight_provenance, write_json,
 )
@@ -70,6 +70,8 @@ def empty_alpha(epoch):
 
 
 def progressive_recipe(config):
+    if L3S in config:
+        return capacity_arm(config) == "L3S" and config[L3S] != "deploy"
     if L3 in config:
         return capacity_arm(config) == "L3" and config[L3] != "deploy"
     if FUSION in config:
@@ -601,7 +603,10 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
                            or not (config.get("qpr") or config["variant"] == "shifted_unshared_4")):
         raise ValueError("paired capture requires the fresh LC-009G batch-8 recipe")
     config = DEFAULT_CONFIG | config
-    if L3 in config:
+    if L3S in config:
+        if not train_only or config[L3S] == "deploy" or config[L3S] != train_only_dataset or capacity_arm(config) != "L3S":
+            raise ValueError("LC-051A requires the registered ShanghaiTech training split")
+    elif L3 in config:
         if not train_only or config[L3] == "deploy" or config[L3] != train_only_dataset or capacity_arm(config) != "L3":
             raise ValueError("LC-050A requires the registered ShanghaiTech training split")
     elif FUSION in config:
@@ -1018,6 +1023,11 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
             if trace is not None:
                 details["loop_gains"] = gains.detach().tolist()
                 details["validation_loop_statistics"] = trace.result()
+        if L3S in config:
+            norm = model.lateral8.weight.detach().float().norm()
+            if not torch.isfinite(norm):
+                raise ValueError("nonfinite lateral8 weight norm")
+            details["lateral8_weight_norm"] = norm.item()
         details["epoch_seconds"] = perf_counter() - start
         history.append(details)
         if not train_only:

@@ -205,7 +205,7 @@ class LoopCrowd(nn.Module):
             cnn.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
         self.p2 = nn.Sequential(cnn.conv1, cnn.bn1, cnn.relu, cnn.maxpool, cnn.layer1)
         self.p3 = cnn.layer2
-        if capacity is not None and not (capacity in ("B", "W", "BW", "L3") and variant == "shared_4"
+        if capacity is not None and not (capacity in ("B", "W", "BW", "L3", "L3S") and variant == "shared_4"
                 and full_shb_train_only and continuous_time and loop_norm and slots == 2
                 and density_mode in ("dual", "density") and not independent_final_block):
             raise ValueError("invalid LC-048A capacity")
@@ -274,11 +274,16 @@ class LoopCrowd(nn.Module):
                 # Step-specific external LoopNorms replace these unused affinities.
                 del block.norm1, block.norm2
                 self.blocks.append(block)
-        if capacity == "L3":
+        if capacity in ("L3", "L3S"):
             self.layer3 = cnn.layer3
             with torch.random.fork_rng(devices=[]):
                 torch.random.default_generator.manual_seed(42)
                 self.project = nn.Conv2d(256, width, 1)
+        if capacity == "L3S":
+            with torch.random.fork_rng(devices=[]):
+                torch.random.default_generator.manual_seed(42051)
+                self.lateral8 = nn.Conv2d(128, 192, 1, bias=False)
+                nn.init.zeros_(self.lateral8.weight)
         if capacity in ("B", "BW"):
             from torchvision.models.resnet import BasicBlock
             with torch.random.fork_rng(devices=[]):
@@ -407,6 +412,9 @@ class LoopCrowd(nn.Module):
         coordinate_state = None
         p2 = self.p2(images)
         features = self.p3(p2)
+        lateral = {}
+        if hasattr(self, "lateral8"):
+            lateral["skip8"] = F.interpolate(self.lateral8(features), size=p2.shape[-2:], mode="nearest")
         if hasattr(self, "layer3"):
             features = self.layer3(features)
         tokens = self.project(features).permute(0, 2, 3, 1)
@@ -451,14 +459,14 @@ class LoopCrowd(nn.Module):
             if self.refinement is not None and index > 1:
                 tokens = refine_update(before, tokens, spatial_gain)
             if return_stages and index == 0:
-                early = self._decode(p2, tokens)
+                early = self._decode(p2, tokens, **lateral)
             if state_trace is not None:
                 state_trace(index, before, tokens)
             selected = depth_stages is not None and index in depth_stages
             if qpr_teacher and index == 2:
                 readouts["qpr_teacher"] = self._detached_points(p2, tokens)
             if self.hqr and index in (midpoint, final_call):
-                features = self._decode_features(p2, tokens)
+                features = self._decode_features(p2, tokens, **lateral)
                 native = self.point_offsets(features)
                 if index == midpoint:
                     coordinate_state = native.float().sigmoid()
@@ -499,7 +507,7 @@ class LoopCrowd(nn.Module):
                 continue
             if selected or (self.refinement is not None and index == 1):
                 options = {"quality": True} if quality and index == self.loops - 1 else {}
-                prediction = self._decode(p2, tokens, **options)
+                prediction = self._decode(p2, tokens, **options, **lateral)
                 if refine_final and index == 3:
                     prediction = self._refine_final_score(previous_score, prediction, score_trace)
                 if selected:
@@ -513,7 +521,7 @@ class LoopCrowd(nn.Module):
                                   else self._detached_score(p2, tokens))
         if depth_stages is not None:
             return readouts
-        final = self._decode(p2, tokens, **({"quality": True} if quality else {}))
+        final = self._decode(p2, tokens, **({"quality": True} if quality else {}), **lateral)
         if refine_final:
             final = self._refine_final_score(previous_score, final, score_trace)
         return {"early": early, "final": final} if return_stages else final
@@ -535,8 +543,10 @@ class LoopCrowd(nn.Module):
         with uncached_autocast():
             return self._decode(p2, tokens)
 
-    def _decode_features(self, p2, tokens):
+    def _decode_features(self, p2, tokens, *, skip8=None):
         p3 = F.interpolate(tokens.permute(0, 3, 1, 2), size=p2.shape[-2:], mode="nearest")
+        if skip8 is not None:
+            p3 = p3 + skip8
         return self.fuse(torch.cat((p2, p3), dim=1))
 
     def _coordinate_step(self, features, previous):
@@ -561,8 +571,8 @@ class LoopCrowd(nn.Module):
         residual = .5 * logits.tanh()
         return native, residual, (native + residual).sigmoid().unflatten(1, (self.slots, 2))
 
-    def _decode(self, p2, tokens, *, quality=False):
-        features = self._decode_features(p2, tokens)
+    def _decode(self, p2, tokens, *, quality=False, **lateral):
+        features = self._decode_features(p2, tokens, **lateral)
         if self.density_mode == "density":
             mdc = getattr(self, "density_mdc", None)
             if mdc is not None:

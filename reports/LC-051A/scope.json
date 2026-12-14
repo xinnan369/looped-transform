@@ -1,0 +1,12 @@
+{
+  "revision": "5e5825b1750f3905b474b89856ab737016aa11f6",
+  "charged": {
+    "BJ-P-L3S": 1215.7289602619994
+  },
+  "updates": 7040,
+  "crops": 55920,
+  "model_images": 498,
+  "validation_sweeps_during_training": 0,
+  "hidden_test_images": 0,
+  "downloads": 0
+}
