@@ -205,11 +205,11 @@ class LoopCrowd(nn.Module):
             cnn.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
         self.p2 = nn.Sequential(cnn.conv1, cnn.bn1, cnn.relu, cnn.maxpool, cnn.layer1)
         self.p3 = cnn.layer2
-        if capacity is not None and not (capacity in ("B", "W") and variant == "shared_4"
+        if capacity is not None and not (capacity in ("B", "W", "BW") and variant == "shared_4"
                 and full_shb_train_only and continuous_time and loop_norm and slots == 2
                 and density_mode in ("dual", "density") and not independent_final_block):
             raise ValueError("invalid LC-048A capacity")
-        width = 240 if capacity == "W" else 192
+        width = 240 if capacity in ("W", "BW") else 192
         self.project = nn.Conv2d(128, width, 1)
         self.fuse = nn.Sequential(
             nn.Conv2d(64 + width, width, 3, padding=1, bias=False),
@@ -274,7 +274,7 @@ class LoopCrowd(nn.Module):
                 # Step-specific external LoopNorms replace these unused affinities.
                 del block.norm1, block.norm2
                 self.blocks.append(block)
-        if capacity == "B":
+        if capacity in ("B", "BW"):
             from torchvision.models.resnet import BasicBlock
             with torch.random.fork_rng(devices=[]):
                 torch.random.default_generator.manual_seed(42048)
