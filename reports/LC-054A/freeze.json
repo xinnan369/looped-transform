@@ -1,0 +1,661 @@
+{
+  "status": "PASS_CPU_FREEZE",
+  "issue": 165,
+  "base": "6b8f94771fa288bdf336499836875acdfba66766",
+  "implementation_commit": "6d6e66252ab98feef50dbbc55473dd5d30c93950",
+  "torch": "2.2.2+cu121",
+  "cuda_build": "12.1",
+  "numpy": "1.26.4",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "datasets": {
+    "SHA": {
+      "identities": 182,
+      "image_and_annot_ledger_sha256": "c91d833ee1423db5802fa00324b01343d032b8165e10d8b6955f4a2cee763324",
+      "trigger": 182,
+      "tiles512": 790,
+      "trigger_ids_sha256": "422028874e9c70d7d5a885f0a83b63f622a9dc1993f7db0ff20de4e0c1091cd9"
+    },
+    "SHB": {
+      "identities": 316,
+      "image_and_annot_ledger_sha256": "e47a5442998d5b40065d4c9e41fd29406c524766e0d1ee9d708d9a5e0a4f3617",
+      "trigger": 316,
+      "tiles512": 1896,
+      "trigger_ids_sha256": "1e14cb69a822144d2f80341d320d026ee5df83d6aca32076f346eaa64a96cfc3"
+    },
+    "NWPU": {
+      "identities": 500,
+      "image_and_annot_ledger_sha256": "edc1b539ce014f9c242718bcfff3d398da8152080b13006eaa1b0df9416390ac",
+      "trigger": 6,
+      "tiles512": 30353,
+      "trigger_ids_sha256": "7b13ca7eb388c15f61d75d2a704276370120c4c279535074f3086cb5bd0a36ae"
+    }
+  },
+  "sources": {
+    "LC-039A": "ae94b14d9dcd63dbb4dc1045fa0268369c7b16b9",
+    "LC-040A": "1ae02b7783b0d11cfa23d7af08fe623dad3c031d",
+    "LC-046A": "2ab491b2c772319150b5738c318a9be453792bf2",
+    "LC-047A": "62306f3b62a82e7420738d35897bb5c600257a6b",
+    "LC-052A": "609064df3bb0b2d637fdab54682368e20d2f1330",
+    "LC-053A": "6b8f94771fa288bdf336499836875acdfba66766"
+  },
+  "source_file_hashes": {
+    "reports/LC-054A/protocol.md": {
+      "bytes": 5788,
+      "sha256": "b92703c6231e03c1329b696c964297f80e5a968311e79cf6f35945ed6a9a14d4"
+    },
+    "reports/LC-054A/tests.txt": {
+      "bytes": 1036,
+      "sha256": "0f1c6c4f90eabe22aba71a50091eae243af9de22bf35f3f95d13192fee285188"
+    },
+    "scripts/prepare_lc054a.py": {
+      "bytes": 13136,
+      "sha256": "07e3f694479990211c03045787edf625e432a74ad7a04bfbc3e3048de5f84360"
+    },
+    "scripts/run_lc054a.py": {
+      "bytes": 12931,
+      "sha256": "797a5ed412f668b64491211217d6a737b9482728526fba53db41ce238f6715eb"
+    },
+    "scripts/stats_lc054a.py": {
+      "bytes": 11758,
+      "sha256": "f2ae021148b2ddd4e5f879335b65e624c4f4f3e770c38490c324e075a16ebb97"
+    },
+    "tests/test_lc054a.py": {
+      "bytes": 3726,
+      "sha256": "22a4eb07af25aed9794344d3ef55f8da07938ad0d7264a4a41e3a5308f69ae55"
+    }
+  },
+  "states": {
+    "SHA/BJ-P/42": {
+      "stage": "LC-040A",
+      "label": "BJ-P",
+      "checkpoint": {
+        "sha256": "3409644b34f12de6e4bfeacc7966de403039922831b74869fd5b2e67b0d8862d",
+        "bytes": 28746012
+      },
+      "file": "last.pt",
+      "training_manifest": {
+        "sha256": "2164e89204b8d76d724ff87921d342a1b1ce0a1b6d5633ea00a9e76c7c122d3b",
+        "bytes": 9890298
+      },
+      "training_commit": "9b0efd94cef0f2c75674c7bc6cd3bff750b29d7b",
+      "epoch": 80,
+      "ema_step": 3040,
+      "ema_live_bn_sha256": "9bab910145b4454d18e94213895b7e0b6f3104823fb3e6a2fc665ff3271df8dd",
+      "deployment_sha256": "f7ddc2560a8013b92193b36709d9c6140e2bd515204e76593a5623cc3ba29cc4",
+      "config_sha256": "3a43fed255bbd748c77d4c2b5e81a51f94f3d8826263f95ec06ae059e17badba",
+      "deployment_config_sha256": "094c6a37bc7a3121100b8e200c3bc3c3947fe09e7870bc5271851f07dbca823e",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "core_sha256": [
+        "cc73f42a2b0b74c90bce6ca85df9eb8dcd962dd23e4e4f9805e167c4013f4076"
+      ],
+      "deployment_parameters": 1637505
+    },
+    "SHA/UJ-P/42": {
+      "stage": "LC-046A",
+      "label": "UJ-P",
+      "checkpoint": {
+        "sha256": "620d7c6af2c5585ace8c272d2dd6205114f4f821a1aa637ec5020b6f16e0f1ae",
+        "bytes": 50443844
+      },
+      "file": "last.pt",
+      "training_manifest": {
+        "sha256": "2164e89204b8d76d724ff87921d342a1b1ce0a1b6d5633ea00a9e76c7c122d3b",
+        "bytes": 9890298
+      },
+      "training_commit": "988d4c6ca9878893e19c4b165a0b3bf63bfd2e0c",
+      "epoch": 80,
+      "ema_step": 3040,
+      "ema_live_bn_sha256": "afdee3513eb91c7e528336ba480cb8aa3222ba33c61f0858ea0971cc319ad066",
+      "deployment_sha256": "cfb0ab3bbfc2f0631ecbfc03fc30a86533cfb36c2a96fa1556daf6065226951f",
+      "config_sha256": "17435ea2a8e85fdf4b0e58fda6069faff1cc3e79d9e37ce988a9afdbc7d7dbdf",
+      "deployment_config_sha256": "14761a9a92aa5374a8d96af0558f516830f1f086c36f2175702f9f76f3601f4a",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "core_sha256": [
+        "be89cca14c5109224dc33b83871ff6390057c2e9394db736c6472eea524730f7",
+        "50b174ab894506ae493601bb7b3ed80ccf71a95c247e006b10fd67cb92e8be95",
+        "eff1bf1839cd0b9eb12ab20c011eedbd07a6512de439590daef83344f100f93b",
+        "23e4f307030abadfd7ef057e07c541b1d325a4958c2e905d74d9e5e69ce6fd74"
+      ],
+      "deployment_parameters": 2969793
+    },
+    "SHA/BJ-P/43": {
+      "stage": "LC-052A",
+      "label": "BJ-P43",
+      "checkpoint": {
+        "sha256": "6be1b154756583d602a4910963c4fb449c45e24cf396fec46b090d6d4cc45599",
+        "bytes": 28746012
+      },
+      "file": "last.pt",
+      "training_manifest": {
+        "sha256": "2164e89204b8d76d724ff87921d342a1b1ce0a1b6d5633ea00a9e76c7c122d3b",
+        "bytes": 9890298
+      },
+      "training_commit": "39886677f1389aa611072bf5f525a6e5b81db822",
+      "epoch": 80,
+      "ema_step": 3040,
+      "ema_live_bn_sha256": "f1aa0e99c28f945639f2aa30d68490acc4f723422e06307e844e101a2cc26873",
+      "deployment_sha256": "fb79b33d1b35de7d99f312dd56489121cf9fcd9651b042f83aac10863d9839b2",
+      "config_sha256": "56b4a32286536bb3cb38e979df9b149a3890deefaeae0b97242942caec46ec8f",
+      "deployment_config_sha256": "938f34d7e451572a0ce60418699875ff5ddff2b2d66e80ea71b6098111f26513",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "core_sha256": [
+        "b41be0d2a1706354b7b6e1cb7d802606ed609ae800397f98a57e66483bd916d8"
+      ],
+      "deployment_parameters": 1637505
+    },
+    "SHA/UJ-P/43": {
+      "stage": "LC-053A",
+      "label": "UJ-P43",
+      "checkpoint": {
+        "sha256": "7b0d823a0522d2ab3acc0b9cf0c51c95f0e83cf503405c1b0d68c3157d3668f5",
+        "bytes": 50443844
+      },
+      "file": "last.pt",
+      "training_manifest": {
+        "sha256": "2164e89204b8d76d724ff87921d342a1b1ce0a1b6d5633ea00a9e76c7c122d3b",
+        "bytes": 9890298
+      },
+      "training_commit": "44bb1b104d201ea406808b057ac116483c41d5a4",
+      "epoch": 80,
+      "ema_step": 3040,
+      "ema_live_bn_sha256": "157cdaaa43895e6047cf121cba97bbe4539b71beaaf9dbeab222695c1aa0e15c",
+      "deployment_sha256": "a09069f317b97ef01a55c5c9a6fd0f7a64ea9be3d7743d96659331b3303c2ab3",
+      "config_sha256": "01e6556b12f652d3e2c384167d38ad098f78e9bd6b2591d37fea60f205ceb022",
+      "deployment_config_sha256": "b78359435da8b69119295227b39507b73cd19b124921a946105b8109a0f407d8",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "core_sha256": [
+        "2f7f4e17a94a0eeaf32c33fc7f502cc7a6d8e5c1b76827f3754e78b8127d2627",
+        "3deefbfcae22b2194973683ee53ac338c5b6cda60ac133162cb38b78d2296f79",
+        "4027f42747f1b35dab9b760c6b0fe05691890786eb5b00b30360d1e319906357",
+        "083a1580cd80a5acb769272123b59ae45179caf744624ecd0b87a63f952ab15c"
+      ],
+      "deployment_parameters": 2969793
+    },
+    "SHA/BJ-P/44": {
+      "stage": "LC-052A",
+      "label": "BJ-P44",
+      "checkpoint": {
+        "sha256": "ca7f02475b594b3ade89811d71ec14530f14367552f267a483181ca161bfdd90",
+        "bytes": 28746012
+      },
+      "file": "last.pt",
+      "training_manifest": {
+        "sha256": "2164e89204b8d76d724ff87921d342a1b1ce0a1b6d5633ea00a9e76c7c122d3b",
+        "bytes": 9890298
+      },
+      "training_commit": "39886677f1389aa611072bf5f525a6e5b81db822",
+      "epoch": 80,
+      "ema_step": 3040,
+      "ema_live_bn_sha256": "7bfab15ca7116d6295da7a0900bbb446c099685b9f8ace909c161997ce35fc0d",
+      "deployment_sha256": "d55ed1c328153e853548ba3391628ae20e1ab55d01f37e71f47f940eba32ed81",
+      "config_sha256": "0e09960d3d1fbd80b39719197d5c5f36e1e95c57f9937e3fe69adfdcb48b4336",
+      "deployment_config_sha256": "04b54efdb5a58817cef419aff0f8ca664047d87bb3756cbecc371e4a01fa9164",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "core_sha256": [
+        "c597353c0f4d43f8daf6e88a47911b4876a77aa0ef488cc2b52c78c804b9b7c9"
+      ],
+      "deployment_parameters": 1637505
+    },
+    "SHA/UJ-P/44": {
+      "stage": "LC-053A",
+      "label": "UJ-P44",
+      "checkpoint": {
+        "sha256": "2641eb3db6b9c68c0aadae6d77c841d77cebeb8fceade8a69ee362d3a952804a",
+        "bytes": 50443844
+      },
+      "file": "last.pt",
+      "training_manifest": {
+        "sha256": "2164e89204b8d76d724ff87921d342a1b1ce0a1b6d5633ea00a9e76c7c122d3b",
+        "bytes": 9890298
+      },
+      "training_commit": "44bb1b104d201ea406808b057ac116483c41d5a4",
+      "epoch": 80,
+      "ema_step": 3040,
+      "ema_live_bn_sha256": "892bc61630d4b32b0f59c494119db5543ea96322a69ceca9bbc7272f2b996cef",
+      "deployment_sha256": "bee44256cf13c5f7ca4b9ad5636759a967d7d4a872fe17c2b2c8c8dd5c991759",
+      "config_sha256": "40f824a0c374cf1254cbbe180c060a1a782f1dc91f17b2d9a742b4f0a7f95ec2",
+      "deployment_config_sha256": "c5945528f5e13b3882d40e6126d96d087b21b97a11e39329d4e3a75cbaf48a22",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "core_sha256": [
+        "3736867c83c948c2d39aac49b3125841b81980b9621f8cb80fb60934f98dbc8a",
+        "27b886d45d4dcaf58a5aa45b2a23308ddefe85d731c1330de5b674cba9c1badf",
+        "59bb2140ea2347d33dfc81c75dd6594f85383150b85c4b95e9814489a8727430",
+        "f420039332b492132b63639ab0a95449134bb534dae252c9d9571ead04ad4c9e"
+      ],
+      "deployment_parameters": 2969793
+    },
+    "SHB/BJ-P/42": {
+      "stage": "LC-040A",
+      "label": "BJ-P",
+      "checkpoint": {
+        "sha256": "1d5dce2ad7de9d6db7f30a404a65740aead9bcf8f55fd8d0682d91dd6a594fd2",
+        "bytes": 29453980
+      },
+      "file": "last.pt",
+      "training_manifest": {
+        "sha256": "9bb2424eb75fa758d999c2b3fa8f51aa362f7435662320b8051a53094f487c2d",
+        "bytes": 3740762
+      },
+      "training_commit": "9b0efd94cef0f2c75674c7bc6cd3bff750b29d7b",
+      "epoch": 80,
+      "ema_step": 4000,
+      "ema_live_bn_sha256": "2b9043710d490cdc4ead6cfc5cd5ae5c2322e43b9b151e4bc74d94449646db1c",
+      "deployment_sha256": "6fc2faa0998e091f9bae8acc1bea4bf3c7affdc4a8c522ecd944ea7b4f7019a9",
+      "config_sha256": "3a43fed255bbd748c77d4c2b5e81a51f94f3d8826263f95ec06ae059e17badba",
+      "deployment_config_sha256": "094c6a37bc7a3121100b8e200c3bc3c3947fe09e7870bc5271851f07dbca823e",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "core_sha256": [
+        "a449833a37b21a6bca130483306145cdf9423f88b9d06d040fecce74b56768f6"
+      ],
+      "deployment_parameters": 1637505
+    },
+    "SHB/UJ-P/42": {
+      "stage": "LC-046A",
+      "label": "UJ-P",
+      "checkpoint": {
+        "sha256": "43099f685c46b60d7ce9b00d1a881276fb235f4a4fe7c24b8b34703d56c087da",
+        "bytes": 51262212
+      },
+      "file": "last.pt",
+      "training_manifest": {
+        "sha256": "9bb2424eb75fa758d999c2b3fa8f51aa362f7435662320b8051a53094f487c2d",
+        "bytes": 3740762
+      },
+      "training_commit": "988d4c6ca9878893e19c4b165a0b3bf63bfd2e0c",
+      "epoch": 80,
+      "ema_step": 4000,
+      "ema_live_bn_sha256": "e0c47bc728093a3e25c77bb288f9b67ac0bae2fcd9866e305f491e8fc0872091",
+      "deployment_sha256": "2785c4ad98317fc71d469fe6faf2e00dc8053617e624824321ca0c37a54ed19a",
+      "config_sha256": "27acc2a526874eb69371236943f986727c1c1f8ef71c7dcda66dfd5f8d7bbe1d",
+      "deployment_config_sha256": "14761a9a92aa5374a8d96af0558f516830f1f086c36f2175702f9f76f3601f4a",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "core_sha256": [
+        "b8f1f1f83519be87ec7208444d731402b80f509f692cdd7d84f6603e5dd9dc13",
+        "e46e0d35cd8871a5cedb320995ac766f46356e66ff3e9b97099c05c9e7bea052",
+        "448ba7b1f9a422637b25aa765651a9d53cc38f2dd1b70bf1f0cba849ec143190",
+        "a74e0ea045d5a269c9c3d34297cc310e7005956aa5d7fa59b16a426f977e314f"
+      ],
+      "deployment_parameters": 2969793
+    },
+    "SHB/BJ-P/43": {
+      "stage": "LC-052A",
+      "label": "BJ-P43",
+      "checkpoint": {
+        "sha256": "9a231e08d943ac714c184125b7f313911da90b21bf429723390d1e8ec5edc8ec",
+        "bytes": 29454044
+      },
+      "file": "last.pt",
+      "training_manifest": {
+        "sha256": "9bb2424eb75fa758d999c2b3fa8f51aa362f7435662320b8051a53094f487c2d",
+        "bytes": 3740762
+      },
+      "training_commit": "39886677f1389aa611072bf5f525a6e5b81db822",
+      "epoch": 80,
+      "ema_step": 4000,
+      "ema_live_bn_sha256": "39bef565021a799650f3e051fa9b6f9ef445e3f09ae2374e82979a2f206a6cf0",
+      "deployment_sha256": "87aaabfdf80a4130c26568c8d5ce3ca1a02e59fba0ffa998409465a03e29d323",
+      "config_sha256": "71bfa70a928b1eaae25e8956e86dea79d1f5996ecfc748c0c8fea8ba09f3b3ec",
+      "deployment_config_sha256": "938f34d7e451572a0ce60418699875ff5ddff2b2d66e80ea71b6098111f26513",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "core_sha256": [
+        "cce547267d0ec68184d88bdc452d7de349fa4118b2896064775974898f570128"
+      ],
+      "deployment_parameters": 1637505
+    },
+    "SHB/UJ-P/43": {
+      "stage": "LC-053A",
+      "label": "UJ-P43",
+      "checkpoint": {
+        "sha256": "f96c73e0af726d543a3d5ae425abe02cb0951a7789bb8f7515d3bdeef7da5c16",
+        "bytes": 51262276
+      },
+      "file": "last.pt",
+      "training_manifest": {
+        "sha256": "9bb2424eb75fa758d999c2b3fa8f51aa362f7435662320b8051a53094f487c2d",
+        "bytes": 3740762
+      },
+      "training_commit": "44bb1b104d201ea406808b057ac116483c41d5a4",
+      "epoch": 80,
+      "ema_step": 4000,
+      "ema_live_bn_sha256": "d990b56bb9ccfe0a7f4dac488fd336627223acb4fe8221a9baf5e21de576408b",
+      "deployment_sha256": "5511b4e11f7f33e8261f44d52180963aa065ecda3615f61f2a1c2b9dd0dfad88",
+      "config_sha256": "2808c282ed31d55c86ca31465e2b25e99c5b769846df3a31f0c243e3b6a5c9c0",
+      "deployment_config_sha256": "b78359435da8b69119295227b39507b73cd19b124921a946105b8109a0f407d8",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "core_sha256": [
+        "759f8557e09191c1ca79b011012ea633f90dc10f173c5621238331cdf813830a",
+        "932052a362d866a7c9c31c3eecd98f33e8d9171941fae1fa09605b70f9f468ea",
+        "ec411ad284e2687d38a5dd1561c98c9a0b2b86637261d3e7d920a7aeaa1c39b5",
+        "d3a3786bae2cdb71f258e62150e8e7768d0c9bbd7ba9842d1d81868067c049af"
+      ],
+      "deployment_parameters": 2969793
+    },
+    "SHB/BJ-P/44": {
+      "stage": "LC-052A",
+      "label": "BJ-P44",
+      "checkpoint": {
+        "sha256": "11c52adaa3223427c5f75114ba3405e2aa0ec908dc3772be31b941e50226fe4e",
+        "bytes": 29454044
+      },
+      "file": "last.pt",
+      "training_manifest": {
+        "sha256": "9bb2424eb75fa758d999c2b3fa8f51aa362f7435662320b8051a53094f487c2d",
+        "bytes": 3740762
+      },
+      "training_commit": "39886677f1389aa611072bf5f525a6e5b81db822",
+      "epoch": 80,
+      "ema_step": 4000,
+      "ema_live_bn_sha256": "529390788ac25f88120dbdd8d99c20dd8b2ec77615f314397224b38eb7ccf1b3",
+      "deployment_sha256": "7f59008e3d4c09209daa87a7122053b137961e6572df5228cd5088b659df253e",
+      "config_sha256": "a94577d864ffdffc5823c662bceee82affdebbb48cb9375554c285839396992d",
+      "deployment_config_sha256": "04b54efdb5a58817cef419aff0f8ca664047d87bb3756cbecc371e4a01fa9164",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "core_sha256": [
+        "23d9e8273579390d61b59ca8b73ead5fa56b3c8e635c780fc39b75e98a36d5fc"
+      ],
+      "deployment_parameters": 1637505
+    },
+    "SHB/UJ-P/44": {
+      "stage": "LC-053A",
+      "label": "UJ-P44",
+      "checkpoint": {
+        "sha256": "0d72fe7253160c0fb997e4cc9769701c8b720a2c7224b60c2da5483d2a4fad55",
+        "bytes": 51262276
+      },
+      "file": "last.pt",
+      "training_manifest": {
+        "sha256": "9bb2424eb75fa758d999c2b3fa8f51aa362f7435662320b8051a53094f487c2d",
+        "bytes": 3740762
+      },
+      "training_commit": "44bb1b104d201ea406808b057ac116483c41d5a4",
+      "epoch": 80,
+      "ema_step": 4000,
+      "ema_live_bn_sha256": "89d55d6e78b022c7652e79baf188c9a2f46d2b466855ba52f5d75889f7ca9e5d",
+      "deployment_sha256": "da4198cedebbe4486c35d7a4879af3113277ec9b3ef54dbe12f8dca9e17fd565",
+      "config_sha256": "b3b44be3429c1c233e1c171e84e97b0fe74ec2232559d41ea76db25ef337e8aa",
+      "deployment_config_sha256": "c5945528f5e13b3882d40e6126d96d087b21b97a11e39329d4e3a75cbaf48a22",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "core_sha256": [
+        "28b7d4a0e456bec08a523705403e315b51153580143f21c4907a1724f30b917c",
+        "2d79d9dba8b48de31c1e105a72ede88679630699dc46308cdbbeb8e76a788529",
+        "3321e2939c55d487ca7d0ce7d4e93262b92ad26d9a8bea5056b56ee0af6900fe",
+        "bb53dea252405ee8af15b1e1e05e1668aecb23d2356e753e677a069144cf6294"
+      ],
+      "deployment_parameters": 2969793
+    },
+    "NWPU/BJ-P/42": {
+      "stage": "LC-047A",
+      "label": "BJ-P",
+      "checkpoint": {
+        "sha256": "3779fe53d4ba4784a18bed6fc6d5e1f3536661f512d2465a448d6351d5586152",
+        "bytes": 64538972
+      },
+      "file": "last.pt",
+      "training_manifest": {
+        "sha256": "73a018f0f3370a81b51940017aed18c9f4c4207f8318a9a524973e57e64bc2fd",
+        "bytes": 41402507
+      },
+      "training_commit": "2bbe26ec7eb9fa58f89edd1283f70058a51c9439",
+      "epoch": 80,
+      "ema_step": 31120,
+      "ema_live_bn_sha256": "b1a204307b9555c6020fc7ae415f64f0fc6b7a096936c0b767dda49886af8adc",
+      "deployment_sha256": "962cb91d5a74c02150c9ea3079ec63d4fdf2798b969199fda0585c48f05c2590",
+      "config_sha256": "3d81408a05caafe4c3853483dc1532658bdc7bf86f0bd52785dca422a1882716",
+      "deployment_config_sha256": "094c6a37bc7a3121100b8e200c3bc3c3947fe09e7870bc5271851f07dbca823e",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "core_sha256": [
+        "d60cd1a4f411cb9500482b68f3243c399cb27995c8401eb75f4ddf2fd31a509a"
+      ],
+      "deployment_parameters": 1637505
+    },
+    "NWPU/UJ-P/42": {
+      "stage": "LC-047A",
+      "label": "UJ-P",
+      "checkpoint": {
+        "sha256": "507a538b4504d0d739866991b6f72a366389bb9a975188441e9a15bd0693b1cb",
+        "bytes": 89466052
+      },
+      "file": "last.pt",
+      "training_manifest": {
+        "sha256": "73a018f0f3370a81b51940017aed18c9f4c4207f8318a9a524973e57e64bc2fd",
+        "bytes": 41402507
+      },
+      "training_commit": "2bbe26ec7eb9fa58f89edd1283f70058a51c9439",
+      "epoch": 80,
+      "ema_step": 31120,
+      "ema_live_bn_sha256": "867e2fbcc71abe6736218e57d16458d1a693c43d044a465566c2fa3638cd411c",
+      "deployment_sha256": "14f31618fd7de59149a1f4d0d39a3436636c35d0de225e5f0084f33b47fea23c",
+      "config_sha256": "53d7d8d358a4673a75d34b98f522d02d19a635871c3f5264947d328f19244dd7",
+      "deployment_config_sha256": "14761a9a92aa5374a8d96af0558f516830f1f086c36f2175702f9f76f3601f4a",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "core_sha256": [
+        "7b9eb1e2b63d74071ee967ed9413266ac78e05b8f502f09a282c47cd14024315",
+        "fa9163d71049ee67328423eb895d658843d0891d50e225b4c39fa060561fb199",
+        "91eaf33b973ceaf22002220b9938152a885c70a3db5b147d3f2421862c56090f",
+        "afbc1f03bb073bb05bac150c0422fc0bd4db2cc254756d753eac81ae94a2bbb2"
+      ],
+      "deployment_parameters": 2969793
+    }
+  },
+  "synthetic_cpu_1024": [
+    {
+      "cell": "SHA/BJ-P/42",
+      "device": "cpu",
+      "dtype": "fp32",
+      "input": [
+        1,
+        3,
+        1024,
+        1024
+      ],
+      "output": [
+        1,
+        1,
+        256,
+        256
+      ]
+    },
+    {
+      "cell": "SHA/UJ-P/42",
+      "device": "cpu",
+      "dtype": "fp32",
+      "input": [
+        1,
+        3,
+        1024,
+        1024
+      ],
+      "output": [
+        1,
+        1,
+        256,
+        256
+      ]
+    }
+  ],
+  "baseline_images": 3988,
+  "triggered_1024": 3000,
+  "exact_reuses": 988,
+  "forward_tiles512": 76822,
+  "forward_tiles1024": 3000,
+  "order": [
+    [
+      "SHA",
+      "BJ-P",
+      42
+    ],
+    [
+      "SHA",
+      "UJ-P",
+      42
+    ],
+    [
+      "SHA",
+      "BJ-P",
+      43
+    ],
+    [
+      "SHA",
+      "UJ-P",
+      43
+    ],
+    [
+      "SHA",
+      "BJ-P",
+      44
+    ],
+    [
+      "SHA",
+      "UJ-P",
+      44
+    ],
+    [
+      "SHB",
+      "BJ-P",
+      42
+    ],
+    [
+      "SHB",
+      "UJ-P",
+      42
+    ],
+    [
+      "SHB",
+      "BJ-P",
+      43
+    ],
+    [
+      "SHB",
+      "UJ-P",
+      43
+    ],
+    [
+      "SHB",
+      "BJ-P",
+      44
+    ],
+    [
+      "SHB",
+      "UJ-P",
+      44
+    ],
+    [
+      "NWPU",
+      "BJ-P",
+      42
+    ],
+    [
+      "NWPU",
+      "UJ-P",
+      42
+    ]
+  ],
+  "warmup_forwards_per_size_cell": 5,
+  "wall_seconds_cap": 5400,
+  "min_free_gib": 12,
+  "bootstrap_seed": 2000,
+  "bootstrap_draws": 2000,
+  "replay_atol": 0.0001
+}
