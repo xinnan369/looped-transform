@@ -87,7 +87,8 @@ def source_for(ds,arm,seed):
     else:
         d=load(stage/name/"deployment.json"); subset=stage/name
     seal=load(subset/"training/sealed.json")[label]
-    need(all(d["trained"].get(k)==v for k,v in seal.items()),"archive seal mismatch "+name)
+    need(set(seal)-set(d["trained"])=={"seconds","free_bytes_before_arm"} and
+         all(k in seal and seal[k]==v for k,v in d["trained"].items()),"archive seal mismatch "+name)
     return code,label,plan,d,seal
 
 def restore(ds,arm,seed):

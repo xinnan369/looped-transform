@@ -1,0 +1,7 @@
+LC-054A CPU-only regression log (on local Ubuntu-22.04; sigma-r1-cu121)
+CUDA_VISIBLE_DEVICES='' PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src:. OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 python -m pytest -p no:cacheprovider -q tests/test_lc039a.py tests/test_lc054a.py
+.....................................                                    [100%]
+37 passed in 136.32s (0:02:16)
+Compiled all three task modules and test file without importing CUDA.
+Independent CPU-only synthetic end-to-end statistical check: 7,976 synthetic rows, 420 bootstrap contrast/metric/seed rows; analytic paired MAE change matched the known trigger fractions, and all intervals used 2,000 valid draws. Scratch results were discarded, not used as scientific data.
+Before formal inference the CPU binding gate explicitly distinguished the timing/free-memory metadata exclusive to the training seal from the scientific/deployment fields shared by both archives. All overlapping fields must match exactly. No GPU measurements are implied by this log.
