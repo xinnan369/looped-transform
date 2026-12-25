@@ -1,0 +1,206 @@
+{
+  "complete_training_dispositions": 9,
+  "training": {
+    "SHA/BJ-PL": "COMPLETED",
+    "SHA/BJ-PG": "COMPLETED",
+    "SHA/BJ-PLG": "COMPLETED",
+    "SHB/BJ-PL": "COMPLETED",
+    "SHB/BJ-PG": "COMPLETED",
+    "SHB/BJ-PLG": "COMPLETED",
+    "NWPU/BJ-PL": "COMPLETED",
+    "NWPU/BJ-PG": "COMPLETED",
+    "NWPU/BJ-PLG": "COMPLETED"
+  },
+  "successful_seals": {
+    "SHA/BJ-PL": {
+      "checkpoint": {
+        "sha256": "30cc1eb4605b7b3a4b42f5ba249f994aa28a6f6637005ac52550aa8d474289b7",
+        "bytes": 28746076
+      },
+      "epoch": 80,
+      "ema_step": 3040,
+      "training_commit": "2214e38cbde50ba90da1136b45edf60ad49eb871",
+      "joint": "6387b89d0e18a7a33cd62d0b8c835b063070004f58e2457bb756559c04f3ce0f",
+      "deployment": "78ebd6d27855c84083658bf8b2574f667861330faf7ecff04b7e708620f908cc",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "parameters": 1637505,
+      "config_sha256": "59cdf1daae25dc71e224e08166a7e4a43bedbe06104a3b7dc7c4854457ae3061"
+    },
+    "SHA/BJ-PG": {
+      "checkpoint": {
+        "sha256": "055a435a16a1e521b02756e75b4a0773f0b24e10a359fb9e376e887e7bff1984",
+        "bytes": 29072412
+      },
+      "epoch": 80,
+      "ema_step": 3040,
+      "training_commit": "2214e38cbde50ba90da1136b45edf60ad49eb871",
+      "joint": "b956834e81abb22e9b2568da329151b516b09b28c61c50204ea990539055c697",
+      "deployment": "98f96dc9d001486ad7579361f192554e3a4449aab85ec8e01d71006672af8292",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "parameters": 1637505,
+      "config_sha256": "67457922c0efe409d4ad0b0e164a2cc96edf465fd68e10d22cce5b9edaee75bd"
+    },
+    "SHA/BJ-PLG": {
+      "checkpoint": {
+        "sha256": "58459d4bd05edeb635e4a50bde9465074fbc3651d454bf10e29ccee4f9cc47fa",
+        "bytes": 29072412
+      },
+      "epoch": 80,
+      "ema_step": 3040,
+      "training_commit": "2214e38cbde50ba90da1136b45edf60ad49eb871",
+      "joint": "14a1e83990898679fb83dfbaee993130db77f31b3456f25f71c871bafbce7ce5",
+      "deployment": "60bb160a3a655f17a866bfa8e573bd2cfb568a4f52f17d334d15265adaa63278",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "parameters": 1637505,
+      "config_sha256": "452c617b0258e26a8c252b71d3d007b3ef2e523b6cc9787d6e0301a0cbcf2738"
+    },
+    "SHB/BJ-PL": {
+      "checkpoint": {
+        "sha256": "281bce5e934401c5f1a31626d970448b1d9fc2abbcf5e97bfc7ab5fab690babd",
+        "bytes": 29454044
+      },
+      "epoch": 80,
+      "ema_step": 4000,
+      "training_commit": "2214e38cbde50ba90da1136b45edf60ad49eb871",
+      "joint": "00b4173f427c4395606122304f16015e4dc3dae59cf36ca51fc253f151c13042",
+      "deployment": "0ffb3291e325c2c7e2db29ff3ab77973b32f422fe46e51986c61d5d9d2cdfbd5",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "parameters": 1637505,
+      "config_sha256": "c131cfbcfc601d1dc1a8f8bea82889a93e5dd9ecb161806a45bccd54f1a0a41a"
+    },
+    "SHB/BJ-PG": {
+      "checkpoint": {
+        "sha256": "ceded3a4cf8f32de9580b62125c91e5ff7d73146b1a5d20a8985b6be7628a9a8",
+        "bytes": 29883100
+      },
+      "epoch": 80,
+      "ema_step": 4000,
+      "training_commit": "2214e38cbde50ba90da1136b45edf60ad49eb871",
+      "joint": "e1f92db1967e3f74d8573947b251b1794c5b299a658d83c37ebe4e85bf72d765",
+      "deployment": "1702f46ec9b97b11c72e3bc00fdaa83420de4f8b1a644bba6c2af506a306274a",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "parameters": 1637505,
+      "config_sha256": "ab6d1e3046349aabcc2140894152b0eb8ddaed0508dfb21fc6ceeaf65a1dd489"
+    },
+    "SHB/BJ-PLG": {
+      "checkpoint": {
+        "sha256": "2425f74734854b58583b23170d75bef421af1dc4b9889f66fcbeee77da34c0f8",
+        "bytes": 29883100
+      },
+      "epoch": 80,
+      "ema_step": 4000,
+      "training_commit": "2214e38cbde50ba90da1136b45edf60ad49eb871",
+      "joint": "4d2b05e0cec17420cd4b81ad6efc009819787ca2b1bdb70563086e776c4b5610",
+      "deployment": "38c3dd6a0d583cc45f39c5f99d693acf04aeef4036dc0dba881012bc4be464b3",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "parameters": 1637505,
+      "config_sha256": "2faccd49e895a8ecf62ece4245eceeee0b34701e108c238437a5349e51b2273c"
+    },
+    "NWPU/BJ-PL": {
+      "checkpoint": {
+        "sha256": "9ddb66432779de92e2cd73933d974e25552632797df9ef4b5c63bb38829d2e40",
+        "bytes": 49164700
+      },
+      "epoch": 80,
+      "ema_step": 31120,
+      "training_commit": "2214e38cbde50ba90da1136b45edf60ad49eb871",
+      "joint": "358617e4610398e030551150d7c73d49398fa35246bdb9bbf6ae92b7ea3ba3f8",
+      "deployment": "8fb3c36f8eef89b6707aed38e1dd66813352e823a9fd14fad95f36cff036db1c",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "parameters": 1637505,
+      "config_sha256": "02a79fce4e24afb4b771eaf9e0258c01b92686411b87e076ce72b8f1c7f4897c"
+    },
+    "NWPU/BJ-PG": {
+      "checkpoint": {
+        "sha256": "3f74edb27918030ca06854ed3861ee8eb75115d6fc578837fc106687083d5140",
+        "bytes": 52495644
+      },
+      "epoch": 80,
+      "ema_step": 31120,
+      "training_commit": "2214e38cbde50ba90da1136b45edf60ad49eb871",
+      "joint": "937d29f027afd8c8282aade68458a95ecfe0fc9f2b3906c0c45c97cd4f9ce31e",
+      "deployment": "d9a4897bc743a3ac1cdf06e320d89cbd05bd547c4b3b7fb21cdf364d68442dc9",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "parameters": 1637505,
+      "config_sha256": "37dddadaabba8d7298625720a7301cfc8cb78f5e8d06169071329ef86a310a02"
+    },
+    "NWPU/BJ-PLG": {
+      "checkpoint": {
+        "sha256": "3cd70b0c82861703e59320623158f236062daf4e8777624fae287d9566536367",
+        "bytes": 52495644
+      },
+      "epoch": 80,
+      "ema_step": 31120,
+      "training_commit": "2214e38cbde50ba90da1136b45edf60ad49eb871",
+      "joint": "143349b53862ed4e3381391b2520144941e6f18a0c160ff9f121f95718d3d36e",
+      "deployment": "749f43e157ee9c12b982725db007e423fb1937615d53eb83906cd9358e10b19a",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "parameters": 1637505,
+      "config_sha256": "37f38df1eacde8c71d6cf21df4bb8eff99084372e123406897d4d5ccbf1ff1f2"
+    }
+  },
+  "sealed_at": "2026-12-25T22:10:52.846229+00:00"
+}

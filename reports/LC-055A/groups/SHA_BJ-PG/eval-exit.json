@@ -1,0 +1,18 @@
+{
+  "dataset": "SHA",
+  "arm": "BJ-PG",
+  "phase": "eval",
+  "status": "COMPLETED",
+  "charged_seconds": 17.99039341900061,
+  "exit": 0,
+  "ended": "2026-12-25T22:11:32.721909+00:00",
+  "log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "error": "",
+  "local_receipt": {
+    "bytes": 313,
+    "sha256": "9663e7fcb6d62ecc63658853e866ec7928152db332e8ccc9ec52cee479314059"
+  }
+}

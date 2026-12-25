@@ -1,0 +1,254 @@
+[
+  {
+    "dataset": "SHA",
+    "arm": "BJ-PL",
+    "phase": "train",
+    "status": "COMPLETED",
+    "charged_seconds": 639.4252362809999,
+    "exit": 0,
+    "ended": "2026-12-25T14:24:54.855771+00:00",
+    "log": {
+      "bytes": 3649406,
+      "sha256": "b000852a98b0c41b58b3b5ca7af0ec36017734d881bd9babb11aa7fa19bd74bd"
+    },
+    "error": ""
+  },
+  {
+    "dataset": "SHA",
+    "arm": "BJ-PG",
+    "phase": "train",
+    "status": "COMPLETED",
+    "charged_seconds": 593.430607719,
+    "exit": 0,
+    "ended": "2026-12-25T14:35:31.951170+00:00",
+    "log": {
+      "bytes": 4115638,
+      "sha256": "90ba955e6c7c8c11ef4435f49de8e4c69f3e9b3d834e800c88ef44e37f555410"
+    },
+    "error": ""
+  },
+  {
+    "dataset": "SHA",
+    "arm": "BJ-PLG",
+    "phase": "train",
+    "status": "COMPLETED",
+    "charged_seconds": 599.499895875,
+    "exit": 0,
+    "ended": "2026-12-25T14:46:07.900460+00:00",
+    "log": {
+      "bytes": 4114602,
+      "sha256": "91c1985fa2fb17762ab613c3cc4b28db0e514e6de0737fb2405e6675a010728d"
+    },
+    "error": ""
+  },
+  {
+    "dataset": "SHB",
+    "arm": "BJ-PL",
+    "phase": "train",
+    "status": "COMPLETED",
+    "charged_seconds": 763.073799065,
+    "exit": 0,
+    "ended": "2026-12-25T14:59:41.110050+00:00",
+    "log": {
+      "bytes": 4559878,
+      "sha256": "d4db3d24496a06f29560e8fd1e548ff54c0136ff106ca194fa5863044333110f"
+    },
+    "error": ""
+  },
+  {
+    "dataset": "SHB",
+    "arm": "BJ-PG",
+    "phase": "train",
+    "status": "COMPLETED",
+    "charged_seconds": 773.0998953889998,
+    "exit": 0,
+    "ended": "2026-12-25T15:13:19.565832+00:00",
+    "log": {
+      "bytes": 5173788,
+      "sha256": "2326c491763addff91ffe8dd596381aa612fc4272d7cf37262ac9610140ed504"
+    },
+    "error": ""
+  },
+  {
+    "dataset": "SHB",
+    "arm": "BJ-PLG",
+    "phase": "train",
+    "status": "COMPLETED",
+    "charged_seconds": 762.9976570469998,
+    "exit": 0,
+    "ended": "2026-12-25T15:26:58.942716+00:00",
+    "log": {
+      "bytes": 5176525,
+      "sha256": "11f1773054b9a34184dc220e1d0ad05991ee70ef28cf8bcb7eb1fd1af24d327c"
+    },
+    "error": ""
+  },
+  {
+    "dataset": "NWPU",
+    "arm": "BJ-PL",
+    "phase": "train",
+    "status": "COMPLETED",
+    "charged_seconds": 8035.810945278001,
+    "exit": 0,
+    "ended": "2026-12-25T17:43:58.615895+00:00",
+    "log": {
+      "bytes": 29627440,
+      "sha256": "8c0ca26e42e2aa847e1fbf774ad506c4ff838a93d94d8489e857be5fc935512b"
+    },
+    "error": ""
+  },
+  {
+    "dataset": "NWPU",
+    "arm": "BJ-PG",
+    "phase": "train",
+    "status": "COMPLETED",
+    "charged_seconds": 8001.066956187,
+    "exit": 0,
+    "ended": "2026-12-25T19:57:20.111130+00:00",
+    "log": {
+      "bytes": 34907556,
+      "sha256": "2d165fa3d304a39ed2577544454023014129daff0f09b30bb0ba81d5655ecd86"
+    },
+    "error": ""
+  },
+  {
+    "dataset": "NWPU",
+    "arm": "BJ-PLG",
+    "phase": "train",
+    "status": "COMPLETED",
+    "charged_seconds": 8000.331857653,
+    "exit": 0,
+    "ended": "2026-12-25T22:10:42.591097+00:00",
+    "log": {
+      "bytes": 34851107,
+      "sha256": "6d59b100f61df3a2dd07cf8fe17541ad049942bfa293f6d7126aa6aae7c0a543"
+    },
+    "error": ""
+  },
+  {
+    "dataset": "SHA",
+    "arm": "BJ-PL",
+    "phase": "eval",
+    "status": "COMPLETED",
+    "charged_seconds": 21.198646911998367,
+    "exit": 0,
+    "ended": "2026-12-25T22:11:14.381464+00:00",
+    "log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "error": ""
+  },
+  {
+    "dataset": "SHA",
+    "arm": "BJ-PG",
+    "phase": "eval",
+    "status": "COMPLETED",
+    "charged_seconds": 17.99039341900061,
+    "exit": 0,
+    "ended": "2026-12-25T22:11:32.721909+00:00",
+    "log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "error": ""
+  },
+  {
+    "dataset": "SHA",
+    "arm": "BJ-PLG",
+    "phase": "eval",
+    "status": "COMPLETED",
+    "charged_seconds": 17.949996428000304,
+    "exit": 0,
+    "ended": "2026-12-25T22:11:51.002370+00:00",
+    "log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "error": ""
+  },
+  {
+    "dataset": "SHB",
+    "arm": "BJ-PL",
+    "phase": "eval",
+    "status": "COMPLETED",
+    "charged_seconds": 37.429758484999184,
+    "exit": 0,
+    "ended": "2026-12-25T22:12:28.776963+00:00",
+    "log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "error": ""
+  },
+  {
+    "dataset": "SHB",
+    "arm": "BJ-PG",
+    "phase": "eval",
+    "status": "COMPLETED",
+    "charged_seconds": 37.313196045997756,
+    "exit": 0,
+    "ended": "2026-12-25T22:13:06.434828+00:00",
+    "log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "error": ""
+  },
+  {
+    "dataset": "SHB",
+    "arm": "BJ-PLG",
+    "phase": "eval",
+    "status": "COMPLETED",
+    "charged_seconds": 36.3806985859992,
+    "exit": 0,
+    "ended": "2026-12-25T22:13:43.157945+00:00",
+    "log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "error": ""
+  },
+  {
+    "dataset": "NWPU",
+    "arm": "BJ-PL",
+    "phase": "eval",
+    "status": "COMPLETED",
+    "charged_seconds": 516.8798250330001,
+    "exit": 0,
+    "ended": "2026-12-25T22:22:20.893262+00:00",
+    "log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "error": ""
+  },
+  {
+    "dataset": "NWPU",
+    "arm": "BJ-PG",
+    "phase": "eval",
+    "status": "COMPLETED",
+    "charged_seconds": 379.98420595199786,
+    "exit": 0,
+    "ended": "2026-12-25T22:28:41.260447+00:00",
+    "log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "error": ""
+  },
+  {
+    "dataset": "NWPU",
+    "arm": "BJ-PLG",
+    "phase": "eval",
+    "status": "COMPLETED",
+    "charged_seconds": 377.72221356299997,
+    "exit": 0,
+    "ended": "2026-12-25T22:35:00.142751+00:00",
+    "log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "error": ""
+  }
+]

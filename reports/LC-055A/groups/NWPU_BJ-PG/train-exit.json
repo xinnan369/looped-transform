@@ -1,0 +1,18 @@
+{
+  "dataset": "NWPU",
+  "arm": "BJ-PG",
+  "phase": "train",
+  "status": "COMPLETED",
+  "charged_seconds": 8001.066956187,
+  "exit": 0,
+  "ended": "2026-12-25T19:57:20.111130+00:00",
+  "log": {
+    "bytes": 34907556,
+    "sha256": "2d165fa3d304a39ed2577544454023014129daff0f09b30bb0ba81d5655ecd86"
+  },
+  "error": "",
+  "local_receipt": {
+    "bytes": 319,
+    "sha256": "933febaf1507bf0c240f56ef46849b93951e22c7b764ec2e56bbcb07ee2eeef1"
+  }
+}

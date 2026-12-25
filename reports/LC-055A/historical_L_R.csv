@@ -1,0 +1,7 @@
+dataset,arm,protocol,source,n,mae,empty_n,empty_mean,empty_median,empty_max,caveat
+SHA,BJ-L,native512,LC-047A,182,73.27831031735313,0,,,,fixed point weight; not progressively weighted
+SHA,BJ-R,native512,LC-047A,182,72.62127806095039,0,,,,additional density prior; not isolated L effect
+SHB,BJ-L,native512,LC-047A,316,13.87791478964688,0,,,,fixed point weight; not progressively weighted
+SHB,BJ-R,native512,LC-047A,316,17.88824861538202,0,,,,additional density prior; not isolated L effect
+NWPU,BJ-L,native512,LC-047A,500,77.88531023982046,35,11.131336707559345,0.9292579445317948,172.1473720130003,fixed point weight; not progressively weighted
+NWPU,BJ-R,native512,LC-047A,500,77.74684043590538,35,12.477522947203354,0.8117079742284545,272.2905501559582,additional density prior; not isolated L effect
