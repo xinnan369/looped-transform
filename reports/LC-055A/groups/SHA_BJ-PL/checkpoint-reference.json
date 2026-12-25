@@ -1,0 +1,8 @@
+{
+  "epoch": 80,
+  "sha": {
+    "bytes": 28746076,
+    "sha256": "30cc1eb4605b7b3a4b42f5ba249f994aa28a6f6637005ac52550aa8d474289b7"
+  },
+  "published_weights": false
+}

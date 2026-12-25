@@ -1,0 +1,27 @@
+{
+  "status": "READY_FOR_REVIEW",
+  "training": {
+    "SHA/BJ-PL": "COMPLETED",
+    "SHA/BJ-PG": "COMPLETED",
+    "SHA/BJ-PLG": "COMPLETED",
+    "SHB/BJ-PL": "COMPLETED",
+    "SHB/BJ-PG": "COMPLETED",
+    "SHB/BJ-PLG": "COMPLETED",
+    "NWPU/BJ-PL": "COMPLETED",
+    "NWPU/BJ-PG": "COMPLETED",
+    "NWPU/BJ-PLG": "COMPLETED"
+  },
+  "evaluation": {
+    "SHA/BJ-PL": "COMPLETED",
+    "SHA/BJ-PG": "COMPLETED",
+    "SHA/BJ-PLG": "COMPLETED",
+    "SHB/BJ-PL": "COMPLETED",
+    "SHB/BJ-PG": "COMPLETED",
+    "SHB/BJ-PLG": "COMPLETED",
+    "NWPU/BJ-PL": "COMPLETED",
+    "NWPU/BJ-PG": "COMPLETED",
+    "NWPU/BJ-PLG": "COMPLETED"
+  },
+  "charged_seconds": 29611.585784917996,
+  "ended": "2026-12-25T22:35:00.143234+00:00"
+}

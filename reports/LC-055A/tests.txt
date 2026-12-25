@@ -1,0 +1,25 @@
+LC-055A CPU-only tests; no benchmark optimizer updates or CUDA workloads.
+pytest tests/test_lc055a*.py tests/test_lc040a.py tests/test_lc045a.py tests/test_lc047a.py tests/test_lc054a.py
+torch 2.2.2+cu121 CUDA build 12.1 numpy 1.26.4 CUDA initialized False
+........................................................................ [ 86%]
+...........                                                              [100%]
+83 passed in 41.79s
+PASS: native scheduler, archive, inference and statistics imported on CPU.
+PASS headers SHA 182 trigger 182
+PASS headers SHB 316 trigger 316
+PASS headers NWPU 500 trigger 6
+PASS input byte bindings SHA 182
+PASS input byte bindings SHB 316
+PASS input byte bindings NWPU 500
+PASS CPU SHA BJ-PL 299 3040 f4bbba159c08
+PASS CPU SHA BJ-PG 299 3040 f4bbba159c08
+PASS CPU SHA BJ-PLG 299 3040 f4bbba159c08
+PASS CPU SHB BJ-PL 400 4000 f4bbba159c08
+PASS CPU SHB BJ-PG 400 4000 f4bbba159c08
+PASS CPU SHB BJ-PLG 400 4000 f4bbba159c08
+NWPU verified train 3109
+NWPU verified val 500
+PASS CPU NWPU BJ-PL 3109 31120 f4bbba159c08
+PASS CPU NWPU BJ-PG 3109 31120 f4bbba159c08
+PASS CPU NWPU BJ-PLG 3109 31120 f4bbba159c08
+PASS COMPLETE NINE-WAY CPU BIND

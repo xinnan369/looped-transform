@@ -1,0 +1,18 @@
+{
+  "dataset": "SHB",
+  "arm": "BJ-PL",
+  "phase": "eval",
+  "status": "COMPLETED",
+  "charged_seconds": 37.429758484999184,
+  "exit": 0,
+  "ended": "2026-12-25T22:12:28.776963+00:00",
+  "log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "error": "",
+  "local_receipt": {
+    "bytes": 314,
+    "sha256": "3f5fc393461c76d7d677ad909ce563f0e8cc30f825fd6fe66080393bd512eebf"
+  }
+}

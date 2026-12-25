@@ -1,0 +1,75 @@
+{
+  "issue": 167,
+  "freeze_commit": "2214e38cbde50ba90da1136b45edf60ad49eb871",
+  "status": "PASS_INDEPENDENT_CPU_CLOSEOUT",
+  "gpu_used_for_closeout": false,
+  "technical_disposition": "READY_FOR_REVIEW",
+  "cross_domain_accuracy_candidates": 0,
+  "audited": {
+    "stage_exit_receipts_zero": 18,
+    "domains": 3,
+    "e80_deploy_seals": 9,
+    "removed_point_tensors_each": 6,
+    "deployment_parameters_each": 1637505,
+    "dataset_bound_eval_ids": 998,
+    "epochs_replayed_against_historical_crop_and_lr_digests": 720,
+    "optimizer_updates": 114480,
+    "native512_measured": 2994,
+    "adaptive1024_measured": 1512,
+    "adaptive512_exact_reuse": 1482,
+    "total_new_arm_protocol_rows": 5988,
+    "source_hashes_checked": 16,
+    "historical_anchor_files_checked": 11,
+    "archived_matrix_cells_independently_recomputed": 30,
+    "paired_estimates_independently_recomputed": 288,
+    "paired_bootstrap_intervals_independently_recomputed": 108,
+    "paired_image_resamples": 2000,
+    "bootstrap_seed": 2000,
+    "charge_seconds": 29611.585784917996
+  },
+  "methods": "Checked physical stage receipts in the unique local run, serialized train/evaluation order and training seal barrier, all E80 model bindings, update/EMA counts and zero skipped updates. Matched crop and image order plus learning-rate digests in all 720 epoch cells to the frozen seed-42 domain controls. Checked GT, dimensions, routing and exact reused predictions. Independently recalculated every matrix point estimate, prespecified contrast and registered 95% interval from sorted per-image IDs using a separate CPU implementation. Compared all phase/domain budgets.",
+  "public_packaging": "Exactly nine absolute local checkpoint locators in the public run-manifest projections were replaced with the basename last.pt; model/scientific data, parameter hashes, raw-private manifest references, freeze, predictions and statistics were not changed. The host-path-bearing projections can be reproduced with the unmodified frozen archive entry point. Their original references are retained below. The original archive was audited before publication packaging; README.md and this receipt are the only additional files.",
+  "original_frozen_archive_files_excluding_evidence": 126,
+  "original_frozen_archive_evidence": {
+    "bytes": 19732,
+    "sha256": "eb1c062df9a982b1ed77c60aa82f2b3e058b591a0ad621d6e7f6e116518db084"
+  },
+  "pristine_frozen_run_manifest_projections": {
+    "groups/NWPU_BJ-PG/run_manifest.json": {
+      "bytes": 2106,
+      "sha256": "320e3039e2256c21454f4f7ed1c2216cf3c66790a3ce122cfb1eab11d04c970a"
+    },
+    "groups/NWPU_BJ-PL/run_manifest.json": {
+      "bytes": 2106,
+      "sha256": "0381a92d3bce3122b1fd4227a3e4ecbd5c9822afa7254322d4b79d6d7f3a4d55"
+    },
+    "groups/NWPU_BJ-PLG/run_manifest.json": {
+      "bytes": 2109,
+      "sha256": "67c71ddfa004d277467c0b930fcbaab2732b66adf80abb0846a0343f329e7a36"
+    },
+    "groups/SHA_BJ-PG/run_manifest.json": {
+      "bytes": 2106,
+      "sha256": "f100c169685d5ecc7803e4b4ea24e00051711b38d349e02389b2933a9a892f23"
+    },
+    "groups/SHA_BJ-PL/run_manifest.json": {
+      "bytes": 2106,
+      "sha256": "69180232b2518d5e2b5834fe465f5d3037e43aae62e0c8de32a11292e1f30d94"
+    },
+    "groups/SHA_BJ-PLG/run_manifest.json": {
+      "bytes": 2109,
+      "sha256": "4230a20153a00e53d80ebd93faa5226d5f2a65da7d9cdaeb4d8fb3927c9310b4"
+    },
+    "groups/SHB_BJ-PG/run_manifest.json": {
+      "bytes": 2106,
+      "sha256": "9e1392d273d2fc6ab122c4e36fbda8e05914b1a903b0981a04e3a065dc847523"
+    },
+    "groups/SHB_BJ-PL/run_manifest.json": {
+      "bytes": 2106,
+      "sha256": "1ca620a55d6b040496e89e70718f4a028b5041878675f69d6ec45a6fc5c25cb5"
+    },
+    "groups/SHB_BJ-PLG/run_manifest.json": {
+      "bytes": 2109,
+      "sha256": "ec332f1aec14910d42e8b652282ec52da2ac74fcf812ee57c5bcd3cd8065bd3e"
+    }
+  }
+}

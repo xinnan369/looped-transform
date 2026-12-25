@@ -1,0 +1,815 @@
+{
+  "status": "PASS_CPU_FREEZE",
+  "base": "8f877ecaf9856d7500eebbe080363c2c563e4c5e",
+  "issue": 167,
+  "prior_review": 6506451522,
+  "not_before": "2026-12-25T22:00:00+08:00",
+  "implementation_commit": "7839871f3187bdd589e9a40b7838d28e313a5c9a",
+  "cpu_receipt_sha256": "009a43b357a42feeb4057887f3e61967888bcd29f2013e0bcb1bbf8238a8a3e2",
+  "torch": "2.2.2+cu121",
+  "cuda_build": "12.1",
+  "order": [
+    "SHA/BJ-PL",
+    "SHA/BJ-PG",
+    "SHA/BJ-PLG",
+    "SHB/BJ-PL",
+    "SHB/BJ-PG",
+    "SHB/BJ-PLG",
+    "NWPU/BJ-PL",
+    "NWPU/BJ-PG",
+    "NWPU/BJ-PLG"
+  ],
+  "budgets_seconds": {
+    "shanghai": 16200,
+    "NWPU_each": 10800,
+    "aggregate": 48600
+  },
+  "scheduled_epochs": 720,
+  "scheduled_updates": 114480,
+  "source_hashes": {
+    "reports/LC-055A/protocol.md": {
+      "bytes": 7158,
+      "sha256": "1a99a645273a9a0296fdb4d58a3407dd6ca57aa6bcfbb64a552f923cf8721b01"
+    },
+    "reports/LC-055A/tests.txt": {
+      "bytes": 1170,
+      "sha256": "e2301276816fdbb2c11cef0d658f8169ff4fc8ff7c1590d2c6db7e89cd66e641"
+    },
+    "scripts/archive_lc055a.py": {
+      "bytes": 11257,
+      "sha256": "381078e4c1704b39a21b1943b7b4f619e430fe303ad68684ae9a7b211e6f6b2f"
+    },
+    "scripts/eval_lc055a.py": {
+      "bytes": 7497,
+      "sha256": "0a7d36a1a9fa1b8ed7088d6e887b982bf26f7db14d718c4f8bb4edda3c548bfb"
+    },
+    "scripts/lc055a_telemetry.py": {
+      "bytes": 3386,
+      "sha256": "71f885307beea58dff3d00f9bce62b866cc8703d403784a95e77f17f95e4fa34"
+    },
+    "scripts/lc055a_train.py": {
+      "bytes": 4602,
+      "sha256": "d43ed6977c8a2b0d0b67e690bd54eb5d6700e189ec5c682115a576900fe78103"
+    },
+    "scripts/lc055a_worker.sh": {
+      "bytes": 1784,
+      "sha256": "b0bdb414fee590f085da88278ba5319e23f0fe00280bd7a2cdc77147ee54de29"
+    },
+    "scripts/prepare_lc055a.py": {
+      "bytes": 9266,
+      "sha256": "48d45c2e48eae4b636af82d61dd04bab3f50e2f6a86cb342865036d3dcdb3cd8"
+    },
+    "scripts/run_lc055a.py": {
+      "bytes": 12513,
+      "sha256": "d2e200253b180306405fa388f6cce2755e37c5a82b0bfacd45867002525a4a3b"
+    },
+    "scripts/stats_lc055a.py": {
+      "bytes": 9714,
+      "sha256": "f3ecee3a4ac2e828fcca11f3ccb2b9d67adf6fdf1127ffc923df5daf64b28909"
+    },
+    "src/loopcrowd/lc055a_loss.py": {
+      "bytes": 3271,
+      "sha256": "f23604da2e60b9286666c7bd038f3411380efbebd007ea7f63d4a71a33e0e591"
+    },
+    "tests/test_lc055a.py": {
+      "bytes": 5849,
+      "sha256": "b8d9444401b4d6d6e48c0fa64598ee8b6a8a96679c2093f731b94635a6636306"
+    },
+    "tests/test_lc055a_entry.py": {
+      "bytes": 3258,
+      "sha256": "21a393113c983a39fd34574dcfc78a5196e42d39adbf04ec3f2ead8f771d4d5c"
+    },
+    "tests/test_lc055a_gate_archive.py": {
+      "bytes": 3493,
+      "sha256": "293094e5ee345c290f5582ab89106f211d831ee5bdcc6bb4d250181dc1855c80"
+    },
+    "tests/test_lc055a_pipeline.py": {
+      "bytes": 3168,
+      "sha256": "c3d29222abc0342f2bcd2685c1282dab7c429ac88d56e11f77dac337e3306d21"
+    },
+    "tests/test_lc055a_telemetry.py": {
+      "bytes": 1329,
+      "sha256": "2fa7d1700b1070a10ede51ef0846135be91f4243f2526fc24b69bae9373013cf"
+    }
+  },
+  "inference_counts": {
+    "native512": 2994,
+    "adaptive": 2994,
+    "actual1024": 1512,
+    "exact_reuse": 1482
+  },
+  "bootstrap_replicates": 2000,
+  "bootstrap_seed": 2000,
+  "seed": 42,
+  "training": {
+    "SHA": {
+      "manifest": {
+        "bytes": 9890298,
+        "sha256": "2164e89204b8d76d724ff87921d342a1b1ce0a1b6d5633ea00a9e76c7c122d3b"
+      },
+      "images": 299,
+      "epochs": 80,
+      "updates": 3040,
+      "last_batch": 3,
+      "crop_and_lr_trajectory_sha256": "35277becff4ba7bd854e7a0f84921cbe99039daa8cab0f782da6d9709e4b2b11",
+      "archived_source": "LC-040A"
+    },
+    "SHB": {
+      "manifest": {
+        "bytes": 3740762,
+        "sha256": "9bb2424eb75fa758d999c2b3fa8f51aa362f7435662320b8051a53094f487c2d"
+      },
+      "images": 400,
+      "epochs": 80,
+      "updates": 4000,
+      "last_batch": 8,
+      "crop_and_lr_trajectory_sha256": "cd13fdee29e7bb3ae7bc96d450b3b9e50833ed737e0e4589a50323aa972d5ab4",
+      "archived_source": "LC-040A"
+    },
+    "NWPU": {
+      "manifest": {
+        "bytes": 41402507,
+        "sha256": "73a018f0f3370a81b51940017aed18c9f4c4207f8318a9a524973e57e64bc2fd"
+      },
+      "images": 3109,
+      "epochs": 80,
+      "updates": 31120,
+      "last_batch": 5,
+      "crop_and_lr_trajectory_sha256": "ab428e9e236ce255c0937acdfbdfd2e0abd417df8f0184b326350eca969c51ba",
+      "archived_source": "LC-047A"
+    }
+  },
+  "evaluation": {
+    "SHA": {
+      "identities": 182,
+      "image_and_annot_ledger_sha256": "c91d833ee1423db5802fa00324b01343d032b8165e10d8b6955f4a2cee763324",
+      "trigger": 182,
+      "tiles512": 790,
+      "trigger_ids_sha256": "422028874e9c70d7d5a885f0a83b63f622a9dc1993f7db0ff20de4e0c1091cd9"
+    },
+    "SHB": {
+      "identities": 316,
+      "image_and_annot_ledger_sha256": "e47a5442998d5b40065d4c9e41fd29406c524766e0d1ee9d708d9a5e0a4f3617",
+      "trigger": 316,
+      "tiles512": 1896,
+      "trigger_ids_sha256": "1e14cb69a822144d2f80341d320d026ee5df83d6aca32076f346eaa64a96cfc3"
+    },
+    "NWPU": {
+      "identities": 500,
+      "image_and_annot_ledger_sha256": "edc1b539ce014f9c242718bcfff3d398da8152080b13006eaa1b0df9416390ac",
+      "trigger": 6,
+      "tiles512": 30353,
+      "trigger_ids_sha256": "7b13ca7eb388c15f61d75d2a704276370120c4c279535074f3086cb5bd0a36ae"
+    }
+  },
+  "init": {
+    "SHA/BJ-PL": {
+      "config": {
+        "variant": "shared_4",
+        "seed": 42,
+        "slots": 2,
+        "pretrained": true,
+        "density_weight": 0,
+        "loop_embedding": false,
+        "gradient_checkpointing": false,
+        "tile_size": 512,
+        "tile_overlap": 128,
+        "crop_mode": "random",
+        "batch_size": 8,
+        "workers": 4,
+        "precision": "bf16",
+        "epochs": 80,
+        "patience": 0,
+        "lr": 0.0002,
+        "weight_decay": 0.01,
+        "count_threshold": 0.31,
+        "localization_min_score": 0.05,
+        "stage": "pilot",
+        "label_policy": "shanghaitech_lc001_drop_only_logged_out_of_bounds",
+        "lr_schedule": "warmup_cosine",
+        "min_lr": 2e-05,
+        "warmup_fraction": 0.05,
+        "fixed_training_horizon": true,
+        "backbone_bn": "train",
+        "early_loss_weight": 0.25,
+        "audit_training": true,
+        "depth_screen": true,
+        "ema_decay": 0.99,
+        "train_crop_size": 768,
+        "loop_norm": true,
+        "hqr": true,
+        "qp_lcu": true,
+        "continuous_time": true,
+        "full_shb_train_only": true,
+        "qpc": true,
+        "density_regression": "dual",
+        "lc055a_count_region_factorial": {
+          "dataset": "shanghaitech_a",
+          "arm": "BJ-PL"
+        }
+      },
+      "config_sha256": "59cdf1daae25dc71e224e08166a7e4a43bedbe06104a3b7dc7c4854457ae3061",
+      "initial_sha256": "f4bbba159c08f028ce4d599ea5c307c972d8ea9b884c2b2c1ddcd40650c6e031",
+      "rng_sha256": "38d6204e3f98a94c382f1aeb1727b684b990d3f820cf9a8f4962b653a1d0151c",
+      "density_sha256": "f453143fb7b0859087068bf5133f76da788c8b1ed3d70b04f18bee3d897f4e29",
+      "optimizer_tensors": 71,
+      "training_parameters": 1639451,
+      "deployment_parameters": 1637505,
+      "initial_deployment_sha256": "e11017868316226784fc1be3fa947be6f3ea6a433aaf9f5a7209ba4297361321",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "paired_training_manifest": "2164e89204b8d76d724ff87921d342a1b1ce0a1b6d5633ea00a9e76c7c122d3b",
+      "paired_crop_and_lr_trajectory": "35277becff4ba7bd854e7a0f84921cbe99039daa8cab0f782da6d9709e4b2b11"
+    },
+    "SHA/BJ-PG": {
+      "config": {
+        "variant": "shared_4",
+        "seed": 42,
+        "slots": 2,
+        "pretrained": true,
+        "density_weight": 0,
+        "loop_embedding": false,
+        "gradient_checkpointing": false,
+        "tile_size": 512,
+        "tile_overlap": 128,
+        "crop_mode": "random",
+        "batch_size": 8,
+        "workers": 4,
+        "precision": "bf16",
+        "epochs": 80,
+        "patience": 0,
+        "lr": 0.0002,
+        "weight_decay": 0.01,
+        "count_threshold": 0.31,
+        "localization_min_score": 0.05,
+        "stage": "pilot",
+        "label_policy": "shanghaitech_lc001_drop_only_logged_out_of_bounds",
+        "lr_schedule": "warmup_cosine",
+        "min_lr": 2e-05,
+        "warmup_fraction": 0.05,
+        "fixed_training_horizon": true,
+        "backbone_bn": "train",
+        "early_loss_weight": 0.25,
+        "audit_training": true,
+        "depth_screen": true,
+        "ema_decay": 0.99,
+        "train_crop_size": 768,
+        "loop_norm": true,
+        "hqr": true,
+        "qp_lcu": true,
+        "continuous_time": true,
+        "full_shb_train_only": true,
+        "qpc": true,
+        "density_regression": "dual",
+        "lc055a_count_region_factorial": {
+          "dataset": "shanghaitech_a",
+          "arm": "BJ-PG"
+        }
+      },
+      "config_sha256": "67457922c0efe409d4ad0b0e164a2cc96edf465fd68e10d22cce5b9edaee75bd",
+      "initial_sha256": "f4bbba159c08f028ce4d599ea5c307c972d8ea9b884c2b2c1ddcd40650c6e031",
+      "rng_sha256": "38d6204e3f98a94c382f1aeb1727b684b990d3f820cf9a8f4962b653a1d0151c",
+      "density_sha256": "f453143fb7b0859087068bf5133f76da788c8b1ed3d70b04f18bee3d897f4e29",
+      "optimizer_tensors": 71,
+      "training_parameters": 1639451,
+      "deployment_parameters": 1637505,
+      "initial_deployment_sha256": "e11017868316226784fc1be3fa947be6f3ea6a433aaf9f5a7209ba4297361321",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "paired_training_manifest": "2164e89204b8d76d724ff87921d342a1b1ce0a1b6d5633ea00a9e76c7c122d3b",
+      "paired_crop_and_lr_trajectory": "35277becff4ba7bd854e7a0f84921cbe99039daa8cab0f782da6d9709e4b2b11"
+    },
+    "SHA/BJ-PLG": {
+      "config": {
+        "variant": "shared_4",
+        "seed": 42,
+        "slots": 2,
+        "pretrained": true,
+        "density_weight": 0,
+        "loop_embedding": false,
+        "gradient_checkpointing": false,
+        "tile_size": 512,
+        "tile_overlap": 128,
+        "crop_mode": "random",
+        "batch_size": 8,
+        "workers": 4,
+        "precision": "bf16",
+        "epochs": 80,
+        "patience": 0,
+        "lr": 0.0002,
+        "weight_decay": 0.01,
+        "count_threshold": 0.31,
+        "localization_min_score": 0.05,
+        "stage": "pilot",
+        "label_policy": "shanghaitech_lc001_drop_only_logged_out_of_bounds",
+        "lr_schedule": "warmup_cosine",
+        "min_lr": 2e-05,
+        "warmup_fraction": 0.05,
+        "fixed_training_horizon": true,
+        "backbone_bn": "train",
+        "early_loss_weight": 0.25,
+        "audit_training": true,
+        "depth_screen": true,
+        "ema_decay": 0.99,
+        "train_crop_size": 768,
+        "loop_norm": true,
+        "hqr": true,
+        "qp_lcu": true,
+        "continuous_time": true,
+        "full_shb_train_only": true,
+        "qpc": true,
+        "density_regression": "dual",
+        "lc055a_count_region_factorial": {
+          "dataset": "shanghaitech_a",
+          "arm": "BJ-PLG"
+        }
+      },
+      "config_sha256": "452c617b0258e26a8c252b71d3d007b3ef2e523b6cc9787d6e0301a0cbcf2738",
+      "initial_sha256": "f4bbba159c08f028ce4d599ea5c307c972d8ea9b884c2b2c1ddcd40650c6e031",
+      "rng_sha256": "38d6204e3f98a94c382f1aeb1727b684b990d3f820cf9a8f4962b653a1d0151c",
+      "density_sha256": "f453143fb7b0859087068bf5133f76da788c8b1ed3d70b04f18bee3d897f4e29",
+      "optimizer_tensors": 71,
+      "training_parameters": 1639451,
+      "deployment_parameters": 1637505,
+      "initial_deployment_sha256": "e11017868316226784fc1be3fa947be6f3ea6a433aaf9f5a7209ba4297361321",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "paired_training_manifest": "2164e89204b8d76d724ff87921d342a1b1ce0a1b6d5633ea00a9e76c7c122d3b",
+      "paired_crop_and_lr_trajectory": "35277becff4ba7bd854e7a0f84921cbe99039daa8cab0f782da6d9709e4b2b11"
+    },
+    "SHB/BJ-PL": {
+      "config": {
+        "variant": "shared_4",
+        "seed": 42,
+        "slots": 2,
+        "pretrained": true,
+        "density_weight": 0,
+        "loop_embedding": false,
+        "gradient_checkpointing": false,
+        "tile_size": 512,
+        "tile_overlap": 128,
+        "crop_mode": "random",
+        "batch_size": 8,
+        "workers": 4,
+        "precision": "bf16",
+        "epochs": 80,
+        "patience": 0,
+        "lr": 0.0002,
+        "weight_decay": 0.01,
+        "count_threshold": 0.31,
+        "localization_min_score": 0.05,
+        "stage": "pilot",
+        "label_policy": "shanghaitech_lc001_drop_only_logged_out_of_bounds",
+        "lr_schedule": "warmup_cosine",
+        "min_lr": 2e-05,
+        "warmup_fraction": 0.05,
+        "fixed_training_horizon": true,
+        "backbone_bn": "train",
+        "early_loss_weight": 0.25,
+        "audit_training": true,
+        "depth_screen": true,
+        "ema_decay": 0.99,
+        "train_crop_size": 768,
+        "loop_norm": true,
+        "hqr": true,
+        "qp_lcu": true,
+        "continuous_time": true,
+        "full_shb_train_only": true,
+        "qpc": true,
+        "density_regression": "dual",
+        "lc055a_count_region_factorial": {
+          "dataset": "shanghaitech_b",
+          "arm": "BJ-PL"
+        }
+      },
+      "config_sha256": "c131cfbcfc601d1dc1a8f8bea82889a93e5dd9ecb161806a45bccd54f1a0a41a",
+      "initial_sha256": "f4bbba159c08f028ce4d599ea5c307c972d8ea9b884c2b2c1ddcd40650c6e031",
+      "rng_sha256": "38d6204e3f98a94c382f1aeb1727b684b990d3f820cf9a8f4962b653a1d0151c",
+      "density_sha256": "f453143fb7b0859087068bf5133f76da788c8b1ed3d70b04f18bee3d897f4e29",
+      "optimizer_tensors": 71,
+      "training_parameters": 1639451,
+      "deployment_parameters": 1637505,
+      "initial_deployment_sha256": "e11017868316226784fc1be3fa947be6f3ea6a433aaf9f5a7209ba4297361321",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "paired_training_manifest": "9bb2424eb75fa758d999c2b3fa8f51aa362f7435662320b8051a53094f487c2d",
+      "paired_crop_and_lr_trajectory": "cd13fdee29e7bb3ae7bc96d450b3b9e50833ed737e0e4589a50323aa972d5ab4"
+    },
+    "SHB/BJ-PG": {
+      "config": {
+        "variant": "shared_4",
+        "seed": 42,
+        "slots": 2,
+        "pretrained": true,
+        "density_weight": 0,
+        "loop_embedding": false,
+        "gradient_checkpointing": false,
+        "tile_size": 512,
+        "tile_overlap": 128,
+        "crop_mode": "random",
+        "batch_size": 8,
+        "workers": 4,
+        "precision": "bf16",
+        "epochs": 80,
+        "patience": 0,
+        "lr": 0.0002,
+        "weight_decay": 0.01,
+        "count_threshold": 0.31,
+        "localization_min_score": 0.05,
+        "stage": "pilot",
+        "label_policy": "shanghaitech_lc001_drop_only_logged_out_of_bounds",
+        "lr_schedule": "warmup_cosine",
+        "min_lr": 2e-05,
+        "warmup_fraction": 0.05,
+        "fixed_training_horizon": true,
+        "backbone_bn": "train",
+        "early_loss_weight": 0.25,
+        "audit_training": true,
+        "depth_screen": true,
+        "ema_decay": 0.99,
+        "train_crop_size": 768,
+        "loop_norm": true,
+        "hqr": true,
+        "qp_lcu": true,
+        "continuous_time": true,
+        "full_shb_train_only": true,
+        "qpc": true,
+        "density_regression": "dual",
+        "lc055a_count_region_factorial": {
+          "dataset": "shanghaitech_b",
+          "arm": "BJ-PG"
+        }
+      },
+      "config_sha256": "ab6d1e3046349aabcc2140894152b0eb8ddaed0508dfb21fc6ceeaf65a1dd489",
+      "initial_sha256": "f4bbba159c08f028ce4d599ea5c307c972d8ea9b884c2b2c1ddcd40650c6e031",
+      "rng_sha256": "38d6204e3f98a94c382f1aeb1727b684b990d3f820cf9a8f4962b653a1d0151c",
+      "density_sha256": "f453143fb7b0859087068bf5133f76da788c8b1ed3d70b04f18bee3d897f4e29",
+      "optimizer_tensors": 71,
+      "training_parameters": 1639451,
+      "deployment_parameters": 1637505,
+      "initial_deployment_sha256": "e11017868316226784fc1be3fa947be6f3ea6a433aaf9f5a7209ba4297361321",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "paired_training_manifest": "9bb2424eb75fa758d999c2b3fa8f51aa362f7435662320b8051a53094f487c2d",
+      "paired_crop_and_lr_trajectory": "cd13fdee29e7bb3ae7bc96d450b3b9e50833ed737e0e4589a50323aa972d5ab4"
+    },
+    "SHB/BJ-PLG": {
+      "config": {
+        "variant": "shared_4",
+        "seed": 42,
+        "slots": 2,
+        "pretrained": true,
+        "density_weight": 0,
+        "loop_embedding": false,
+        "gradient_checkpointing": false,
+        "tile_size": 512,
+        "tile_overlap": 128,
+        "crop_mode": "random",
+        "batch_size": 8,
+        "workers": 4,
+        "precision": "bf16",
+        "epochs": 80,
+        "patience": 0,
+        "lr": 0.0002,
+        "weight_decay": 0.01,
+        "count_threshold": 0.31,
+        "localization_min_score": 0.05,
+        "stage": "pilot",
+        "label_policy": "shanghaitech_lc001_drop_only_logged_out_of_bounds",
+        "lr_schedule": "warmup_cosine",
+        "min_lr": 2e-05,
+        "warmup_fraction": 0.05,
+        "fixed_training_horizon": true,
+        "backbone_bn": "train",
+        "early_loss_weight": 0.25,
+        "audit_training": true,
+        "depth_screen": true,
+        "ema_decay": 0.99,
+        "train_crop_size": 768,
+        "loop_norm": true,
+        "hqr": true,
+        "qp_lcu": true,
+        "continuous_time": true,
+        "full_shb_train_only": true,
+        "qpc": true,
+        "density_regression": "dual",
+        "lc055a_count_region_factorial": {
+          "dataset": "shanghaitech_b",
+          "arm": "BJ-PLG"
+        }
+      },
+      "config_sha256": "2faccd49e895a8ecf62ece4245eceeee0b34701e108c238437a5349e51b2273c",
+      "initial_sha256": "f4bbba159c08f028ce4d599ea5c307c972d8ea9b884c2b2c1ddcd40650c6e031",
+      "rng_sha256": "38d6204e3f98a94c382f1aeb1727b684b990d3f820cf9a8f4962b653a1d0151c",
+      "density_sha256": "f453143fb7b0859087068bf5133f76da788c8b1ed3d70b04f18bee3d897f4e29",
+      "optimizer_tensors": 71,
+      "training_parameters": 1639451,
+      "deployment_parameters": 1637505,
+      "initial_deployment_sha256": "e11017868316226784fc1be3fa947be6f3ea6a433aaf9f5a7209ba4297361321",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "paired_training_manifest": "9bb2424eb75fa758d999c2b3fa8f51aa362f7435662320b8051a53094f487c2d",
+      "paired_crop_and_lr_trajectory": "cd13fdee29e7bb3ae7bc96d450b3b9e50833ed737e0e4589a50323aa972d5ab4"
+    },
+    "NWPU/BJ-PL": {
+      "config": {
+        "variant": "shared_4",
+        "seed": 42,
+        "slots": 2,
+        "pretrained": true,
+        "density_weight": 0,
+        "loop_embedding": false,
+        "gradient_checkpointing": false,
+        "tile_size": 512,
+        "tile_overlap": 128,
+        "crop_mode": "random",
+        "batch_size": 8,
+        "workers": 4,
+        "precision": "bf16",
+        "epochs": 80,
+        "patience": 0,
+        "lr": 0.0002,
+        "weight_decay": 0.01,
+        "count_threshold": 0.31,
+        "localization_min_score": 0.05,
+        "stage": "pilot",
+        "label_policy": "shanghaitech_lc001_drop_only_logged_out_of_bounds",
+        "lr_schedule": "warmup_cosine",
+        "min_lr": 2e-05,
+        "warmup_fraction": 0.05,
+        "fixed_training_horizon": true,
+        "backbone_bn": "train",
+        "early_loss_weight": 0.25,
+        "audit_training": true,
+        "depth_screen": true,
+        "ema_decay": 0.99,
+        "train_crop_size": 768,
+        "loop_norm": true,
+        "hqr": true,
+        "qp_lcu": true,
+        "continuous_time": true,
+        "full_shb_train_only": true,
+        "qpc": true,
+        "density_regression": "dual",
+        "lc055a_count_region_factorial": {
+          "dataset": "nwpu_crowd",
+          "arm": "BJ-PL"
+        }
+      },
+      "config_sha256": "02a79fce4e24afb4b771eaf9e0258c01b92686411b87e076ce72b8f1c7f4897c",
+      "initial_sha256": "f4bbba159c08f028ce4d599ea5c307c972d8ea9b884c2b2c1ddcd40650c6e031",
+      "rng_sha256": "38d6204e3f98a94c382f1aeb1727b684b990d3f820cf9a8f4962b653a1d0151c",
+      "density_sha256": "f453143fb7b0859087068bf5133f76da788c8b1ed3d70b04f18bee3d897f4e29",
+      "optimizer_tensors": 71,
+      "training_parameters": 1639451,
+      "deployment_parameters": 1637505,
+      "initial_deployment_sha256": "e11017868316226784fc1be3fa947be6f3ea6a433aaf9f5a7209ba4297361321",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "paired_training_manifest": "73a018f0f3370a81b51940017aed18c9f4c4207f8318a9a524973e57e64bc2fd",
+      "paired_crop_and_lr_trajectory": "ab428e9e236ce255c0937acdfbdfd2e0abd417df8f0184b326350eca969c51ba"
+    },
+    "NWPU/BJ-PG": {
+      "config": {
+        "variant": "shared_4",
+        "seed": 42,
+        "slots": 2,
+        "pretrained": true,
+        "density_weight": 0,
+        "loop_embedding": false,
+        "gradient_checkpointing": false,
+        "tile_size": 512,
+        "tile_overlap": 128,
+        "crop_mode": "random",
+        "batch_size": 8,
+        "workers": 4,
+        "precision": "bf16",
+        "epochs": 80,
+        "patience": 0,
+        "lr": 0.0002,
+        "weight_decay": 0.01,
+        "count_threshold": 0.31,
+        "localization_min_score": 0.05,
+        "stage": "pilot",
+        "label_policy": "shanghaitech_lc001_drop_only_logged_out_of_bounds",
+        "lr_schedule": "warmup_cosine",
+        "min_lr": 2e-05,
+        "warmup_fraction": 0.05,
+        "fixed_training_horizon": true,
+        "backbone_bn": "train",
+        "early_loss_weight": 0.25,
+        "audit_training": true,
+        "depth_screen": true,
+        "ema_decay": 0.99,
+        "train_crop_size": 768,
+        "loop_norm": true,
+        "hqr": true,
+        "qp_lcu": true,
+        "continuous_time": true,
+        "full_shb_train_only": true,
+        "qpc": true,
+        "density_regression": "dual",
+        "lc055a_count_region_factorial": {
+          "dataset": "nwpu_crowd",
+          "arm": "BJ-PG"
+        }
+      },
+      "config_sha256": "37dddadaabba8d7298625720a7301cfc8cb78f5e8d06169071329ef86a310a02",
+      "initial_sha256": "f4bbba159c08f028ce4d599ea5c307c972d8ea9b884c2b2c1ddcd40650c6e031",
+      "rng_sha256": "38d6204e3f98a94c382f1aeb1727b684b990d3f820cf9a8f4962b653a1d0151c",
+      "density_sha256": "f453143fb7b0859087068bf5133f76da788c8b1ed3d70b04f18bee3d897f4e29",
+      "optimizer_tensors": 71,
+      "training_parameters": 1639451,
+      "deployment_parameters": 1637505,
+      "initial_deployment_sha256": "e11017868316226784fc1be3fa947be6f3ea6a433aaf9f5a7209ba4297361321",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "paired_training_manifest": "73a018f0f3370a81b51940017aed18c9f4c4207f8318a9a524973e57e64bc2fd",
+      "paired_crop_and_lr_trajectory": "ab428e9e236ce255c0937acdfbdfd2e0abd417df8f0184b326350eca969c51ba"
+    },
+    "NWPU/BJ-PLG": {
+      "config": {
+        "variant": "shared_4",
+        "seed": 42,
+        "slots": 2,
+        "pretrained": true,
+        "density_weight": 0,
+        "loop_embedding": false,
+        "gradient_checkpointing": false,
+        "tile_size": 512,
+        "tile_overlap": 128,
+        "crop_mode": "random",
+        "batch_size": 8,
+        "workers": 4,
+        "precision": "bf16",
+        "epochs": 80,
+        "patience": 0,
+        "lr": 0.0002,
+        "weight_decay": 0.01,
+        "count_threshold": 0.31,
+        "localization_min_score": 0.05,
+        "stage": "pilot",
+        "label_policy": "shanghaitech_lc001_drop_only_logged_out_of_bounds",
+        "lr_schedule": "warmup_cosine",
+        "min_lr": 2e-05,
+        "warmup_fraction": 0.05,
+        "fixed_training_horizon": true,
+        "backbone_bn": "train",
+        "early_loss_weight": 0.25,
+        "audit_training": true,
+        "depth_screen": true,
+        "ema_decay": 0.99,
+        "train_crop_size": 768,
+        "loop_norm": true,
+        "hqr": true,
+        "qp_lcu": true,
+        "continuous_time": true,
+        "full_shb_train_only": true,
+        "qpc": true,
+        "density_regression": "dual",
+        "lc055a_count_region_factorial": {
+          "dataset": "nwpu_crowd",
+          "arm": "BJ-PLG"
+        }
+      },
+      "config_sha256": "37f38df1eacde8c71d6cf21df4bb8eff99084372e123406897d4d5ccbf1ff1f2",
+      "initial_sha256": "f4bbba159c08f028ce4d599ea5c307c972d8ea9b884c2b2c1ddcd40650c6e031",
+      "rng_sha256": "38d6204e3f98a94c382f1aeb1727b684b990d3f820cf9a8f4962b653a1d0151c",
+      "density_sha256": "f453143fb7b0859087068bf5133f76da788c8b1ed3d70b04f18bee3d897f4e29",
+      "optimizer_tensors": 71,
+      "training_parameters": 1639451,
+      "deployment_parameters": 1637505,
+      "initial_deployment_sha256": "e11017868316226784fc1be3fa947be6f3ea6a433aaf9f5a7209ba4297361321",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "paired_training_manifest": "73a018f0f3370a81b51940017aed18c9f4c4207f8318a9a524973e57e64bc2fd",
+      "paired_crop_and_lr_trajectory": "ab428e9e236ce255c0937acdfbdfd2e0abd417df8f0184b326350eca969c51ba"
+    }
+  },
+  "baseline_seed42_mae": {
+    "SHA/BJ-P/native512": 72.77352509310042,
+    "SHA/BJ-P/adaptive": 71.0332228080583,
+    "SHA/UJ-P/native512": 73.55566699840597,
+    "SHA/UJ-P/adaptive": 71.97939856848949,
+    "SHB/BJ-P/native512": 10.533779316303722,
+    "SHB/BJ-P/adaptive": 8.846456402458266,
+    "SHB/UJ-P/native512": 11.422571363671327,
+    "SHB/UJ-P/adaptive": 8.721562580919626,
+    "NWPU/BJ-P/native512": 100.03552655210989,
+    "NWPU/BJ-P/adaptive": 100.03241318585748,
+    "NWPU/UJ-P/native512": 85.85895372929043,
+    "NWPU/UJ-P/adaptive": 85.85370433939944
+  },
+  "weights": {
+    "sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+    "bytes": 46830571,
+    "historical_source": {
+      "requested": "IMAGENET1K_V1",
+      "loaded": true,
+      "url": "https://download.pytorch.org/models/resnet18-f37072fd.pth",
+      "cache_path": "/home/xinnan/loopcrowd-lc002/torch/hub/checkpoints/resnet18-f37072fd.pth",
+      "sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec"
+    }
+  },
+  "anchors": {
+    "reports/LC-054A/freeze.json": {
+      "bytes": 23171,
+      "sha256": "2c88d86ea93442a3a05b9ce96d596a324488075dd53f8298f8d75c94f717a7d7"
+    },
+    "reports/LC-054A/per_image.csv": {
+      "bytes": 1999925,
+      "sha256": "28201478f29d15c44f19f7faf8902b9ad319423e15074b736fcb63953da0904c"
+    },
+    "reports/LC-054A/resources.csv": {
+      "bytes": 6898,
+      "sha256": "69f85b3ac41140c3542cc2f175625ae37258fb6b74ac649c92cd655b7f408120"
+    },
+    "reports/LC-054A/evidence.json": {
+      "bytes": 3107,
+      "sha256": "ebbbfc8a154e0d6fabb53ef6f377b8badddf8f2f57b5688e59d1ab98d09cb35e"
+    },
+    "reports/LC-053A/freeze.json": {
+      "bytes": 893252,
+      "sha256": "ca1a9dcffbeec4a4190bebb5307e46748d7001be0d85f436bb0eebd565049b91"
+    },
+    "reports/LC-053A/per_image.csv": {
+      "bytes": 881921,
+      "sha256": "fab4b94cb9d55776d5b934a170705ab31ee322d05be35877db229ed689503599"
+    },
+    "reports/LC-047A/freeze.json": {
+      "bytes": 730166,
+      "sha256": "8cf39af1a6daf3fdc4ad6042e092a73ecb642a4ecd255f181d0dc2cf86743a0f"
+    },
+    "reports/LC-047A/per_image.csv": {
+      "bytes": 1976558,
+      "sha256": "195e1141e8ff31f134dce4fb899b752138cee879baa0c052633cc9e4611d5315"
+    },
+    "reports/LC-040A/freeze.json": {
+      "bytes": 621996,
+      "sha256": "8dfdb0e940e3c8e1978ef8a26554ebfb964b9ee4a6960ab105f1ae814ee5ffa7"
+    },
+    "reports/LC-032A/freeze.json": {
+      "bytes": 54516,
+      "sha256": "02b01054edfa37dc7949864a509a67832da4078a34aa073af33f2f4c6d82daae"
+    },
+    "reports/LC-032A/assets.json": {
+      "bytes": 2246968,
+      "sha256": "fbb98e813e6c6234a07d2aa2b545223d71635e62973792a277f2f5c3dc75bc7c"
+    }
+  },
+  "cpu_only": true
+}

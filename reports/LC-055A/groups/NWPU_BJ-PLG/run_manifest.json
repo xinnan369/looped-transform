@@ -1,0 +1,71 @@
+{
+  "raw_private": {
+    "bytes": 3878,
+    "sha256": "8114d3dda4bf5d21cbe322aea71cab42c4129d9bf389f3fed9d02df1f864349e"
+  },
+  "verified_fields": {
+    "execution": "completed",
+    "config": {
+      "variant": "shared_4",
+      "seed": 42,
+      "slots": 2,
+      "pretrained": true,
+      "density_weight": 0,
+      "loop_embedding": false,
+      "gradient_checkpointing": false,
+      "tile_size": 512,
+      "tile_overlap": 128,
+      "crop_mode": "random",
+      "batch_size": 8,
+      "workers": 4,
+      "precision": "bf16",
+      "epochs": 80,
+      "patience": 0,
+      "lr": 0.0002,
+      "weight_decay": 0.01,
+      "count_threshold": 0.31,
+      "localization_min_score": 0.05,
+      "stage": "pilot",
+      "label_policy": "shanghaitech_lc001_drop_only_logged_out_of_bounds",
+      "lr_schedule": "warmup_cosine",
+      "min_lr": 2e-05,
+      "warmup_fraction": 0.05,
+      "fixed_training_horizon": true,
+      "backbone_bn": "train",
+      "early_loss_weight": 0.25,
+      "audit_training": true,
+      "depth_screen": true,
+      "ema_decay": 0.99,
+      "train_crop_size": 768,
+      "loop_norm": true,
+      "hqr": true,
+      "qp_lcu": true,
+      "continuous_time": true,
+      "full_shb_train_only": true,
+      "qpc": true,
+      "density_regression": "dual",
+      "lc055a_count_region_factorial": {
+        "dataset": "nwpu_crowd",
+        "arm": "BJ-PLG"
+      }
+    },
+    "config_sha256": "37f38df1eacde8c71d6cf21df4bb8eff99084372e123406897d4d5ccbf1ff1f2",
+    "seed": 42,
+    "initial_state_sha256": "f4bbba159c08f028ce4d599ea5c307c972d8ea9b884c2b2c1ddcd40650c6e031",
+    "git_commit": "2214e38cbde50ba90da1136b45edf60ad49eb871",
+    "train_only": true,
+    "global_step": 31120,
+    "completed_epochs": 80,
+    "validation_sweeps": 0,
+    "official_forwards": 0,
+    "warmup_updates": 1556,
+    "updates_per_epoch": 389,
+    "best_epoch": 0,
+    "checkpoints": {
+      "last.pt": {
+        "path": "last.pt",
+        "sha256": "3cd70b0c82861703e59320623158f236062daf4e8777624fae287d9566536367"
+      }
+    }
+  }
+}
