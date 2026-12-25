@@ -1,0 +1,23 @@
+family,dataset,criterion,value,threshold,operator,passed,note
+technical,all,"3988 matched native512, 3000 actual 1024, 988 same-pass exact copies; frozen prereqs and budgets",1,1,==,True,separate from scientific screen
+same_protocol_comparison,SHA,adaptive BJ-P minus adaptive UJ-P mae,0.014137893427246695,0,<,False,2/3 seeds lower; not a technical gate
+same_protocol_comparison,SHA,adaptive BJ-P minus adaptive UJ-P rmse,-0.3220613417415545,0,<,True,2/3 seeds lower; not a technical gate
+same_protocol_comparison,SHA,adaptive BJ-P minus adaptive UJ-P game3,0.0073878489495058375,0,<,False,2/3 seeds lower; not a technical gate
+same_protocol_comparison,SHB,adaptive BJ-P minus adaptive UJ-P mae,0.7390640258476052,0,<,False,1/3 seeds lower; not a technical gate
+same_protocol_comparison,SHB,adaptive BJ-P minus adaptive UJ-P rmse,1.163905969879254,0,<,False,1/3 seeds lower; not a technical gate
+same_protocol_comparison,SHB,adaptive BJ-P minus adaptive UJ-P game3,-0.10821236208158425,0,<,True,2/3 seeds lower; not a technical gate
+same_protocol_comparison,NWPU,adaptive BJ-P minus adaptive UJ-P mae,14.178708846457965,0,<,False,0/1 seeds lower; not a technical gate
+same_protocol_comparison,NWPU,adaptive BJ-P minus adaptive UJ-P rmse,32.007772262096864,0,<,False,0/1 seeds lower; not a technical gate
+same_protocol_comparison,NWPU,adaptive BJ-P minus adaptive UJ-P game3,12.149241504507927,0,<,False,0/1 seeds lower; not a technical gate
+practical_components,SHA,MAE relative reduction (%),3.412028101597332,2,>=,True,unrounded domain mean; BJ-P only
+practical_components,SHA,MAE relative worsening (%),-3.412028101597332,1,<=,True,unrounded domain mean; BJ-P only
+practical_components,SHA,RMSE relative worsening (%),-4.533022592476635,3,<=,True,unrounded domain mean; BJ-P only
+secondary_absolute,SHA,adaptive BJ-P mean MAE,70.63938262457104,70,<,False,not technical acceptance
+practical_components,SHB,MAE relative reduction (%),10.713044936768327,2,>=,True,unrounded domain mean; BJ-P only
+practical_components,SHB,MAE relative worsening (%),-10.713044936768327,1,<=,True,unrounded domain mean; BJ-P only
+practical_components,SHB,RMSE relative worsening (%),-24.756624209680172,3,<=,True,unrounded domain mean; BJ-P only
+secondary_absolute,SHB,adaptive BJ-P mean MAE,9.834059418093556,10,<,True,not technical acceptance
+practical_components,NWPU,MAE relative reduction (%),0.0031122605735467474,2,>=,False,unrounded domain mean; BJ-P only
+practical_components,NWPU,MAE relative worsening (%),-0.0031122605735467474,1,<=,True,unrounded domain mean; BJ-P only
+practical_components,NWPU,RMSE relative worsening (%),-9.516093637994665e-07,3,<=,True,unrounded domain mean; BJ-P only
+practical_overall,all,2/3 MAE reduction >=2%; remaining worsening <=1%; each RMSE worsening <=3%,1,1,==,True,fixed old BJ-inspired threshold; no retuning

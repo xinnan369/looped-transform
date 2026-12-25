@@ -1,0 +1,111 @@
+{
+  "status": "READY_FOR_REVIEW",
+  "issue": 165,
+  "binding": {
+    "revision": "d25093a0abe13edee72acdb9ba1c5e7e40278348",
+    "freeze": {
+      "bytes": 23171,
+      "sha256": "2c88d86ea93442a3a05b9ce96d596a324488075dd53f8298f8d75c94f717a7d7"
+    },
+    "scheduler_owner_released": true,
+    "idle_snapshots": [
+      {
+        "name": "NVIDIA GeForce RTX 3090",
+        "free_MiB": 23080,
+        "utilization_percent": 1,
+        "other_compute_processes": []
+      },
+      {
+        "name": "NVIDIA GeForce RTX 3090",
+        "free_MiB": 23080,
+        "utilization_percent": 1,
+        "other_compute_processes": []
+      },
+      {
+        "name": "NVIDIA GeForce RTX 3090",
+        "free_MiB": 23080,
+        "utilization_percent": 1,
+        "other_compute_processes": []
+      }
+    ],
+    "device": "cuda:0",
+    "cap_seconds": 5400
+  },
+  "gpu_accounting": {
+    "status": "COMPLETED",
+    "cumulative_gpu_wall_s": 932.9547487039963
+  },
+  "scientific": {
+    "nwpu_trigger_ids": [
+      "3187",
+      "3246",
+      "3272",
+      "3390",
+      "3432",
+      "3503"
+    ],
+    "nwpu_trigger_count": 6,
+    "nwpu_trigger_occupied": 0,
+    "practical": true,
+    "mae_relative_worsening_percent": {
+      "SHA": -3.412028101597332,
+      "SHB": -10.713044936768327,
+      "NWPU": -0.0031122605735467474
+    },
+    "rmse_relative_worsening_percent": {
+      "SHA": -4.533022592476635,
+      "SHB": -24.756624209680172,
+      "NWPU": -9.516093637994665e-07
+    }
+  },
+  "files": {
+    "freeze.json": {
+      "bytes": 23171,
+      "sha256": "2c88d86ea93442a3a05b9ce96d596a324488075dd53f8298f8d75c94f717a7d7"
+    },
+    "gates.csv": {
+      "bytes": 2840,
+      "sha256": "34a5b1a22830b78768f9f6bacf69126aa10ca5af4e52aa52897925d99d3ddbb3"
+    },
+    "paired_bootstrap.csv": {
+      "bytes": 56961,
+      "sha256": "d864b1000e2a50bc115a8c1df0325882f014fa13b02dee3f1ac89e756215df2f"
+    },
+    "paired_deltas.csv": {
+      "bytes": 28264,
+      "sha256": "096d10be4bae3f93c73d95983dc7f51b1d743101f7506e1518b09e584c7e731c"
+    },
+    "paper_tables.md": {
+      "bytes": 742,
+      "sha256": "ddef8e1200bf71c7458a096c02b8f97f444527b5a1c31f837813573a9b423769"
+    },
+    "per_image.csv": {
+      "bytes": 1999925,
+      "sha256": "28201478f29d15c44f19f7faf8902b9ad319423e15074b736fcb63953da0904c"
+    },
+    "protocol.md": {
+      "bytes": 5788,
+      "sha256": "b92703c6231e03c1329b696c964297f80e5a968311e79cf6f35945ed6a9a14d4"
+    },
+    "resources.csv": {
+      "bytes": 6898,
+      "sha256": "69f85b3ac41140c3542cc2f175625ae37258fb6b74ac649c92cd655b7f408120"
+    },
+    "results.md": {
+      "bytes": 1517,
+      "sha256": "6a72c61f434e0c48fb23d26d1de10fcd398154f5f8651cfbbb27cf82bffb3145"
+    },
+    "seed_metrics.csv": {
+      "bytes": 9014,
+      "sha256": "e8c9c87eab7c65b44b16f9331d5db9973ad4e997f20a4d0457a3f2c18ce98ae9"
+    },
+    "strata.csv": {
+      "bytes": 41863,
+      "sha256": "312df571a159169ede9745b57abf1245c6d210002429032ea97b00ffb78ffd93"
+    },
+    "tests.txt": {
+      "bytes": 1036,
+      "sha256": "0f1c6c4f90eabe22aba71a50091eae243af9de22bf35f3f95d13192fee285188"
+    }
+  }
+}

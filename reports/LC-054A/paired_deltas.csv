@@ -1,0 +1,421 @@
+dataset,seed,contrast,metric,delta,sample_sd,negative_seeds,ties,positive_seeds
+SHA,42,BJ-P adaptive minus 512,mae,-1.7403022850421195,,,,
+SHA,43,BJ-P adaptive minus 512,mae,-2.5441188900555716,,,,
+SHA,44,BJ-P adaptive minus 512,mae,-3.201714640489584,,,,
+SHA,mean,BJ-P adaptive minus 512,mae,-2.4953786051957585,0.7319243333089755,3,0,0
+SHA,42,BJ-P adaptive minus 512,rmse,-6.944087232516949,,,,
+SHA,43,BJ-P adaptive minus 512,rmse,-3.040929595200268,,,,
+SHA,44,BJ-P adaptive minus 512,rmse,-6.1284748924198595,,,,
+SHA,mean,BJ-P adaptive minus 512,rmse,-5.371163906712359,2.0588345810775657,3,0,0
+SHA,42,BJ-P adaptive minus 512,bias,10.311068975538287,,,,
+SHA,43,BJ-P adaptive minus 512,bias,0.4278524498034004,,,,
+SHA,44,BJ-P adaptive minus 512,bias,9.753494273782993,,,,
+SHA,mean,BJ-P adaptive minus 512,bias,6.830805233041559,5.552123525759522,0,0,3
+SHA,42,BJ-P adaptive minus 512,nae,0.0013560626996539094,,,,
+SHA,43,BJ-P adaptive minus 512,nae,-0.007017764692288653,,,,
+SHA,44,BJ-P adaptive minus 512,nae,-0.0017609334618630956,,,,
+SHA,mean,BJ-P adaptive minus 512,nae,-0.0024742118181659465,0.004232235911157301,2,0,1
+SHA,42,BJ-P adaptive minus 512,game0,-1.707335252075083,,,,
+SHA,43,BJ-P adaptive minus 512,game0,-2.5001628460995278,,,,
+SHA,44,BJ-P adaptive minus 512,game0,-3.15775859653354,,,,
+SHA,mean,BJ-P adaptive minus 512,game0,-2.455085564902717,0.7262616198709568,3,0,0
+SHA,42,BJ-P adaptive minus 512,game1,-0.9726362765299825,,,,
+SHA,43,BJ-P adaptive minus 512,game1,-2.42623022466573,,,,
+SHA,44,BJ-P adaptive minus 512,game1,-3.892846178115718,,,,
+SHA,mean,BJ-P adaptive minus 512,game1,-2.4305708931038104,1.4601097898383224,3,0,0
+SHA,42,BJ-P adaptive minus 512,game2,-0.9308927650541818,,,,
+SHA,43,BJ-P adaptive minus 512,game2,-1.7797254460044059,,,,
+SHA,44,BJ-P adaptive minus 512,game2,-3.1212576854278495,,,,
+SHA,mean,BJ-P adaptive minus 512,game2,-1.9439586321621458,1.104379475396717,3,0,0
+SHA,42,BJ-P adaptive minus 512,game3,-0.9399597089279155,,,,
+SHA,43,BJ-P adaptive minus 512,game3,-1.5302435478949121,,,,
+SHA,44,BJ-P adaptive minus 512,game3,-2.077886648713786,,,,
+SHA,mean,BJ-P adaptive minus 512,game3,-1.5160299685122045,0.5690966081885926,3,0,0
+SHA,42,UJ-P adaptive minus 512,mae,-1.5762684299164818,,,,
+SHA,43,UJ-P adaptive minus 512,mae,-2.9004985835863693,,,,
+SHA,44,UJ-P adaptive minus 512,mae,-1.826455320641756,,,,
+SHA,mean,UJ-P adaptive minus 512,mae,-2.1010741113815357,0.703532504680969,3,0,0
+SHA,42,UJ-P adaptive minus 512,rmse,-1.4707817840252773,,,,
+SHA,43,UJ-P adaptive minus 512,rmse,-4.474489477774284,,,,
+SHA,44,UJ-P adaptive minus 512,rmse,-2.6544951250840256,,,,
+SHA,mean,UJ-P adaptive minus 512,rmse,-2.8665887956278624,1.513044206619659,3,0,0
+SHA,42,UJ-P adaptive minus 512,bias,4.304726484662892,,,,
+SHA,43,UJ-P adaptive minus 512,bias,4.6018678847072945,,,,
+SHA,44,UJ-P adaptive minus 512,bias,6.410200103690123,,,,
+SHA,mean,UJ-P adaptive minus 512,bias,5.10559815768677,1.1395450544150894,0,0,3
+SHA,42,UJ-P adaptive minus 512,nae,-0.002693715628440424,,,,
+SHA,43,UJ-P adaptive minus 512,nae,-0.0036566167305275288,,,,
+SHA,44,UJ-P adaptive minus 512,nae,-0.0019359032314485713,,,,
+SHA,mean,UJ-P adaptive minus 512,nae,-0.0027620785301388415,0.0008623913561861621,3,0,0
+SHA,42,UJ-P adaptive minus 512,game0,-1.5323123859604237,,,,
+SHA,43,UJ-P adaptive minus 512,game0,-2.8331187189033358,,,,
+SHA,44,UJ-P adaptive minus 512,game0,-1.7664120301002981,,,,
+SHA,mean,UJ-P adaptive minus 512,game0,-2.043947711654686,0.6933929764988901,3,0,0
+SHA,42,UJ-P adaptive minus 512,game1,-1.201033799017111,,,,
+SHA,43,UJ-P adaptive minus 512,game1,-2.596192955717342,,,,
+SHA,44,UJ-P adaptive minus 512,game1,-2.476715435550048,,,,
+SHA,mean,UJ-P adaptive minus 512,game1,-2.091314063428167,0.7733161910604204,3,0,0
+SHA,42,UJ-P adaptive minus 512,game2,-0.949929499581728,,,,
+SHA,43,UJ-P adaptive minus 512,game2,-2.4294810319478017,,,,
+SHA,44,UJ-P adaptive minus 512,game2,-1.9847737238354313,,,,
+SHA,mean,UJ-P adaptive minus 512,game2,-1.788061418454987,0.7591376571793591,3,0,0
+SHA,42,UJ-P adaptive minus 512,game3,-0.6517971748346838,,,,
+SHA,43,UJ-P adaptive minus 512,game3,-1.7088629742434875,,,,
+SHA,44,UJ-P adaptive minus 512,game3,-1.414369421720039,,,,
+SHA,mean,UJ-P adaptive minus 512,game3,-1.2583431902660702,0.5455320015784949,3,0,0
+SHA,42,BJ-P minus UJ-P at 512,mae,-0.7821419053055507,,,,
+SHA,43,BJ-P minus UJ-P at 512,mae,0.6624039423136594,,,,
+SHA,44,BJ-P minus UJ-P at 512,mae,1.3450651247162995,,,,
+SHA,mean,BJ-P minus UJ-P at 512,mae,0.40844238724146936,1.0861053313259303,1,0,2
+SHA,42,BJ-P minus UJ-P at 512,rmse,3.6346087393974216,,,,
+SHA,43,BJ-P minus UJ-P at 512,rmse,-0.06855754711308748,,,,
+SHA,44,BJ-P minus UJ-P at 512,rmse,2.981490115744492,,,,
+SHA,mean,BJ-P minus UJ-P at 512,rmse,2.182513769342942,1.976646791404293,1,0,2
+SHA,42,BJ-P minus UJ-P at 512,bias,-3.977246320400319,,,,
+SHA,43,BJ-P minus UJ-P at 512,bias,0.47078318869623903,,,,
+SHA,44,BJ-P minus UJ-P at 512,bias,-1.9305557265857551,,,,
+SHA,mean,BJ-P minus UJ-P at 512,bias,-1.812339619429945,2.226369896140744,2,0,1
+SHA,42,BJ-P minus UJ-P at 512,nae,0.00027566390864833257,,,,
+SHA,43,BJ-P minus UJ-P at 512,nae,0.0031581505022796885,,,,
+SHA,44,BJ-P minus UJ-P at 512,nae,0.00016695003431771438,,,,
+SHA,mean,BJ-P minus UJ-P at 512,nae,0.001200254815081912,0.0016964584634109772,0,0,3
+SHA,42,BJ-P minus UJ-P at 512,game0,-0.8151089382725729,,,,
+SHA,43,BJ-P minus UJ-P at 512,game0,0.6184478983576298,,,,
+SHA,44,BJ-P minus UJ-P at 512,game0,1.3450651247162995,,,,
+SHA,mean,BJ-P minus UJ-P at 512,game0,0.38280136160045214,1.0991974178084216,1,0,2
+SHA,42,BJ-P minus UJ-P at 512,game1,-0.5631114973086255,,,,
+SHA,43,BJ-P minus UJ-P at 512,game1,0.03701743227632903,,,,
+SHA,44,BJ-P minus UJ-P at 512,game1,0.5772806199071425,,,,
+SHA,mean,BJ-P minus UJ-P at 512,game1,0.017062184958282007,0.5704578899214287,1,0,2
+SHA,42,BJ-P minus UJ-P at 512,game2,-0.408599652734182,,,,
+SHA,43,BJ-P minus UJ-P at 512,game2,-0.20512538012236803,,,,
+SHA,44,BJ-P minus UJ-P at 512,game2,0.5735802395105054,,,,
+SHA,mean,BJ-P minus UJ-P at 512,game2,-0.013381597782014865,0.5184048550429337,2,0,1
+SHA,42,BJ-P minus UJ-P at 512,game3,0.8824048507498361,,,,
+SHA,43,BJ-P minus UJ-P at 512,game3,-0.40872148934049335,,,,
+SHA,44,BJ-P minus UJ-P at 512,game3,0.32154052017757806,,,,
+SHA,mean,BJ-P minus UJ-P at 512,game3,0.2650746271956403,0.6474126229240885,1,0,2
+SHA,42,BJ-P minus UJ-P at adaptive,mae,-0.9461757604311885,,,,
+SHA,43,BJ-P minus UJ-P at adaptive,mae,1.018783635844457,,,,
+SHA,44,BJ-P minus UJ-P at adaptive,mae,-0.030194195131528545,,,,
+SHA,mean,BJ-P minus UJ-P at adaptive,mae,0.014137893427246695,0.983229554992106,2,0,1
+SHA,42,BJ-P minus UJ-P at adaptive,rmse,-1.8386967090942505,,,,
+SHA,43,BJ-P minus UJ-P at adaptive,rmse,1.3650023354609289,,,,
+SHA,44,BJ-P minus UJ-P at adaptive,rmse,-0.4924896515913417,,,,
+SHA,mean,BJ-P minus UJ-P at adaptive,rmse,-0.3220613417415545,1.608634902213561,2,0,1
+SHA,42,BJ-P minus UJ-P at adaptive,bias,2.029096170475076,,,,
+SHA,43,BJ-P minus UJ-P at adaptive,bias,-3.703232246207655,,,,
+SHA,44,BJ-P minus UJ-P at adaptive,bias,1.4127384435071146,,,,
+SHA,mean,BJ-P minus UJ-P at adaptive,bias,-0.08713254407515485,3.1467613515677266,1,0,2
+SHA,42,BJ-P minus UJ-P at adaptive,nae,0.004325442236742666,,,,
+SHA,43,BJ-P minus UJ-P at adaptive,nae,-0.00020299745948143544,,,,
+SHA,44,BJ-P minus UJ-P at adaptive,nae,0.0003419198039031901,,,,
+SHA,mean,BJ-P minus UJ-P at adaptive,nae,0.001488121527054807,0.002472251061927441,1,0,2
+SHA,42,BJ-P minus UJ-P at adaptive,game0,-0.9901318043872323,,,,
+SHA,43,BJ-P minus UJ-P at adaptive,game0,0.9514037711614378,,,,
+SHA,44,BJ-P minus UJ-P at adaptive,game0,-0.046281441716942595,,,,
+SHA,mean,BJ-P minus UJ-P at adaptive,game0,-0.02833649164757901,0.970892174087844,2,0,1
+SHA,42,BJ-P minus UJ-P at adaptive,game1,-0.3347139748214971,,,,
+SHA,43,BJ-P minus UJ-P at adaptive,game1,0.2069801633279411,,,,
+SHA,44,BJ-P minus UJ-P at adaptive,game1,-0.8388501226585277,,,,
+SHA,mean,BJ-P minus UJ-P at adaptive,game1,-0.3221946447173612,0.5230275298598793,2,0,1
+SHA,42,BJ-P minus UJ-P at adaptive,game2,-0.3895629182066358,,,,
+SHA,43,BJ-P minus UJ-P at adaptive,game2,0.44463020582102786,,,,
+SHA,44,BJ-P minus UJ-P at adaptive,game2,-0.5629037220819129,,,,
+SHA,mean,BJ-P minus UJ-P at adaptive,game2,-0.1692788114891736,0.5386789115262586,2,0,1
+SHA,42,BJ-P minus UJ-P at adaptive,game3,0.5942423166566044,,,,
+SHA,43,BJ-P minus UJ-P at adaptive,game3,-0.23010206299191793,,,,
+SHA,44,BJ-P minus UJ-P at adaptive,game3,-0.341976706816169,,,,
+SHA,mean,BJ-P minus UJ-P at adaptive,game3,0.0073878489495058375,0.5112999204806679,2,0,1
+SHA,42,change in BJ-P minus UJ-P,mae,-0.16403385512563773,,,,
+SHA,43,change in BJ-P minus UJ-P,mae,0.3563796935307977,,,,
+SHA,44,change in BJ-P minus UJ-P,mae,-1.375259319847828,,,,
+SHA,mean,change in BJ-P minus UJ-P,mae,-0.39430449381422267,0.8884885162146227,2,0,1
+SHA,42,change in BJ-P minus UJ-P,rmse,-5.473305448491672,,,,
+SHA,43,change in BJ-P minus UJ-P,rmse,1.4335598825740163,,,,
+SHA,44,change in BJ-P minus UJ-P,rmse,-3.473979767335834,,,,
+SHA,mean,change in BJ-P minus UJ-P,rmse,-2.5045751110844967,3.5540126921608786,2,0,1
+SHA,42,change in BJ-P minus UJ-P,bias,6.006342490875395,,,,
+SHA,43,change in BJ-P minus UJ-P,bias,-4.174015434903894,,,,
+SHA,44,change in BJ-P minus UJ-P,bias,3.3432941700928698,,,,
+SHA,mean,change in BJ-P minus UJ-P,bias,1.7252070753547901,5.279543186570476,1,0,2
+SHA,42,change in BJ-P minus UJ-P,nae,0.004049778328094333,,,,
+SHA,43,change in BJ-P minus UJ-P,nae,-0.003361147961761124,,,,
+SHA,44,change in BJ-P minus UJ-P,nae,0.00017496976958547572,,,,
+SHA,mean,change in BJ-P minus UJ-P,nae,0.00028786671197289504,0.0037067528118446226,1,0,2
+SHA,42,change in BJ-P minus UJ-P,game0,-0.17502286611465934,,,,
+SHA,43,change in BJ-P minus UJ-P,game0,0.332955872803808,,,,
+SHA,44,change in BJ-P minus UJ-P,game0,-1.391346566433242,,,,
+SHA,mean,change in BJ-P minus UJ-P,game0,-0.41113785324803115,0.8860685305615218,2,0,1
+SHA,42,change in BJ-P minus UJ-P,game1,0.2283975224871284,,,,
+SHA,43,change in BJ-P minus UJ-P,game1,0.16996273105161208,,,,
+SHA,44,change in BJ-P minus UJ-P,game1,-1.4161307425656702,,,,
+SHA,mean,change in BJ-P minus UJ-P,game1,-0.33925682967564325,0.9330577283372322,1,0,2
+SHA,42,change in BJ-P minus UJ-P,game2,0.019036734527546173,,,,
+SHA,43,change in BJ-P minus UJ-P,game2,0.6497555859433959,,,,
+SHA,44,change in BJ-P minus UJ-P,game2,-1.1364839615924183,,,,
+SHA,mean,change in BJ-P minus UJ-P,game2,-0.15589721370715873,0.9058776655702326,1,0,2
+SHA,42,change in BJ-P minus UJ-P,game3,-0.28816253409323167,,,,
+SHA,43,change in BJ-P minus UJ-P,game3,0.17861942634857542,,,,
+SHA,44,change in BJ-P minus UJ-P,game3,-0.663517226993747,,,,
+SHA,mean,change in BJ-P minus UJ-P,game3,-0.25768677824613445,0.4218946722779166,2,0,1
+SHA,42,BJ-P adaptive vs 512,fraction_abs_error_improved,0.4725274725274725,,,,
+SHA,43,BJ-P adaptive vs 512,fraction_abs_error_improved,0.5879120879120879,,,,
+SHA,44,BJ-P adaptive vs 512,fraction_abs_error_improved,0.4945054945054945,,,,
+SHA,mean,BJ-P adaptive vs 512,fraction_abs_error_improved,0.5183150183150184,0.061266405434716974,,,
+SHA,42,UJ-P adaptive vs 512,fraction_abs_error_improved,0.5054945054945055,,,,
+SHA,43,UJ-P adaptive vs 512,fraction_abs_error_improved,0.5604395604395604,,,,
+SHA,44,UJ-P adaptive vs 512,fraction_abs_error_improved,0.5384615384615384,,,,
+SHA,mean,UJ-P adaptive vs 512,fraction_abs_error_improved,0.5347985347985348,0.02765507119146796,,,
+SHB,42,BJ-P adaptive minus 512,mae,-1.6873229138454562,,,,
+SHB,43,BJ-P adaptive minus 512,mae,0.2837983513680662,,,,
+SHB,44,BJ-P adaptive minus 512,mae,-2.136277653275517,,,,
+SHB,mean,BJ-P adaptive minus 512,mae,-1.1799340719176357,1.2873517564160748,2,0,1
+SHB,42,BJ-P adaptive minus 512,rmse,-6.471671249451001,,,,
+SHB,43,BJ-P adaptive minus 512,rmse,-2.4785559834371895,,,,
+SHB,44,BJ-P adaptive minus 512,rmse,-6.581847526204848,,,,
+SHB,mean,BJ-P adaptive minus 512,rmse,-5.177358253031013,2.3378804440696737,3,0,0
+SHB,42,BJ-P adaptive minus 512,bias,5.151846078881929,,,,
+SHB,43,BJ-P adaptive minus 512,bias,-1.4050305915324088,,,,
+SHB,44,BJ-P adaptive minus 512,bias,5.047549746538088,,,,
+SHB,mean,BJ-P adaptive minus 512,bias,2.931455077962536,3.755868794638114,1,0,2
+SHB,42,BJ-P adaptive minus 512,nae,-0.0016484011971954066,,,,
+SHB,43,BJ-P adaptive minus 512,nae,0.010858978039442552,,,,
+SHB,44,BJ-P adaptive minus 512,nae,-0.005361994701277947,,,,
+SHB,mean,BJ-P adaptive minus 512,nae,0.0012828607136563992,0.00849848289145229,2,0,1
+SHB,42,BJ-P adaptive minus 512,game0,-1.652773511223419,,,,
+SHB,43,BJ-P adaptive minus 512,game0,0.2598232770619173,,,,
+SHB,44,BJ-P adaptive minus 512,game0,-2.067017106673246,,,,
+SHB,mean,BJ-P adaptive minus 512,game0,-1.153322446944916,1.2412232140319877,2,0,1
+SHB,42,BJ-P adaptive minus 512,game1,-1.2110480903352538,,,,
+SHB,43,BJ-P adaptive minus 512,game1,1.2937870464426027,,,,
+SHB,44,BJ-P adaptive minus 512,game1,-1.9907052718376512,,,,
+SHB,mean,BJ-P adaptive minus 512,game1,-0.6359887719101008,1.7160980047745527,2,0,1
+SHB,42,BJ-P adaptive minus 512,game2,-1.100589483231463,,,,
+SHB,43,BJ-P adaptive minus 512,game2,0.610967818933446,,,,
+SHB,44,BJ-P adaptive minus 512,game2,-1.6084947927812223,,,,
+SHB,mean,BJ-P adaptive minus 512,game2,-0.6993721523597465,1.1628564318709738,2,0,1
+SHB,42,BJ-P adaptive minus 512,game3,-1.0442704386648245,,,,
+SHB,43,BJ-P adaptive minus 512,game3,0.1653574110703815,,,,
+SHB,44,BJ-P adaptive minus 512,game3,-1.423634241428001,,,,
+SHB,mean,BJ-P adaptive minus 512,game3,-0.7675157563408147,0.8298605205506422,2,0,1
+SHB,42,UJ-P adaptive minus 512,mae,-2.7010087827517015,,,,
+SHB,43,UJ-P adaptive minus 512,mae,-2.479365823472097,,,,
+SHB,44,UJ-P adaptive minus 512,mae,-2.090430860650784,,,,
+SHB,mean,UJ-P adaptive minus 512,mae,-2.4236018222915274,0.30908504915317153,3,0,0
+SHB,42,UJ-P adaptive minus 512,rmse,-8.809113389720887,,,,
+SHB,43,UJ-P adaptive minus 512,rmse,-7.950464785597232,,,,
+SHB,44,UJ-P adaptive minus 512,rmse,-6.4317186134662325,,,,
+SHB,mean,UJ-P adaptive minus 512,rmse,-7.730432262928116,1.203873836336196,3,0,0
+SHB,42,UJ-P adaptive minus 512,bias,6.169279772322038,,,,
+SHB,43,UJ-P adaptive minus 512,bias,3.047866087665228,,,,
+SHB,44,UJ-P adaptive minus 512,bias,3.0394421405047334,,,,
+SHB,mean,UJ-P adaptive minus 512,bias,4.085529333497333,1.8045857306312862,0,0,3
+SHB,42,UJ-P adaptive minus 512,nae,-0.004435309467969675,,,,
+SHB,43,UJ-P adaptive minus 512,nae,-0.003920546766586264,,,,
+SHB,44,UJ-P adaptive minus 512,nae,-0.0036945886470982348,,,,
+SHB,mean,UJ-P adaptive minus 512,nae,-0.0040168149605513915,0.0003796281173663191,3,0,0
+SHB,42,UJ-P adaptive minus 512,game0,-2.6085935558436475,,,,
+SHB,43,UJ-P adaptive minus 512,game0,-2.478032873119803,,,,
+SHB,44,UJ-P adaptive minus 512,game0,-2.0784088357105848,,,,
+SHB,mean,UJ-P adaptive minus 512,game0,-2.3883450882246784,0.2762370059119326,3,0,0
+SHB,42,UJ-P adaptive minus 512,game1,-2.309096802054343,,,,
+SHB,43,UJ-P adaptive minus 512,game1,-1.7626952028894838,,,,
+SHB,44,UJ-P adaptive minus 512,game1,-1.1992707781982972,,,,
+SHB,mean,UJ-P adaptive minus 512,game1,-1.7570209277140414,0.5549347699109375,3,0,0
+SHB,42,UJ-P adaptive minus 512,game2,-1.8910555374307734,,,,
+SHB,43,UJ-P adaptive minus 512,game2,-1.7909649614935077,,,,
+SHB,44,UJ-P adaptive minus 512,game2,-1.1028325940942523,,,,
+SHB,mean,UJ-P adaptive minus 512,game2,-1.5949510310061779,0.42911530829060507,3,0,0
+SHB,42,UJ-P adaptive minus 512,game3,-1.4929715939272796,,,,
+SHB,43,UJ-P adaptive minus 512,game3,-1.5810829261303283,,,,
+SHB,44,UJ-P adaptive minus 512,game3,-0.9668482449017262,,,,
+SHB,mean,UJ-P adaptive minus 512,game3,-1.346967588319778,0.3321278942607458,3,0,0
+SHB,42,BJ-P minus UJ-P at 512,mae,-0.8887920473676054,,,,
+SHB,43,BJ-P minus UJ-P at 512,mae,-0.43811229873380775,,,,
+SHB,44,BJ-P minus UJ-P at 512,mae,-0.18690682747744702,,,,
+SHB,mean,BJ-P minus UJ-P at 512,mae,-0.5046037245262868,0.3556354140872384,3,0,0
+SHB,42,BJ-P minus UJ-P at 512,rmse,-1.83229587278052,,,,
+SHB,43,BJ-P minus UJ-P at 512,rmse,-1.384168645711366,,,,
+SHB,44,BJ-P minus UJ-P at 512,rmse,-0.9510396015616642,,,,
+SHB,mean,BJ-P minus UJ-P at 512,rmse,-1.38916804001785,0.4406494063858638,3,0,0
+SHB,42,BJ-P minus UJ-P at 512,bias,1.5752472271384779,,,,
+SHB,43,BJ-P minus UJ-P at 512,bias,0.7097965763082197,,,,
+SHB,44,BJ-P minus UJ-P at 512,bias,-0.5746694874099756,,,,
+SHB,mean,BJ-P minus UJ-P at 512,bias,0.5701247720122407,1.0817424044384016,1,0,2
+SHB,42,BJ-P minus UJ-P at 512,nae,-0.005216940784880733,,,,
+SHB,43,BJ-P minus UJ-P at 512,nae,-0.001985994137098532,,,,
+SHB,44,BJ-P minus UJ-P at 512,nae,-0.0009810587755979677,,,,
+SHB,mean,BJ-P minus UJ-P at 512,nae,-0.002727997899192411,0.0022132784023620824,3,0,0
+SHB,42,BJ-P minus UJ-P at 512,game0,-0.8308049829358666,,,,
+SHB,43,BJ-P minus UJ-P at 512,game0,-0.4373896836667299,,,,
+SHB,44,BJ-P minus UJ-P at 512,game0,-0.18367558656020222,,,,
+SHB,mean,BJ-P minus UJ-P at 512,game0,-0.4839567510542662,0.32606821791948604,3,0,0
+SHB,42,BJ-P minus UJ-P at 512,game1,-1.0998404171737608,,,,
+SHB,43,BJ-P minus UJ-P at 512,game1,-0.9817559969914456,,,,
+SHB,44,BJ-P minus UJ-P at 512,game1,-0.23767180270265342,,,,
+SHB,mean,BJ-P minus UJ-P at 512,game1,-0.77308940562262,0.46742912800752007,3,0,0
+SHB,42,BJ-P minus UJ-P at 512,game2,-1.0597209485065697,,,,
+SHB,43,BJ-P minus UJ-P at 512,game2,-0.716347264669686,,,,
+SHB,44,BJ-P minus UJ-P at 512,game2,-0.16783724812198741,,,,
+SHB,mean,BJ-P minus UJ-P at 512,game2,-0.6479684870994143,0.44985650675457317,3,0,0
+SHB,42,BJ-P minus UJ-P at 512,game3,-0.941790676235172,,,,
+SHB,43,BJ-P minus UJ-P at 512,game3,-0.7598234507976827,,,,
+SHB,44,BJ-P minus UJ-P at 512,game3,-0.3613784551487882,,,,
+SHB,mean,BJ-P minus UJ-P at 512,game3,-0.6876641940605476,0.29685822431970643,3,0,0
+SHB,42,BJ-P minus UJ-P at adaptive,mae,0.12489382153863993,,,,
+SHB,43,BJ-P minus UJ-P at adaptive,mae,2.3250518761063557,,,,
+SHB,44,BJ-P minus UJ-P at adaptive,mae,-0.23275362010218004,,,,
+SHB,mean,BJ-P minus UJ-P at adaptive,mae,0.7390640258476052,1.3850978373401408,1,0,2
+SHB,42,BJ-P minus UJ-P at adaptive,rmse,0.5051462674893656,,,,
+SHB,43,BJ-P minus UJ-P at adaptive,rmse,4.087740156448676,,,,
+SHB,44,BJ-P minus UJ-P at adaptive,rmse,-1.10116851430028,,,,
+SHB,mean,BJ-P minus UJ-P at adaptive,rmse,1.163905969879254,2.65643869823172,1,0,2
+SHB,42,BJ-P minus UJ-P at adaptive,bias,0.5578135336983698,,,,
+SHB,43,BJ-P minus UJ-P at adaptive,bias,-3.743100102889417,,,,
+SHB,44,BJ-P minus UJ-P at adaptive,bias,1.4334381186233798,,,,
+SHB,mean,BJ-P minus UJ-P at adaptive,bias,-0.5839494835225558,2.7707136409805675,1,0,2
+SHB,42,BJ-P minus UJ-P at adaptive,nae,-0.0024300325141064644,,,,
+SHB,43,BJ-P minus UJ-P at adaptive,nae,0.012793530668930284,,,,
+SHB,44,BJ-P minus UJ-P at adaptive,nae,-0.0026484648297776803,,,,
+SHB,mean,BJ-P minus UJ-P at adaptive,nae,0.0025716777750153796,0.008853057980594036,2,0,1
+SHB,42,BJ-P minus UJ-P at adaptive,game0,0.12501506168436194,,,,
+SHB,43,BJ-P minus UJ-P at adaptive,game0,2.3004664665149903,,,,
+SHB,44,BJ-P minus UJ-P at adaptive,game0,-0.17228385752286357,,,,
+SHB,mean,BJ-P minus UJ-P at adaptive,game0,0.7510658902254962,1.350028989020276,1,0,2
+SHB,42,BJ-P minus UJ-P at adaptive,game1,-0.001791705454671444,,,,
+SHB,43,BJ-P minus UJ-P at adaptive,game1,2.074726252340641,,,,
+SHB,44,BJ-P minus UJ-P at adaptive,game1,-1.0291062963420075,,,,
+SHB,mean,BJ-P minus UJ-P at adaptive,game1,0.34794275018132065,1.5811956756390744,2,0,1
+SHB,42,BJ-P minus UJ-P at adaptive,game2,-0.26925489430725946,,,,
+SHB,43,BJ-P minus UJ-P at adaptive,game2,1.6855855157572677,,,,
+SHB,44,BJ-P minus UJ-P at adaptive,game2,-0.6734994468089575,,,,
+SHB,mean,BJ-P minus UJ-P at adaptive,game2,0.24761039154701692,1.2616191017666303,2,0,1
+SHB,42,BJ-P minus UJ-P at adaptive,game3,-0.49308952097271685,,,,
+SHB,43,BJ-P minus UJ-P at adaptive,game3,0.9866168864030271,,,,
+SHB,44,BJ-P minus UJ-P at adaptive,game3,-0.818164451675063,,,,
+SHB,mean,BJ-P minus UJ-P at adaptive,game3,-0.10821236208158425,0.9619806339764944,2,0,1
+SHB,42,change in BJ-P minus UJ-P,mae,1.0136858689062453,,,,
+SHB,43,change in BJ-P minus UJ-P,mae,2.7631641748401634,,,,
+SHB,44,change in BJ-P minus UJ-P,mae,-0.04584679262473301,,,,
+SHB,mean,change in BJ-P minus UJ-P,mae,1.243667750373892,1.4185571554178094,1,0,2
+SHB,42,change in BJ-P minus UJ-P,rmse,2.3374421402698857,,,,
+SHB,43,change in BJ-P minus UJ-P,rmse,5.471908802160042,,,,
+SHB,44,change in BJ-P minus UJ-P,rmse,-0.15012891273861584,,,,
+SHB,mean,change in BJ-P minus UJ-P,rmse,2.553074009897104,2.817214909149625,1,0,2
+SHB,42,change in BJ-P minus UJ-P,bias,-1.017433693440108,,,,
+SHB,43,change in BJ-P minus UJ-P,bias,-4.452896679197637,,,,
+SHB,44,change in BJ-P minus UJ-P,bias,2.0081076060333554,,,,
+SHB,mean,change in BJ-P minus UJ-P,bias,-1.1540742555347967,3.232668723493095,2,0,1
+SHB,42,change in BJ-P minus UJ-P,nae,0.0027869082707742687,,,,
+SHB,43,change in BJ-P minus UJ-P,nae,0.014779524806028815,,,,
+SHB,44,change in BJ-P minus UJ-P,nae,-0.0016674060541797125,,,,
+SHB,mean,change in BJ-P minus UJ-P,nae,0.0052996756742077905,0.00850652006980166,1,0,2
+SHB,42,change in BJ-P minus UJ-P,game0,0.9558200446202285,,,,
+SHB,43,change in BJ-P minus UJ-P,game0,2.7378561501817202,,,,
+SHB,44,change in BJ-P minus UJ-P,game0,0.01139172903733865,,,,
+SHB,mean,change in BJ-P minus UJ-P,game0,1.2350226412797625,1.3845098870819275,0,0,3
+SHB,42,change in BJ-P minus UJ-P,game1,1.0980487117190894,,,,
+SHB,43,change in BJ-P minus UJ-P,game1,3.0564822493320865,,,,
+SHB,44,change in BJ-P minus UJ-P,game1,-0.791434493639354,,,,
+SHB,mean,change in BJ-P minus UJ-P,game1,1.1210321558039407,1.92406132808611,1,0,2
+SHB,42,change in BJ-P minus UJ-P,game2,0.7904660541993103,,,,
+SHB,43,change in BJ-P minus UJ-P,game2,2.4019327804269537,,,,
+SHB,44,change in BJ-P minus UJ-P,game2,-0.50566219868697,,,,
+SHB,mean,change in BJ-P minus UJ-P,game2,0.8955788786464313,1.4566446615559894,1,0,2
+SHB,42,change in BJ-P minus UJ-P,game3,0.44870115526245513,,,,
+SHB,43,change in BJ-P minus UJ-P,game3,1.7464403372007098,,,,
+SHB,44,change in BJ-P minus UJ-P,game3,-0.45678599652627483,,,,
+SHB,mean,change in BJ-P minus UJ-P,game3,0.5794518319789633,1.1074174343956218,1,0,2
+SHB,42,BJ-P adaptive vs 512,fraction_abs_error_improved,0.4873417721518987,,,,
+SHB,43,BJ-P adaptive vs 512,fraction_abs_error_improved,0.34177215189873417,,,,
+SHB,44,BJ-P adaptive vs 512,fraction_abs_error_improved,0.5348101265822784,,,,
+SHB,mean,BJ-P adaptive vs 512,fraction_abs_error_improved,0.45464135021097046,0.10058778809486382,,,
+SHB,42,UJ-P adaptive vs 512,fraction_abs_error_improved,0.46835443037974683,,,,
+SHB,43,UJ-P adaptive vs 512,fraction_abs_error_improved,0.47468354430379744,,,,
+SHB,44,UJ-P adaptive vs 512,fraction_abs_error_improved,0.49050632911392406,,,,
+SHB,mean,UJ-P adaptive vs 512,fraction_abs_error_improved,0.4778481012658227,0.011409972390708834,,,
+NWPU,42,BJ-P adaptive minus 512,mae,-0.0031133662524212014,,,,
+NWPU,mean,BJ-P adaptive minus 512,mae,-0.0031133662524212014,,1,0,0
+NWPU,42,BJ-P adaptive minus 512,rmse,-4.578118875997461e-06,,,,
+NWPU,mean,BJ-P adaptive minus 512,rmse,-4.578118875997461e-06,,1,0,0
+NWPU,42,BJ-P adaptive minus 512,bias,-0.0031133662524212014,,,,
+NWPU,mean,BJ-P adaptive minus 512,bias,-0.0031133662524212014,,1,0,0
+NWPU,42,BJ-P adaptive minus 512,nae,0.0,,,,
+NWPU,mean,BJ-P adaptive minus 512,nae,0.0,,0,1,0
+NWPU,42,BJ-P adaptive minus 512,game0,-0.0031133662524212014,,,,
+NWPU,mean,BJ-P adaptive minus 512,game0,-0.0031133662524212014,,1,0,0
+NWPU,42,BJ-P adaptive minus 512,game1,-0.0031133662524212014,,,,
+NWPU,mean,BJ-P adaptive minus 512,game1,-0.0031133662524212014,,1,0,0
+NWPU,42,BJ-P adaptive minus 512,game2,-0.0031133662524212014,,,,
+NWPU,mean,BJ-P adaptive minus 512,game2,-0.0031133662524212014,,1,0,0
+NWPU,42,BJ-P adaptive minus 512,game3,-0.0031133662524212014,,,,
+NWPU,mean,BJ-P adaptive minus 512,game3,-0.0031133662524212014,,1,0,0
+NWPU,42,UJ-P adaptive minus 512,mae,-0.005249389891019973,,,,
+NWPU,mean,UJ-P adaptive minus 512,mae,-0.005249389891019973,,1,0,0
+NWPU,42,UJ-P adaptive minus 512,rmse,-1.7900803356951656e-05,,,,
+NWPU,mean,UJ-P adaptive minus 512,rmse,-1.7900803356951656e-05,,1,0,0
+NWPU,42,UJ-P adaptive minus 512,bias,-0.005249389891005762,,,,
+NWPU,mean,UJ-P adaptive minus 512,bias,-0.005249389891005762,,1,0,0
+NWPU,42,UJ-P adaptive minus 512,nae,0.0,,,,
+NWPU,mean,UJ-P adaptive minus 512,nae,0.0,,0,1,0
+NWPU,42,UJ-P adaptive minus 512,game0,-0.005249389891019973,,,,
+NWPU,mean,UJ-P adaptive minus 512,game0,-0.005249389891019973,,1,0,0
+NWPU,42,UJ-P adaptive minus 512,game1,-0.0052493898909915515,,,,
+NWPU,mean,UJ-P adaptive minus 512,game1,-0.0052493898909915515,,1,0,0
+NWPU,42,UJ-P adaptive minus 512,game2,-0.005249389891019973,,,,
+NWPU,mean,UJ-P adaptive minus 512,game2,-0.005249389891019973,,1,0,0
+NWPU,42,UJ-P adaptive minus 512,game3,-0.005249389891005762,,,,
+NWPU,mean,UJ-P adaptive minus 512,game3,-0.005249389891005762,,1,0,0
+NWPU,42,BJ-P minus UJ-P at 512,mae,14.176572822819367,,,,
+NWPU,mean,BJ-P minus UJ-P at 512,mae,14.176572822819367,,0,0,1
+NWPU,42,BJ-P minus UJ-P at 512,rmse,32.00775893941238,,,,
+NWPU,mean,BJ-P minus UJ-P at 512,rmse,32.00775893941238,,0,0,1
+NWPU,42,BJ-P minus UJ-P at 512,bias,-19.14112799777746,,,,
+NWPU,mean,BJ-P minus UJ-P at 512,bias,-19.14112799777746,,1,0,0
+NWPU,42,BJ-P minus UJ-P at 512,nae,0.01856910317586838,,,,
+NWPU,mean,BJ-P minus UJ-P at 512,nae,0.01856910317586838,,0,0,1
+NWPU,42,BJ-P minus UJ-P at 512,game0,14.176572822819367,,,,
+NWPU,mean,BJ-P minus UJ-P at 512,game0,14.176572822819367,,0,0,1
+NWPU,42,BJ-P minus UJ-P at 512,game1,12.769314911683267,,,,
+NWPU,mean,BJ-P minus UJ-P at 512,game1,12.769314911683267,,0,0,1
+NWPU,42,BJ-P minus UJ-P at 512,game2,12.392013941609136,,,,
+NWPU,mean,BJ-P minus UJ-P at 512,game2,12.392013941609136,,0,0,1
+NWPU,42,BJ-P minus UJ-P at 512,game3,12.147105480869342,,,,
+NWPU,mean,BJ-P minus UJ-P at 512,game3,12.147105480869342,,0,0,1
+NWPU,42,BJ-P minus UJ-P at adaptive,mae,14.178708846457965,,,,
+NWPU,mean,BJ-P minus UJ-P at adaptive,mae,14.178708846457965,,0,0,1
+NWPU,42,BJ-P minus UJ-P at adaptive,rmse,32.007772262096864,,,,
+NWPU,mean,BJ-P minus UJ-P at adaptive,rmse,32.007772262096864,,0,0,1
+NWPU,42,BJ-P minus UJ-P at adaptive,bias,-19.138991974138875,,,,
+NWPU,mean,BJ-P minus UJ-P at adaptive,bias,-19.138991974138875,,1,0,0
+NWPU,42,BJ-P minus UJ-P at adaptive,nae,0.01856910317586838,,,,
+NWPU,mean,BJ-P minus UJ-P at adaptive,nae,0.01856910317586838,,0,0,1
+NWPU,42,BJ-P minus UJ-P at adaptive,game0,14.178708846457965,,,,
+NWPU,mean,BJ-P minus UJ-P at adaptive,game0,14.178708846457965,,0,0,1
+NWPU,42,BJ-P minus UJ-P at adaptive,game1,12.771450935321838,,,,
+NWPU,mean,BJ-P minus UJ-P at adaptive,game1,12.771450935321838,,0,0,1
+NWPU,42,BJ-P minus UJ-P at adaptive,game2,12.394149965247735,,,,
+NWPU,mean,BJ-P minus UJ-P at adaptive,game2,12.394149965247735,,0,0,1
+NWPU,42,BJ-P minus UJ-P at adaptive,game3,12.149241504507927,,,,
+NWPU,mean,BJ-P minus UJ-P at adaptive,game3,12.149241504507927,,0,0,1
+NWPU,42,change in BJ-P minus UJ-P,mae,0.002136023638598772,,,,
+NWPU,mean,change in BJ-P minus UJ-P,mae,0.002136023638598772,,0,0,1
+NWPU,42,change in BJ-P minus UJ-P,rmse,1.3322684480954194e-05,,,,
+NWPU,mean,change in BJ-P minus UJ-P,rmse,1.3322684480954194e-05,,0,0,1
+NWPU,42,change in BJ-P minus UJ-P,bias,0.002136023638584561,,,,
+NWPU,mean,change in BJ-P minus UJ-P,bias,0.002136023638584561,,0,0,1
+NWPU,42,change in BJ-P minus UJ-P,nae,0.0,,,,
+NWPU,mean,change in BJ-P minus UJ-P,nae,0.0,,0,1,0
+NWPU,42,change in BJ-P minus UJ-P,game0,0.002136023638598772,,,,
+NWPU,mean,change in BJ-P minus UJ-P,game0,0.002136023638598772,,0,0,1
+NWPU,42,change in BJ-P minus UJ-P,game1,0.00213602363857035,,,,
+NWPU,mean,change in BJ-P minus UJ-P,game1,0.00213602363857035,,0,0,1
+NWPU,42,change in BJ-P minus UJ-P,game2,0.002136023638598772,,,,
+NWPU,mean,change in BJ-P minus UJ-P,game2,0.002136023638598772,,0,0,1
+NWPU,42,change in BJ-P minus UJ-P,game3,0.002136023638584561,,,,
+NWPU,mean,change in BJ-P minus UJ-P,game3,0.002136023638584561,,0,0,1
+NWPU,42,BJ-P adaptive vs 512,fraction_abs_error_improved,0.012,,,,
+NWPU,mean,BJ-P adaptive vs 512,fraction_abs_error_improved,0.012,,,,
+NWPU,42,UJ-P adaptive vs 512,fraction_abs_error_improved,0.012,,,,
+NWPU,mean,UJ-P adaptive vs 512,fraction_abs_error_improved,0.012,,,,
