@@ -1,0 +1,55 @@
+{
+  "status": "READY_FOR_REVIEW",
+  "phase_status": {
+    "training": {
+      "SHA_UJ-PLG-D_s42": "COMPLETED",
+      "SHA_BJ-PLG-D_s43": "COMPLETED",
+      "SHA_UJ-PLG-D_s43": "COMPLETED",
+      "SHA_BJ-PLG-D_s44": "COMPLETED",
+      "SHA_UJ-PLG-D_s44": "COMPLETED",
+      "SHB_UJ-PLG-D_s42": "COMPLETED",
+      "SHB_BJ-PLG-D_s43": "COMPLETED",
+      "SHB_UJ-PLG-D_s43": "COMPLETED",
+      "SHB_BJ-PLG-D_s44": "COMPLETED",
+      "SHB_UJ-PLG-D_s44": "COMPLETED",
+      "NWPU_UJ-PLG-D_s42": "COMPLETED",
+      "NWPU_BJ-PLG-D_s43": "COMPLETED",
+      "NWPU_UJ-PLG-D_s43": "COMPLETED",
+      "NWPU_BJ-PLG-D_s44": "COMPLETED",
+      "NWPU_UJ-PLG-D_s44": "COMPLETED"
+    },
+    "evaluation": {
+      "SHA_UJ-PLG-D_s42": "COMPLETED",
+      "SHA_BJ-PLG-D_s43": "COMPLETED",
+      "SHA_UJ-PLG-D_s43": "COMPLETED",
+      "SHA_BJ-PLG-D_s44": "COMPLETED",
+      "SHA_UJ-PLG-D_s44": "COMPLETED",
+      "SHB_UJ-PLG-D_s42": "COMPLETED",
+      "SHB_BJ-PLG-D_s43": "COMPLETED",
+      "SHB_UJ-PLG-D_s43": "COMPLETED",
+      "SHB_BJ-PLG-D_s44": "COMPLETED",
+      "SHB_UJ-PLG-D_s44": "COMPLETED",
+      "NWPU_UJ-PLG-D_s42": "COMPLETED",
+      "NWPU_BJ-PLG-D_s43": "COMPLETED",
+      "NWPU_UJ-PLG-D_s43": "COMPLETED",
+      "NWPU_BJ-PLG-D_s44": "COMPLETED",
+      "NWPU_UJ-PLG-D_s44": "COMPLETED"
+    },
+    "efficiency": "COMPLETED"
+  },
+  "terminal_receipt": {
+    "bytes": 1314,
+    "sha256": "d31ba11b2526a38499f5d99004e4726b1db9d632f959e1a6ef9dca799fc851c0"
+  },
+  "total_gpu_s": 49279.551953057984,
+  "shanghai_s": 7518.996641092999,
+  "nwpu_s": {
+    "NWPU_UJ-PLG-D_s42": 8552.796696444002,
+    "NWPU_BJ-PLG-D_s43": 8396.741629411,
+    "NWPU_UJ-PLG-D_s43": 8325.911305805996,
+    "NWPU_BJ-PLG-D_s44": 8201.790846372001,
+    "NWPU_UJ-PLG-D_s44": 8269.45857819399
+  },
+  "efficiency_s": 13.856255737999163,
+  "budget_breach": false
+}

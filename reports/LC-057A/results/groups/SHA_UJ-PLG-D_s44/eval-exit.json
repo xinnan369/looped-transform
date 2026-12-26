@@ -1,0 +1,18 @@
+{
+  "dataset": "SHA",
+  "arm": "UJ-PLG-D",
+  "seed": 44,
+  "phase": "eval",
+  "status": "COMPLETED",
+  "charged_seconds": 17.864745617000153,
+  "exit": 0,
+  "ended": "2026-12-26T21:42:02.837625+00:00",
+  "log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "local_receipt": {
+    "bytes": 331,
+    "sha256": "0b4a03a9e12e3e2991d0bc5a24d27f9fca3c399d11c384a128f16ea89b19f018"
+  }
+}

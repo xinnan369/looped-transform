@@ -1,0 +1,5 @@
+utc,elapsed_s,available,temperature.gpu,utilization.gpu,memory.used,power.draw,power.limit,fan.speed,pstate,clocks.current.graphics,clocks.current.memory,memory_temperature,hw_slowdown,hw_thermal_slowdown,sw_thermal_slowdown,hw_power_brake_slowdown,sw_power_cap
+2026-12-26T21:43:17.778846+00:00,0.382,1,45,1,1253,72.96,333.00,71,P3,660,5001,N/A,Not Active,Not Active,Not Active,Not Active,Not Active
+2026-12-26T21:43:33.080266+00:00,15.683,1,48,39,1801,115.04,333.00,70,P3,1545,5001,N/A,Not Active,Not Active,Not Active,Not Active,Not Active
+2026-12-26T21:43:48.289733+00:00,30.893,1,51,38,1853,163.14,333.00,70,P2,1680,9501,N/A,Not Active,Not Active,Not Active,Not Active,Not Active
+2026-12-26T21:43:53.400636+00:00,36.004,1,45,1,1253,74.47,333.00,70,P3,1035,5001,N/A,Not Active,Not Active,Not Active,Not Active,Not Active

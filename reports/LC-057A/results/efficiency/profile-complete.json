@@ -1,0 +1,19 @@
+{
+  "device": "NVIDIA GeForce RTX 3090",
+  "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "torch": "2.2.2+cu121",
+  "cuda_build": "12.1",
+  "weights": "numel of parameters x 4 bytes; excludes buffers and serializer overhead",
+  "memory": "absolute CUDA max allocation/reservation of this process after model admission",
+  "measurement": {
+    "bytes": 47959,
+    "sha256": "a1b02f8eb0f487131ef03f7454c796de4a741052f285db30d90affbf0c155953"
+  },
+  "repeats": {
+    "bytes": 1703,
+    "sha256": "4a6039583378b6df3463e9b5f113cf0118ef6d7cffa5bcda5441b47d1d369d10"
+  },
+  "warmups": 240,
+  "measured": 1200,
+  "cohort": "fixed SHA seed 43; synthetic 512x512 B1 tile, not whole-image or data loading"
+}

@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "freeze_commit": "bbd24f38218ddcea03c5903a12ea543b9ac5faea",
+  "archive_evidence": {
+    "bytes": 27450,
+    "sha256": "5d5d64d865ae50495e326eba36c30b7f721dc61155bb2a9224f6915abdb834f3"
+  },
+  "source_entries_rehashed": 171,
+  "new_E80": 15,
+  "new_updates": 190800,
+  "study_rows": 11976,
+  "metric_ci_cells_independently_recomputed": 36,
+  "resource_pools_seconds": {
+    "Shanghai": 7518.996641092999,
+    "NWPU_UJ-PLG-D_s42": 8552.796696444002,
+    "NWPU_BJ-PLG-D_s43": 8396.741629411,
+    "NWPU_UJ-PLG-D_s43": 8325.911305805996,
+    "NWPU_BJ-PLG-D_s44": 8201.790846372001,
+    "NWPU_UJ-PLG-D_s44": 8269.45857819399,
+    "profile": 13.856255737999163
+  },
+  "all_train_seals_precede_public_scoring": true,
+  "private_payloads_excluded": true,
+  "new_downloads": 0,
+  "hidden_test": false
+}

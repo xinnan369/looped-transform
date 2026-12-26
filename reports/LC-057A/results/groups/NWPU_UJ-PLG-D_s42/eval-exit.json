@@ -1,0 +1,18 @@
+{
+  "dataset": "NWPU",
+  "arm": "UJ-PLG-D",
+  "seed": 42,
+  "phase": "eval",
+  "status": "COMPLETED",
+  "charged_seconds": 419.2033472760013,
+  "exit": 0,
+  "ended": "2026-12-26T21:52:05.537443+00:00",
+  "log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "local_receipt": {
+    "bytes": 331,
+    "sha256": "a5fdd8eb26ddf42b9eb82b9b8fc91b13180adb0c6678f9eb9c29d82509b6e87a"
+  }
+}

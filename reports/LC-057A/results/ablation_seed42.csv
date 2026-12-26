@@ -1,0 +1,37 @@
+dataset,protocol,seed,arm,factors,n,mae,comparator,delta_mae,source
+SHA,native512,42,BJ,joint point+density,182,73.46751247780854,NA,NA,reports/LC-047A/per_image.csv
+SHA,native512,42,BJ-P,P: progressive point weighting,182,72.77352509310042,BJ,-0.693987384708123,reports/LC-054A/per_image.csv
+SHA,native512,42,BJ-PL,P+log-count,182,73.16254066742006,BJ-P,0.38901557431964306,reports/LC-055A/per_image.csv
+SHA,native512,42,BJ-PG,P+region G,182,72.10508192242062,BJ-P,-0.6684431706797938,reports/LC-055A/per_image.csv
+SHA,native512,42,BJ-PLG,P+log-count+region G,182,72.02753376025292,BJ-PL,-1.1350069071671385,reports/LC-055A/per_image.csv
+SHA,native512,42,BJ-PLG-D,PLG+dense sampling,182,71.76303442045226,BJ-PLG,-0.26449933980066476,reports/LC-056A/sha-stage/groups/BJ-PLG-D/per_image.csv
+SHA,adaptive,42,BJ,joint point+density,0,NA,NA,NA,unavailable for this protocol
+SHA,adaptive,42,BJ-P,P: progressive point weighting,182,71.0332228080583,BJ,NA,reports/LC-054A/per_image.csv
+SHA,adaptive,42,BJ-PL,P+log-count,182,72.15866631216272,BJ-P,1.1254435041044246,reports/LC-055A/per_image.csv
+SHA,adaptive,42,BJ-PG,P+region G,182,70.02190337516295,BJ-P,-1.0113194328953483,reports/LC-055A/per_image.csv
+SHA,adaptive,42,BJ-PLG,P+log-count+region G,182,71.1589705543998,BJ-PL,-0.9996957577629217,reports/LC-055A/per_image.csv
+SHA,adaptive,42,BJ-PLG-D,PLG+dense sampling,182,70.03153430620948,BJ-PLG,-1.127436248190321,reports/LC-056A/sha-stage/groups/BJ-PLG-D/per_image.csv
+SHB,native512,42,BJ,joint point+density,316,12.511604952618125,NA,NA,reports/LC-047A/per_image.csv
+SHB,native512,42,BJ-P,P: progressive point weighting,316,10.533779316303722,BJ,-1.9778256363144031,reports/LC-054A/per_image.csv
+SHB,native512,42,BJ-PL,P+log-count,316,10.846269684232094,BJ-P,0.3124903679283726,reports/LC-055A/per_image.csv
+SHB,native512,42,BJ-PG,P+region G,316,10.131120565004771,BJ-P,-0.4026587512989508,reports/LC-055A/per_image.csv
+SHB,native512,42,BJ-PLG,P+log-count+region G,316,10.662718359838983,BJ-PL,-0.18355132439311106,reports/LC-055A/per_image.csv
+SHB,native512,42,BJ-PLG-D,PLG+dense sampling,316,10.399652491425764,BJ-PLG,-0.26306586841321966,reports/LC-056A/plgd-results/groups/SHB/per_image.csv
+SHB,adaptive,42,BJ,joint point+density,0,NA,NA,NA,unavailable for this protocol
+SHB,adaptive,42,BJ-P,P: progressive point weighting,316,8.846456402458266,BJ,NA,reports/LC-054A/per_image.csv
+SHB,adaptive,42,BJ-PL,P+log-count,316,8.700730892433889,BJ-P,-0.14572551002437706,reports/LC-055A/per_image.csv
+SHB,adaptive,42,BJ-PG,P+region G,316,8.601027632376884,BJ-P,-0.2454287700813822,reports/LC-055A/per_image.csv
+SHB,adaptive,42,BJ-PLG,P+log-count+region G,316,8.581029041004365,BJ-PL,-0.11970185142952339,reports/LC-055A/per_image.csv
+SHB,adaptive,42,BJ-PLG-D,PLG+dense sampling,316,8.964167633573215,BJ-PLG,0.38313859256884975,reports/LC-056A/plgd-results/groups/SHB/per_image.csv
+NWPU,native512,42,BJ,joint point+density,500,107.88442574319392,NA,NA,reports/LC-047A/per_image.csv
+NWPU,native512,42,BJ-P,P: progressive point weighting,500,100.0355265521098,BJ,-7.848899191084115,reports/LC-054A/per_image.csv
+NWPU,native512,42,BJ-PL,P+log-count,500,76.17655707702781,BJ-P,-23.85896947508199,reports/LC-055A/per_image.csv
+NWPU,native512,42,BJ-PG,P+region G,500,95.31750369066378,BJ-P,-4.718022861446016,reports/LC-055A/per_image.csv
+NWPU,native512,42,BJ-PLG,P+log-count+region G,500,75.29595011907347,BJ-PL,-0.8806069579543419,reports/LC-055A/per_image.csv
+NWPU,native512,42,BJ-PLG-D,PLG+dense sampling,500,73.5760285757084,BJ-PLG,-1.7199215433650608,reports/LC-056A/plgd-results/groups/NWPU/per_image.csv
+NWPU,adaptive,42,BJ,joint point+density,0,NA,NA,NA,unavailable for this protocol
+NWPU,adaptive,42,BJ-P,P: progressive point weighting,500,100.03241318585738,BJ,NA,reports/LC-054A/per_image.csv
+NWPU,adaptive,42,BJ-PL,P+log-count,500,76.14946900572832,BJ-P,-23.88294418012906,reports/LC-055A/per_image.csv
+NWPU,adaptive,42,BJ-PG,P+region G,500,95.30783515721018,BJ-P,-4.724578028647201,reports/LC-055A/per_image.csv
+NWPU,adaptive,42,BJ-PLG,P+log-count+region G,500,75.27421046852128,BJ-PL,-0.8752585372070456,reports/LC-055A/per_image.csv
+NWPU,adaptive,42,BJ-PLG-D,PLG+dense sampling,500,73.5718570732164,BJ-PLG,-1.7023533953048684,reports/LC-056A/plgd-results/groups/NWPU/per_image.csv
