@@ -1,0 +1,12 @@
+# LC-056A R2: owner-selected PLG-D continuation
+
+After the four SHA cells were trained and evaluated under the original freeze, the MAE checkpoint held. Its outcome and the SHA evidence published at `e35b2cb150f967e6d43d639cfbf5548ad0390da8` stand. On 2026-12-26 at 09:20:47 UTC+08 the project owner authorized only BJ-PLG-D on SHB and NWPU. This is a **post-SHA scope decision**, not automatic passage of the original gate or an amendment to its MAE threshold.
+
+| Order | Frozen cell | Train / evaluation images | Seed | End | Optimizer steps |
+|---|---|---|---|---|---|
+| 1 | SHB/BJ-PLG-D | 400 / 316 (official Shanghai B split) | 42 | E80 | 4,000 |
+| 2 | NWPU/BJ-PLG-D | 3,109 / 500 (public validation only) | 42 | E80 | 31,120 |
+
+Both independent training stages end before either evaluation. The evaluator restores each sealed model on CPU, then uses the unchanged native512 and adaptive protocols. No SHA restart, transfer from SHA, tuning, extra seeds, extra training cells, extra validation passes, or hidden test. Six SHB/NWPU PG-S, PLG-S and PLG-A cells are NOT_RUN_OWNER_SCOPE, not negative or zero-valued observations. Do not declare a complete 12-cell factorial or a global variant winner. Report the native MAE and paired uncertainty against the originally specified controls and mark this owner-selected continuation explicitly. Describe adaptive MAE separately and do not select a protocol retrospectively.
+
+`selected.py` is a two-cell allowlist supervisor in the publication checkout. It imports only the original stage and reconstruction logic from the separate immutable execution checkout (`4c1b0c8407b6ff9b4b43e01b57b12237c608cbd0`). The parent environment, model, initialization, manifest, loss, sampler, schedules, comparison key, timing caps, reservations, deterministic per-cell receipts, data membership and deployment remain as frozen. Stage admission still enforces exclusive compute, device and per-domain/aggregate budget checks. The complete-training barrier records twelve **dispositions**, not twelve trained models; at most six are real E80 seals, six are excluded. The global terminal, even on success of both selected cells, is PARTIAL; a separate field describes the selected scope. The four original SHA results/hold files are not altered; the initial status/resource snapshot is bound and retained locally. A one-shot local claim forbids the all-eight continuation. Results must be archived and verified before publication; do not commit private inputs, checkpoints or per-user authorization identifiers.
