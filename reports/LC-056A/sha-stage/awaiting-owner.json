@@ -1,0 +1,14 @@
+{
+  "status": "HELD_AFTER_SHA",
+  "remaining_domains": [
+    "SHB",
+    "NWPU"
+  ],
+  "unstarted": 8,
+  "no_retuning_or_rerun": true,
+  "checkpoint": {
+    "bytes": 1700,
+    "sha256": "ce01830b6778262e5c1e283dae2b58e8f1dc430bae8b80ff6a491e003c240f3b"
+  },
+  "held": "2026-12-26T00:55:13.300960+00:00"
+}

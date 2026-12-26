@@ -1,0 +1,37 @@
+{
+  "status": "PARTIAL",
+  "selected_scope_status": "COMPLETE_SELECTED",
+  "scope": "LC-056A-R2-OWNER-PLGD-2",
+  "scope_release": "36ac55d59ef10132c9de7dfa4df5567078814a23",
+  "training": {
+    "SHA/BJ-PG-S": "COMPLETED",
+    "SHA/BJ-PLG-S": "COMPLETED",
+    "SHA/BJ-PLG-D": "COMPLETED",
+    "SHA/BJ-PLG-A": "COMPLETED",
+    "SHB/BJ-PG-S": "NOT_RUN_OWNER_SCOPE",
+    "SHB/BJ-PLG-S": "NOT_RUN_OWNER_SCOPE",
+    "SHB/BJ-PLG-A": "NOT_RUN_OWNER_SCOPE",
+    "NWPU/BJ-PG-S": "NOT_RUN_OWNER_SCOPE",
+    "NWPU/BJ-PLG-S": "NOT_RUN_OWNER_SCOPE",
+    "NWPU/BJ-PLG-A": "NOT_RUN_OWNER_SCOPE",
+    "SHB/BJ-PLG-D": "COMPLETED",
+    "NWPU/BJ-PLG-D": "COMPLETED"
+  },
+  "evaluation": {
+    "SHA/BJ-PG-S": "COMPLETED",
+    "SHA/BJ-PLG-S": "COMPLETED",
+    "SHA/BJ-PLG-D": "COMPLETED",
+    "SHA/BJ-PLG-A": "COMPLETED",
+    "SHB/BJ-PG-S": "NOT_RUN_OWNER_SCOPE",
+    "SHB/BJ-PLG-S": "NOT_RUN_OWNER_SCOPE",
+    "SHB/BJ-PLG-A": "NOT_RUN_OWNER_SCOPE",
+    "NWPU/BJ-PG-S": "NOT_RUN_OWNER_SCOPE",
+    "NWPU/BJ-PLG-S": "NOT_RUN_OWNER_SCOPE",
+    "NWPU/BJ-PLG-A": "NOT_RUN_OWNER_SCOPE",
+    "SHB/BJ-PLG-D": "COMPLETED",
+    "NWPU/BJ-PLG-D": "COMPLETED"
+  },
+  "prior_hold_retained": true,
+  "charged_seconds": 14101.305665424998,
+  "ended": "2026-12-26T04:40:19.388504+00:00"
+}

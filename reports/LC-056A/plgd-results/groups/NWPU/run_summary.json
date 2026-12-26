@@ -1,0 +1,24 @@
+{
+  "seed": 42,
+  "config_sha256": "62accf9f420b45911ebb38d225f95d8264b6ade3d1e9527df8014652b15f93f2",
+  "git_commit": "4c1b0c8407b6ff9b4b43e01b57b12237c608cbd0",
+  "initial_state_sha256": "f4bbba159c08f028ce4d599ea5c307c972d8ea9b884c2b2c1ddcd40650c6e031",
+  "completed_epochs": 80,
+  "global_step": 31120,
+  "updates_per_epoch": 389,
+  "official_forwards": 0,
+  "validation_sweeps": 0,
+  "train_only": true,
+  "private_history_ref": {
+    "sha256": "a7824df7adf56ab4e78e4a33a7ff37f4d0d206a64aeb0d9e27c6e274c5a9ef30",
+    "bytes": 63612372
+  },
+  "private_manifest_ref": {
+    "sha256": "1281a1b3d3974f03ac0d5b6bd2306751adac2aa16892c653b7ad903a7ce73e2d",
+    "bytes": 3866
+  },
+  "private_local_seal_ref": {
+    "bytes": 1112,
+    "sha256": "34ab7b865ea3fd213e456615731037e86a67dfe754557be509e065ae09342aac"
+  }
+}

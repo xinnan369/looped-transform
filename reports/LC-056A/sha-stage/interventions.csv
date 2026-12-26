@@ -1,0 +1,5 @@
+dataset,arm,images_per_epoch,epochs,exposures,crops_changed,fraction_changed,trace_type,paired_with_frozen
+SHA,BJ-PG-S,299,80,23920,11969,0.500376254180602,S,True
+SHA,BJ-PLG-S,299,80,23920,11969,0.500376254180602,S,True
+SHA,BJ-PLG-D,299,80,23920,2952,0.1234113712374582,D,True
+SHA,BJ-PLG-A,299,80,23920,0,0.0,A,True

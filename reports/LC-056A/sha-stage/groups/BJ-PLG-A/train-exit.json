@@ -1,0 +1,14 @@
+{
+  "dataset": "SHA",
+  "arm": "BJ-PLG-A",
+  "phase": "train",
+  "status": "COMPLETED",
+  "charged_seconds": 664.337275331,
+  "exit": 0,
+  "ended": "2026-12-26T00:53:50.230027+00:00",
+  "error": "",
+  "log": {
+    "bytes": 4142889,
+    "sha256": "4d7f40ab41e690af3ad17cfd73114b9b0855f0605acfa3c259fe6e4ca6575dd3"
+  }
+}
