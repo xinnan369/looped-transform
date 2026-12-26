@@ -1,0 +1,3 @@
+Local Ubuntu-22.04, existing sigma-r1-cu121 PyTorch environment; CPU-only, no CUDA worker or official forward.
+Command: bash scripts/lc057a_worker.sh test
+Result: 41 passed in 132.69s (0:02:12), exit 0.
