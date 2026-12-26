@@ -1,0 +1,45 @@
+utc,elapsed_s,available,temperature.gpu,utilization.gpu,memory.used,power.draw,power.limit,fan.speed,pstate,clocks.current.graphics,clocks.current.memory,memory_temperature,hw_slowdown,hw_thermal_slowdown,sw_thermal_slowdown,hw_power_brake_slowdown,sw_power_cap
+2026-12-26T00:20:24.426085+00:00,0.431,1,53,1,1068,75.12,333.00,80,P3,330,5001,N/A,Not Active,Not Active,Not Active,Not Active,Not Active
+2026-12-26T00:20:39.752679+00:00,15.758,1,63,89,7812,305.73,333.00,78,P2,1860,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:20:55.434276+00:00,30.845,1,64,88,7812,299.34,333.00,78,P2,1830,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:21:10.503983+00:00,45.915,1,64,89,7812,245.74,333.00,79,P2,1815,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:21:26.179070+00:00,60.987,1,60,78,7812,221.90,333.00,79,P2,1800,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:21:41.275753+00:00,76.084,1,59,1,7812,202.09,333.00,80,P2,1920,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:21:56.978246+00:00,91.18,1,66,0,7812,253.14,333.00,80,P2,1905,9501,N/A,Not Active,Not Active,Not Active,Not Active,Not Active
+2026-12-26T00:22:12.056144+00:00,106.258,1,66,83,7812,309.01,333.00,80,P2,1845,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:22:27.706273+00:00,121.314,1,65,86,7812,304.37,333.00,80,P2,1800,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:22:42.759325+00:00,136.367,1,66,94,7812,309.65,333.00,80,P2,1755,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:22:58.425241+00:00,151.442,1,66,93,7812,306.62,333.00,80,P2,1740,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:23:13.477196+00:00,166.494,1,65,89,7812,311.32,333.00,80,P2,1785,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:23:28.563566+00:00,181.58,1,66,87,7812,306.76,333.00,80,P2,1800,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:23:44.258525+00:00,196.641,1,66,85,7812,306.79,333.00,80,P2,1800,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:23:59.321211+00:00,211.704,1,66,82,7812,306.48,333.00,80,P2,1845,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:24:15.040043+00:00,226.774,1,66,89,7814,303.91,333.00,81,P2,1845,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:24:30.117279+00:00,241.851,1,65,88,7814,302.64,333.00,81,P2,1860,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:24:45.841875+00:00,256.924,1,66,82,7814,304.15,333.00,81,P2,1860,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:25:00.913606+00:00,271.996,1,66,89,7814,304.78,333.00,81,P2,1800,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:25:16.646262+00:00,287.06,1,65,87,7814,233.16,333.00,81,P2,1800,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:25:31.734314+00:00,302.149,1,61,33,7814,202.54,333.00,81,P2,1770,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:25:47.514754+00:00,317.245,1,66,75,7814,305.39,333.00,81,P2,1770,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:26:02.593414+00:00,332.324,1,67,91,7814,309.49,333.00,81,P2,1800,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:26:18.326750+00:00,347.39,1,66,86,7813,308.70,333.00,81,P2,1800,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:26:33.389616+00:00,362.452,1,66,88,7813,306.96,333.00,81,P2,1875,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:26:49.108990+00:00,377.521,1,66,87,7813,301.04,333.00,81,P2,1845,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:27:04.184041+00:00,392.596,1,66,90,7813,303.80,333.00,81,P2,1785,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:27:19.277829+00:00,407.689,1,66,91,7811,312.09,333.00,81,P2,1860,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:27:34.990202+00:00,422.752,1,66,80,7811,304.23,333.00,81,P2,1785,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:27:50.050245+00:00,437.812,1,65,88,7811,282.98,333.00,81,P2,1785,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:28:05.815019+00:00,452.888,1,62,0,7811,206.58,333.00,81,P2,1905,9501,N/A,Not Active,Not Active,Not Active,Not Active,Not Active
+2026-12-26T00:28:20.894257+00:00,467.967,1,66,80,7811,305.12,333.00,81,P2,1800,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:28:36.612734+00:00,483.052,1,66,85,7811,303.63,333.00,81,P2,1875,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:28:51.680172+00:00,498.119,1,66,88,7944,299.09,333.00,81,P2,1815,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:29:07.452056+00:00,513.217,1,65,88,7946,306.42,333.00,81,P2,1860,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:29:22.543745+00:00,528.309,1,66,86,7850,298.47,333.00,81,P2,1755,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:29:38.288077+00:00,543.39,1,67,3,7850,211.46,333.00,81,P2,1920,9501,N/A,Not Active,Not Active,Not Active,Not Active,Not Active
+2026-12-26T00:29:53.349386+00:00,558.451,1,66,89,7850,301.38,333.00,81,P2,1755,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:30:09.143397+00:00,573.515,1,66,88,7850,298.28,333.00,81,P2,1755,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:30:24.209647+00:00,588.581,1,66,89,7850,302.14,333.00,81,P2,1755,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:30:40.000755+00:00,603.669,1,66,86,7850,303.02,333.00,81,P2,1755,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:30:55.067937+00:00,618.736,1,64,84,7850,301.40,333.00,81,P2,1800,9501,N/A,Not Active,Not Active,Not Active,Not Active,Active
+2026-12-26T00:31:10.140520+00:00,633.809,1,60,3,7850,203.57,333.00,81,P2,1920,9501,N/A,Not Active,Not Active,Not Active,Not Active,Not Active
+2026-12-26T00:31:19.888639+00:00,642.856,1,58,3,1105,139.25,333.00,82,P3,1920,9751,N/A,Not Active,Not Active,Not Active,Not Active,Not Active

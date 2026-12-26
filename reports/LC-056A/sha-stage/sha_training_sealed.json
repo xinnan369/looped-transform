@@ -1,0 +1,96 @@
+{
+  "complete_training_dispositions": 4,
+  "training": {
+    "SHA/BJ-PG-S": "COMPLETED",
+    "SHA/BJ-PLG-S": "COMPLETED",
+    "SHA/BJ-PLG-D": "COMPLETED",
+    "SHA/BJ-PLG-A": "COMPLETED"
+  },
+  "successful_seals": {
+    "SHA/BJ-PG-S": {
+      "checkpoint": {
+        "sha256": "211f876cd403d736d6aaeccafba45f458c8e8644e8184665a1ec6e30aa22e01b",
+        "bytes": 29072412
+      },
+      "epoch": 80,
+      "ema_step": 3040,
+      "training_commit": "4c1b0c8407b6ff9b4b43e01b57b12237c608cbd0",
+      "joint": "6b17bd249a9eb8b568e4c8d3f3fc99e1ce3fcbec42f2dfdf7ec97f597320807a",
+      "deployment": "9c168f0e0bbaf36cca1958a12e9759b89b14361a300ce73978253bda8017cec7",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "parameters": 1637505,
+      "config_sha256": "34a94571c1323131945ced2bac47c84957e5cb48bb71fe4e78e80f7f12e47229"
+    },
+    "SHA/BJ-PLG-S": {
+      "checkpoint": {
+        "sha256": "7b9ca3a8da59bf5557140bd54557ca186c0a36cf07d2a0538c3156e13d8d5a1c",
+        "bytes": 29072412
+      },
+      "epoch": 80,
+      "ema_step": 3040,
+      "training_commit": "4c1b0c8407b6ff9b4b43e01b57b12237c608cbd0",
+      "joint": "70484d2279c00688638e4509175e70533e022d83e746d73f745b3a6afd8bd3a5",
+      "deployment": "79931e7c21272643686fb6005bdb782b353797dd2e0e4623dfd853a00a28e870",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "parameters": 1637505,
+      "config_sha256": "971f39abfb6a69a55b627b1aa789523d547d6c88498a95a5f3cfcf0fc1172c30"
+    },
+    "SHA/BJ-PLG-D": {
+      "checkpoint": {
+        "sha256": "5c6386b6d7b334c13f57a228848deb01a3e0a9cb818a7a58c22b3561ad1e0397",
+        "bytes": 29072412
+      },
+      "epoch": 80,
+      "ema_step": 3040,
+      "training_commit": "4c1b0c8407b6ff9b4b43e01b57b12237c608cbd0",
+      "joint": "3d175213f0556f9b9b69b7591d2e256176ba919b3be092bf0bfee7b9d4283ef9",
+      "deployment": "4d86a97f4cf6284f5ddf9a35aeb312a599b39c91151da5fed549e5b1d9ad1682",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "parameters": 1637505,
+      "config_sha256": "d0a08f1203b1b914b16727b392cfd943e9c8c7921b8e8b621e764f7c59fbcef6"
+    },
+    "SHA/BJ-PLG-A": {
+      "checkpoint": {
+        "sha256": "5a7d84ee82582493d0f04f471df1d739e66ad432a7427060f43c869dfb71316a",
+        "bytes": 29095068
+      },
+      "epoch": 80,
+      "ema_step": 3040,
+      "training_commit": "4c1b0c8407b6ff9b4b43e01b57b12237c608cbd0",
+      "joint": "416cbb6fba8d117f0421fc2e2b10840361b8599bda28b6fcf4bad218a15398fa",
+      "deployment": "3858e5d6aadee668581811bd36b2d403975a222689e56e4366749b4f3c7fb9e2",
+      "removed": [
+        "coordinate_update.bias",
+        "coordinate_update.weight",
+        "point_logits.bias",
+        "point_logits.weight",
+        "point_offsets.bias",
+        "point_offsets.weight"
+      ],
+      "parameters": 1637505,
+      "config_sha256": "7902d1508b039e49e04216de4fae8b2494c1a26815d71c671757616fcb6690f2"
+    }
+  },
+  "sealed_at": "2026-12-26T00:53:52.142760+00:00"
+}

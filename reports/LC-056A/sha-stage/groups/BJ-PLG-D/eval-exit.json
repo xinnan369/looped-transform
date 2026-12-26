@@ -1,0 +1,14 @@
+{
+  "dataset": "SHA",
+  "arm": "BJ-PLG-D",
+  "phase": "eval",
+  "status": "COMPLETED",
+  "charged_seconds": 18.97543262599993,
+  "exit": 0,
+  "ended": "2026-12-26T00:54:53.867902+00:00",
+  "error": "",
+  "log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

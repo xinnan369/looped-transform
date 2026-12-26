@@ -1,0 +1,59 @@
+{
+  "version": "R2-owner-stage",
+  "historic_best": "BJ-PLG",
+  "historical_mae": 72.02753376025292,
+  "requirement": "all four SHA E80 endpoints scored; any complete native512 MAE < 70",
+  "results": {
+    "BJ-PG-S": {
+      "native512_mae": 72.95700638715081,
+      "delta_from_historical_best": 0.9294726268978972,
+      "paired95": [
+        -4.10747558068216,
+        5.8443237965005075
+      ],
+      "per_image": {
+        "bytes": 85781,
+        "sha256": "ab0b0de593d361afd5313209ddeacf1a085a918664f9d140f162c1ba2864d4bc"
+      }
+    },
+    "BJ-PLG-S": {
+      "native512_mae": 71.18801584799549,
+      "delta_from_historical_best": -0.8395179122574289,
+      "paired95": [
+        -5.245245610052561,
+        3.1848768736447735
+      ],
+      "per_image": {
+        "bytes": 86384,
+        "sha256": "2ec5c80c6ddaeb9e7fa972c200728c1a0f83cd56831c3530fdc8bba0e201fb63"
+      }
+    },
+    "BJ-PLG-D": {
+      "native512_mae": 71.76303442045226,
+      "delta_from_historical_best": -0.2644993398006601,
+      "paired95": [
+        -1.4760604204900274,
+        0.8762231413239245
+      ],
+      "per_image": {
+        "bytes": 86324,
+        "sha256": "c5ef01701a088c1acd8014d4b7c29a0f4c5bb85b6c69f8b196f2da2ee6752b58"
+      }
+    },
+    "BJ-PLG-A": {
+      "native512_mae": 72.72838090667292,
+      "delta_from_historical_best": 0.7008471464200139,
+      "paired95": [
+        -0.19326154649437038,
+        1.672962457302817
+      ],
+      "per_image": {
+        "bytes": 86390,
+        "sha256": "e296743a2f4ce4f17830fa3f4533992afed1b6653b89a51779f6d1a7130c7296"
+      }
+    }
+  },
+  "best": 71.18801584799549,
+  "proceed_automatically": false,
+  "ended": "2026-12-26T00:55:13.298812+00:00"
+}

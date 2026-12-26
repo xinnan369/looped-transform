@@ -1,0 +1,24 @@
+{
+  "seed": 42,
+  "config_sha256": "d0a08f1203b1b914b16727b392cfd943e9c8c7921b8e8b621e764f7c59fbcef6",
+  "git_commit": "4c1b0c8407b6ff9b4b43e01b57b12237c608cbd0",
+  "initial_state_sha256": "f4bbba159c08f028ce4d599ea5c307c972d8ea9b884c2b2c1ddcd40650c6e031",
+  "completed_epochs": 80,
+  "global_step": 3040,
+  "updates_per_epoch": 38,
+  "official_forwards": 0,
+  "validation_sweeps": 0,
+  "train_only": true,
+  "history_file": {
+    "bytes": 7032683,
+    "sha256": "b079484e8b6b33d447487bdc62cbba395793a806ba3127d6424e558046729d63"
+  },
+  "checkpoint_index_file": {
+    "bytes": 9966,
+    "sha256": "f4679f7cea4db9de434778325dd5fb8feec6e73a7e1790e3d5176a149aa8fd2a"
+  },
+  "run_manifest_file": {
+    "bytes": 3956,
+    "sha256": "513e0beffa5529c908b2c8ae8e1a015a59b253a401f0f8506b7294563b684d01"
+  }
+}
