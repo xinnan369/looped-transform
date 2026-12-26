@@ -1,0 +1,18 @@
+{
+  "dataset": "SHB",
+  "arm": "BJ-PLG-D",
+  "seed": 43,
+  "phase": "eval",
+  "status": "COMPLETED",
+  "charged_seconds": 36.29466134199902,
+  "exit": 0,
+  "ended": "2026-12-26T21:43:17.071323+00:00",
+  "log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "local_receipt": {
+    "bytes": 330,
+    "sha256": "c9c9b534f0b1df73b3656ccb3f67e511eada49de6dcf1340b7b1789d192607a9"
+  }
+}

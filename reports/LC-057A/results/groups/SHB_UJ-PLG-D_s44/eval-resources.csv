@@ -1,0 +1,3 @@
+dataset,arm,protocol,execution,tile_size,images,logical_tiles,physical_tiles,logical_pixels,physical_pixels,warmup_forwards,warmup_seconds,warmup_pixels,elapsed_seconds,median_ms,p95_ms,peak_allocated_bytes,peak_reserved_bytes,initial_free_bytes,complete
+SHB,UJ-PLG-D,native512,measured,512,316,1896,1896,497025024,497025024,5,0.32562798599974485,1310720,21.803580965999572,65.05125700277858,83.48279574966,189966336,232783872,24436015104,1
+SHB,UJ-PLG-D,adaptive,measured,1024,316,316,316,331350016,331350016,5,0.07096486000227742,5242880,9.8915439209959,29.85008549876511,33.33004325031652,248852480,287309824,24341643264,1

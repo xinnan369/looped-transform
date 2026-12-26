@@ -1,0 +1,21 @@
+{
+  "checkpoint": {
+    "sha256": "3bac6b1d9625938b7f870e8fdd44894eb220a74e98a7acb4abb7fc39948460ff",
+    "bytes": 51691396
+  },
+  "epoch": 80,
+  "ema_step": 4000,
+  "training_commit": "bbd24f38218ddcea03c5903a12ea543b9ac5faea",
+  "joint": "8d3491cfe1d93aae9ab1218a66cea9f62aaa3ec2e6a545151701de44f02f0b92",
+  "deployment": "099b89f60aa15855d644b65360c3b62ab976585bc8db49a4c24ac3989cf7c26f",
+  "removed": [
+    "coordinate_update.bias",
+    "coordinate_update.weight",
+    "point_logits.bias",
+    "point_logits.weight",
+    "point_offsets.bias",
+    "point_offsets.weight"
+  ],
+  "parameters": 2969793,
+  "config_sha256": "7dbfda22c3ab88d004a71cff91bbb5251ae9804ce610b81908ffdb6fa13b3cf6"
+}

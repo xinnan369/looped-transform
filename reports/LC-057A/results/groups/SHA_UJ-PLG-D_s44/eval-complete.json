@@ -1,0 +1,14 @@
+{
+  "native512": 182,
+  "actual1024": 182,
+  "reuse": 0,
+  "per_image": {
+    "bytes": 86354,
+    "sha256": "c8ee49d56f7cc3cf9e6851c90d0c9ea5002e45af3c9ec0617fac496e0516f79d"
+  },
+  "resources": {
+    "bytes": 626,
+    "sha256": "ffb8f9c98dc461da215e95032dcb7303ff27740f0ae5a2cac93afed1451ec336"
+  },
+  "deployment": "5d7d9d2abd49362e53c436598f7b1a57e124b00de5e537280cc31604c7562716"
+}
