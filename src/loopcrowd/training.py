@@ -654,7 +654,7 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
         or not full_train_recipe
         or (config["seed"] != 42 and not (config.get("density_seed_replication") is True
             and config["seed"] in (43, 44) and density_mode == "dual"
-            and train_only_dataset in ("shanghaitech_a", "shanghaitech_b")))
+            and (train_only_dataset in ("shanghaitech_a", "shanghaitech_b") or _lc057_nwpu_seed(config,train_only_dataset))))
         or (config.get("ema_decay"),
             config.get("train_crop_size"), config["patience"], config["fixed_training_horizon"])
            != (.99, 768, 0, True)
@@ -1065,3 +1065,10 @@ def fit(config, manifest, output, device, resume=False, stop_after=None, *, guar
     run["checkpoints"] = {p.name: {"path": str(p.resolve()), "sha256": file_sha(p)} for p in snapshots}
     write_json(output / "run_manifest.json", run)
     return run
+
+def _lc057_nwpu_seed(config, dataset):
+    """Narrow #171 opt-in; historical NWPU and other training stay unchanged."""
+    if dataset != "nwpu_crowd" or "lc057a_paired" not in config:
+        return False
+    from .lc057a import registered_nwpu
+    return registered_nwpu(config)
