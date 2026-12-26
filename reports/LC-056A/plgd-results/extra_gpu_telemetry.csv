@@ -1,0 +1,5 @@
+dataset,arm,phase,samples,valid_samples,gpu_peak_C,memory_junction_peak_C,mean_gpu_pct,peak_watts,mean_watts,reported_limit_W,max_fan_pct,max_graphics_MHz,max_memory_MHz,hw_slowdown_samples,hw_thermal_slowdown_samples,sw_thermal_slowdown_samples,hw_power_brake_slowdown_samples,sw_power_cap_samples
+SHB,BJ-PLG-D,train,58,58,67.0,,80.60344827586206,313.65,284.74672413793104,333.0,81.0,1920.0,9501.0,0,0,0,0,52
+SHB,BJ-PLG-D,eval,4,4,53.0,,19.0,145.82,93.7475,333.0,77.0,1545.0,5001.0,0,0,0,0,0
+NWPU,BJ-PLG-D,train,613,613,66.0,,58.2463295269168,307.06,244.87725938009788,333.0,81.0,1950.0,9501.0,0,0,1,0,465
+NWPU,BJ-PLG-D,eval,86,86,49.0,,11.627906976744185,164.1,74.2725581395349,333.0,73.0,1935.0,9751.0,0,0,0,0,1
