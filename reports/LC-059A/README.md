@@ -32,3 +32,8 @@ Use the compatible LC-057A local installation and original sealed file layout at
     PYTHONPATH=src:. python -m scripts.run_lc059a verify --dataset-root "$NWPU_ROOT" --output "$PRIVATE_OUTPUT"
 
 The output contains private status.json, binding.json, verification.json and independent-verification.json. An error preserves partial evidence without claiming success; the run refuses to overwrite an existing output directory. The independent replay simply rereads previously produced files. Never add the outputs, per-image predictions, private absolute paths, images, credentials or checkpoints to version control.
+
+
+## Verified result
+
+**READY_FOR_REVIEW**: both private TXT files passed independent verification. See the [aggregate integrity and timing record](verification.json). Neither file was uploaded to the benchmark; no official score is claimed.
