@@ -1,0 +1,54 @@
+{
+  "dataset": "SHB",
+  "manifest": {
+    "bytes": 3740762,
+    "sha256": "9bb2424eb75fa758d999c2b3fa8f51aa362f7435662320b8051a53094f487c2d"
+  },
+  "parent": "5f905c31de1c0ec1647a2e1855b19a0ea6cd9e9a",
+  "parent_freeze": {
+    "bytes": 932708,
+    "sha256": "52e2f910d2eaa7eea902137d3196937613bd706a5d129ee597ac7fbff18ab7cc"
+  },
+  "seeds": {
+    "42": {
+      "changed": 6175,
+      "checked_epochs": 80,
+      "constant42_negative_control": "REFERENCE",
+      "disabled_D_negative_control": "DETECTED",
+      "records": 32000,
+      "selected_heads": 3121664,
+      "trace_sha256": "842e04bf67640f92749d4e8d39ef55fe3ffa955e174375b9ca61ec7509c95eb4",
+      "triggered": 7946,
+      "valid_pixels": 18874368000
+    },
+    "43": {
+      "changed": 6184,
+      "checked_epochs": 80,
+      "constant42_negative_control": "DETECTED",
+      "disabled_D_negative_control": "DETECTED",
+      "records": 32000,
+      "selected_heads": 3122210,
+      "trace_sha256": "cf2d3025e8573e84d97a2ecee2cd8d5298728c2638a8578c9a1767df77f6c576",
+      "triggered": 7997,
+      "valid_pixels": 18874368000
+    },
+    "44": {
+      "changed": 6189,
+      "checked_epochs": 80,
+      "constant42_negative_control": "DETECTED",
+      "disabled_D_negative_control": "DETECTED",
+      "records": 32000,
+      "selected_heads": 3125009,
+      "trace_sha256": "d281c74d023d8eebaa51c0388470c27cd8adf3bf817a48cfa052103cc9af997d",
+      "triggered": 8043,
+      "valid_pixels": 18874368000
+    }
+  },
+  "test": 316,
+  "test_cache": {
+    "bytes": 463605,
+    "sha256": "7063ce98ab786511ab2929567f324ee3c41087611957063ca57e9495854b1600"
+  },
+  "training": 400,
+  "weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec"
+}

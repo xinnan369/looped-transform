@@ -1,0 +1,8 @@
+CPU validation, offline; RTX 5070 Ti context NOT initialized during these tests.
+Selected runtime: PyTorch 2.8.0+cu128; CUDA build 12.8.
+pytest -q -p no:cacheprovider tests/test_lc060a_model.py tests/test_lc060a_runner.py tests/test_eval_lc060a.py tests/test_lc057a.py
+........................... [100%]
+27 passed in 9.30s
+Full synthetic 768 FP32 PLG-D loss/gradient CPU fixture and three-seed tensor fingerprints: see model-preflight.json. The synthetic CPU BF16-forward/density equivalence and FP32 actual loss are separate from GPU BF16 admission.
+SHB 400 train/316 native test exposure binding; 80 epochs x3 seeds CPU sampling replay: PASS. D replacements 6175 / 6184 / 6189. Disabled D and constant-seed negative controls detected.
+No optimizer updates, evaluations on test images, or new downloads in the CPU preflight.
