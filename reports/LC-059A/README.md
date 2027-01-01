@@ -1,6 +1,6 @@
 # LC-059A · Local NWPU-Crowd Counting export
 
-**Scope:** [Issue #174](https://github.com/xinnan369/looped-transform/issues/174), stacked on the accepted LC-057A commit [5f905c3](https://github.com/xinnan369/looped-transform/commit/5f905c31de1c0ec1647a2e1855b19a0ea6cd9e9a). No training, tuning, ensembling, scoring server access, submission, CI launch, or manuscript change. #173 stays paused.
+**Original export scope (2026-12-27):** [Issue #174](https://github.com/xinnan369/looped-transform/issues/174), stacked on the accepted LC-057A commit [5f905c3](https://github.com/xinnan369/looped-transform/commit/5f905c31de1c0ec1647a2e1855b19a0ea6cd9e9a). No training, tuning, ensembling, scoring server access, submission, CI launch, or manuscript change. #173 stays paused.
 
 ## Fixed mapping
 
@@ -21,7 +21,7 @@ The input is the native-resolution RGB conversion used by LC-057A; original tile
 
 The [official Counting guide](https://www.crowdbenchmark.com/nwpucrowd.html) specifies a 1,500-line, two-field TXT file. The [authors' reference exporter](https://github.com/gjy3035/NWPU-Crowd-Sample-Code/blob/master/test.py) writes the first token of the official list, a single space, and a value with four decimal places. Match that convention: ASCII, no header, LF and final newline. Counts are continuous up to that one serialization step; no integer conversion, offset, clamping, rank selection, or post-hoc calibration. This is counting, not the integer-only localization task.
 
-A private raw log stores the binary64 count as hexadecimal, with image ID, arm and deployment hash. A distinct read-back verifies the two filenames, 1,500 lines per file, fixed-format values, order, uniqueness, identical full ID sets, finite nonnegative counts, and absolute error from raw at most 0.00005 (including tie behavior). Re-execute verify from a fresh process as the last gate. Only aggregate evidence belongs in Git. The test TXT and raw records stay in the operator's private, persistent home-relative Documents/LoopCrowd/LC-059A directory. These files do not establish a leaderboard result; no official MAE/RMSE is available from local validation.
+A private raw log stores the binary64 count as hexadecimal, with image ID, arm and deployment hash. A distinct read-back verifies the two filenames, 1,500 lines per file, fixed-format values, order, uniqueness, identical full ID sets, finite nonnegative counts, and absolute error from raw at most 0.00005 (including tie behavior). Re-execute verify from a fresh process as the last gate. Only aggregate evidence belongs in Git. The test TXT and raw records stay in the operator's private, persistent home-relative Documents/LoopCrowd/LC-059A directory. These files alone do not establish a leaderboard result; no official MAE/RMSE is available from local validation. The subsequent owner-reported benchmark scores are recorded separately below.
 
 ## Reproduce
 
@@ -36,4 +36,22 @@ The output contains private status.json, binding.json, verification.json and ind
 
 ## Verified result
 
-**READY_FOR_REVIEW**: both private TXT files passed independent verification. See the [aggregate integrity and timing record](verification.json). Neither file was uploaded to the benchmark; no official score is claimed.
+**READY_FOR_REVIEW**: both private TXT files passed independent verification. See the [aggregate integrity and timing record](verification.json). At the original export checkpoint neither file had been uploaded to the benchmark; no official score was claimed at that time.
+
+
+## Owner-reported official NWPU-Crowd Counting results (2027-01-01)
+
+The project owner submitted the two exported prediction files on the [official Counting benchmark](https://www.crowdbenchmark.com/nwpucrowd.html) and provided a screenshot of the submission-history results dated 2027-01-01. The owner subsequently confirmed the exact submission-ID mapping: **3631 = LoopCrowd**, **3632 = LoopShared** (owner's display name for the comparison arm; the fixed LC-059A export protocol identifies the comparison arm as UJ-PLG-D, four unshared loops, file `Unshared_NWPU_Test.txt`). No benchmark login, server-side submission or per-image predictions were accessed by the reporting assistant. The record therefore transcribes the official server result shown by the owner and their mapping, not an independently authenticated server receipt or a new public leaderboard entry.
+
+Both arms used the predesignated NWPU seed-42/E80 checkpoints, same 1,500 hidden-test images and matched inference protocol documented above. The server column names and aggregate values are retained exactly as shown; the site labels the second error column `O_MSE`. Lower is better for all five displayed error metrics.
+
+| Submission ID | Owner model name | O_MAE | O_MSE | O_NAE | Avg. MAE[S] | Avg. MAE[L] |
+|---|---|---:|---:|---:|---:|---:|
+| 3631 | LoopCrowd | 104.835 | 447.536 | 0.229108 | 727.459 | 113.711 |
+| 3632 | LoopShared | 107.002 | 476.907 | 0.220524 | 792.546 | 116.545 |
+| Difference (3631 − 3632) | | −2.167 | −29.371 | +0.008584 | −65.087 | −2.834 |
+| Relative change vs 3632 | | −2.03% | −6.16% | +3.89% | −8.21% | −2.43% |
+
+**Conclusion.** On this one predesignated matched checkpoint pair evaluated on the official hidden-test set, LoopCrowd gives lower overall MAE and O_MSE, lower average scene-level and luminance-level MAE, but higher normalized absolute error than LoopShared. The saved deployment parameter counts are 1,637,505 versus 2,969,793 (44.86% fewer parameters for BJ-PLG-D); this result supports the observed accuracy/parameter trade-off in this pair, not a universal accuracy gain, a statistically significant multi-seed gain, or superiority on all metrics. There is no per-image ground truth or paired error distribution available to recompute confidence intervals. No leaderboard rank, training rerun, checkpoint change, or post-hoc model selection is claimed.
+
+Source: owner-provided official submission-history screenshot and explicit corrected ID mapping on 2027-01-01 (UTC+8); only authorized aggregate values are copied, no screenshot, credentials, raw predictions, weights or private identifiers published. Existing export verification and file hashes remain unchanged.
